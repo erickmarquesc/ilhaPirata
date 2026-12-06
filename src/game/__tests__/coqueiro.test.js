@@ -11,18 +11,15 @@ import { mundo } from '../mundo.js';
 import { iniciarTarefa } from '../tarefas.js';
 import { definirModo } from '../ui.js';
 import { criarGerador } from '../aleatorio.js';
-import { DT, povoarIlha } from './ajudantes.js';
+import { DT, FOLGA, povoarIlha, rodarAte } from './ajudantes.js';
 
 // ===================== Coqueiro e coco (plano 12, fase 4) =====================
 const principal = () => ilhaPrincipal();
 // Um ponto da areia da principal, no ângulo dado, e um da grama
 const naAreiaEm = ang => pontoNaCosta(principal(), ang, RECUO_GRAMA / 2);
 const naGramaEm = ang => pontoNaCosta(principal(), ang, RECUO_GRAMA + 40);
-// Roda quadros até a condição valer (ou o tempo acabar)
-function ate(cond, segundos = 20) {
-  for (let t = 0; t < segundos && !cond(); t += DT) passo(DT);
-  return cond();
-}
+// O Jones ou o filho anda até o lugar (perto, na mesma ilha) antes de plantar ou serrar
+const ANDAR = 15;
 // Tira a família do caminho: só o Jones age
 function soOJones() {
   mundo.agentes = [mundo.jogador];
@@ -65,14 +62,14 @@ describe('plantar', () => {
 
     definirModo('plantar');
     clicar(naAreiaEm(0.3));
-    expect(ate(() => mundo.inventario.coco === 1)).toBe(true);
+    expect(rodarAte(() => mundo.inventario.coco === 1, ANDAR + FOLGA)).toBe(true);
     const coqueiro = mundo.arvores.at(-1);
     expect(coqueiro.tipo).toBe('coqueiro');
     expect(naAreia(coqueiro.x, coqueiro.y)).toBe(true);
 
     definirModo('plantar');
     clicar(naGramaEm(0.3));
-    expect(ate(() => mundo.inventario.sementes === 1)).toBe(true);
+    expect(rodarAte(() => mundo.inventario.sementes === 1, ANDAR + FOLGA)).toBe(true);
     expect(mundo.arvores.at(-1).tipo).toBe('pinheiro');
     expect(naGrama(mundo.arvores.at(-1).x, mundo.arvores.at(-1).y)).toBe(true);
   });
@@ -125,10 +122,10 @@ describe('cortar o coqueiro', () => {
     const antes = { madeira: mundo.inventario.madeira, coco: mundo.inventario.coco };
 
     iniciarTarefa(filho, tarefaSerrar(coqueiro));
-    expect(ate(() => !mundo.arvores.includes(coqueiro))).toBe(true);
+    expect(rodarAte(() => !mundo.arvores.includes(coqueiro), ANDAR + COQUEIRO.serrar + FOLGA)).toBe(true);
     expect(mundo.inventario.madeira - antes.madeira).toBe(madeiraDe(coqueiro));
     expect(mundo.inventario.coco - antes.coco).toBe(cocosDe(coqueiro));
-    expect(ate(() => filho.tarefa?.tipo === 'plantar', 2)).toBe(true);
+    expect(rodarAte(() => filho.tarefa?.tipo === 'plantar', FOLGA)).toBe(true);
     expect(filho.tarefa.especie).toBe('coqueiro');
     expect(naAreia(filho.tarefa.x, filho.tarefa.y)).toBe(true);
   });

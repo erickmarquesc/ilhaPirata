@@ -1,9 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { criarGerador, definirSemente, entre, escolher, sortear } from '../aleatorio.js';
+import { criarMundo } from '../jogo.js';
+import { mundo } from '../mundo.js';
 
 const amostra = (f, n = 1000) => Array.from({ length: n }, f);
 
 describe('aleatorio', () => {
+  it('a semente do mundo fica em mundo.semente', () => {
+    criarMundo(42);
+    expect(mundo.semente).toBe(42);
+    criarMundo();
+    expect(Number.isInteger(mundo.semente)).toBe(true);
+  });
+
   it('a mesma semente dá a mesma sequência', () => {
     expect(amostra(criarGerador(7), 50)).toEqual(amostra(criarGerador(7), 50));
     expect(amostra(criarGerador(7), 50)).not.toEqual(amostra(criarGerador(8), 50));

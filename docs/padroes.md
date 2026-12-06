@@ -160,9 +160,20 @@ export default Carta;                           // ← 5. só o pai é exportado
 
 ## 8. Testes
 
-- `npm test` roda tudo no Node.
-- **Retrato** ([retrato.test.js](../src/game/__tests__/retrato.test.js)): grava como o mundo termina depois de 3 minutos de partida, com 3 sementes. **Uma refatoração não pode mudar o retrato.** Se uma mudança de regra mudar, confira o diff, atualize com `npx vitest run -u` e explique no PR o que mudou e por quê.
+- `npm test` roda os testes de **unidade** (`*.test.js`), para o dia a dia. `npm run test:tudo` roda também os de **integração** (`*.lento.test.js`), e é o que o CI usa. `npm run test:cobertura` mede a cobertura da engine, só para consulta (não barra o CI).
+- **Retrato** ([retrato.lento.test.js](../src/game/__tests__/retrato.lento.test.js)): grava como o mundo termina depois de 3 minutos de partida, com 3 sementes. **Uma refatoração não pode mudar o retrato.** Se uma mudança de regra mudar, confira o diff, atualize com `npm run test:tudo -- -u` e explique no PR o que mudou e por quê.
 - Regra nova do jogo vem com teste de unidade da regra.
+
+Como escrever um teste (plano 16):
+
+1. **Um `it` por regra.** O nome é a regra em uma frase. Se o nome pede um "e", são dois testes. Vários `expect` no mesmo teste estão certos quando conferem a mesma regra.
+2. **Montar, não jogar até chegar.** O teste começa no ponto que interessa, montado por ajudantes de [ajudantes.js](../src/game/__tests__/ajudantes.js) (`colocarConstrucao`, `povoarIlha`, `casarAMoca`...). Só se simula a regra testada.
+3. **A menor peça que mostra a regra.** Se a regra é de um personagem, chame `executar(a, dt)` ou a função da regra. `passo()` roda o mundo inteiro e fica para regras que dependem do mundo.
+4. **Tempo com saída e com limite.** Use `rodarAte(condicao, limite)` de `ajudantes.js`, nunca um `rodar()` local: ele para assim que a condição vale e devolve se ela valeu. O limite vem da config com uma folga com nome (`TEMPO_GRAVIDEZ + FOLGA`), nunca de um número solto.
+5. **Pré-condição não é teste.** O que só garante que a montagem está certa vira `expect` dentro do teste ou do ajudante, não um `it` separado.
+6. **Dois tipos de teste.** Os de **unidade** ficam em `*.test.js` e cada um leva menos de 1 s. Os de **integração**, que simulam partidas (simulação, retrato, determinismo, os "8 minutos" do vulcão), ficam em `*.lento.test.js`.
+7. **Timeout não se aumenta para fazer passar.** Teste de unidade lento é sinal de que ele faz coisa demais. Timeout maior que o padrão só existe nos arquivos `*.lento.test.js`.
+8. **Montagem cara compartilhada com cuidado.** `mundo` é um objeto só para o arquivo inteiro, então um `beforeAll` que monta o mundo para vários testes cria dependência de ordem. Prefira montar de novo e mais barato, ou testar menos sementes, a compartilhar estado entre testes.
 
 ## 9. Processo
 

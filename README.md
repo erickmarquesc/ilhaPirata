@@ -9,6 +9,8 @@ React Three Fiber (three.js)**.
 npm install
 npm run dev      # http://localhost:5173
 npm run build
+npm test         # testes de unidade da engine (segundos)
+npm run test:tudo  # também as partidas simuladas (*.lento.test.js); é o que o CI roda
 ```
 
 🛠️ **Modo dev:** no `npm run dev` aparece um botão **dev** no canto inferior direito.

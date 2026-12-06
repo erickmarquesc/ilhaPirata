@@ -3,9 +3,9 @@ import { TESOURO } from '../config.js';
 import { abrirBau, bau, bauAberto, motivoNaoAbrirBau, totalDoTesouro } from '../exploracao.js';
 import { ilhaPorId, pontoNaCosta } from '../ilha.js';
 import { capacidadeDoEstoque, totalNoEstoque } from '../inventario.js';
-import { clicar, criarMundo, passo } from '../jogo.js';
+import { clicar, criarMundo } from '../jogo.js';
 import { mundo } from '../mundo.js';
-import { DT } from './ajudantes.js';
+import { FOLGA, rodarAte, rodarPor } from './ajudantes.js';
 
 // ===================== O baú da Ilhota do Tesouro (plano 12, fase 4) =====================
 // O Jones desembarcado na ilhota, na praia, perto do baú (a família fica de fora)
@@ -14,9 +14,6 @@ function jonesNaIlhota() {
   const ilha = ilhaPorId('tesouro');
   const p = pontoNaCosta(ilha, 0, 12);
   Object.assign(mundo.jogador, { x: p.x, y: p.y, ilha: 'tesouro', destino: null, rota: null });
-}
-function rodar(segundos) {
-  for (let t = 0; t < segundos; t += DT) passo(DT);
 }
 
 beforeEach(() => criarMundo(42));
@@ -51,15 +48,14 @@ describe('baú do tesouro', () => {
     const antes = { ...mundo.inventario };
     abrirBau();
     expect(mundo.jogador.tarefa?.tipo).toBe('abrirBau');
-    for (let t = 0; t < TESOURO.tempo + 3 && !bauAberto(); t += DT) passo(DT);
-    expect(bauAberto()).toBe(true);
+    expect(rodarAte(bauAberto, TESOURO.tempo + FOLGA)).toBe(true);
     for (const [r, q] of Object.entries(TESOURO.recompensa)) expect(mundo.inventario[r] - antes[r]).toBe(q);
     expect(mundo.textos.some(t => t.msg === 'Tesouro! 💰')).toBe(true);
 
     const depois = { ...mundo.inventario };
     expect(motivoNaoAbrirBau()).toBe('O baú já está vazio');
     abrirBau();
-    rodar(TESOURO.tempo + 1);
+    rodarPor(TESOURO.tempo + FOLGA);
     expect(mundo.inventario).toEqual(depois);
   });
 

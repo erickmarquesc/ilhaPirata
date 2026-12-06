@@ -36,11 +36,39 @@ export function raioDe(ilha, angulo, extras = []) {
   for (const e of extras) r += alturaExpansao(e, angulo);
   return r;
 }
+// Limites do raio em qualquer ângulo, para responder sem calcular o contorno (plano 16): as ondas
+// variam o raio de -Σ|amp| a +Σ|amp| (em fração do raio), e cada expansão soma entre 0 e a altura
+// dela (a altura é sempre positiva: aterroEm, em expansao.js, só aterra no mar)
+const ONDULACAO = new WeakMap();
+function ondulacao(ilha) {
+  let v = ONDULACAO.get(ilha.ondas);
+  if (v === undefined) {
+    v = ilha.ondas.reduce((s, o) => s + Math.abs(o.amp), 0) * ilha.raio;
+    ONDULACAO.set(ilha.ondas, v);
+  }
+  return v;
+}
+// Quanto as expansões podem somar ao raio, no máximo
+function alturaDasExpansoes(ilha, extras) {
+  if (ilha !== ilhaPrincipal()) return 0;
+  let alto = 0;
+  for (const lista of [mundo.expansoes, extras]) for (const e of lista) alto += e.alt;
+  return alto;
+}
+const ARREDONDAMENTO = 1e-6; // os limites ficam um fio para fora: o resultado é o mesmo do contorno
 // Dentro do contorno da própria ilha, sem contar as ilhas ligadas a ela
 export function dentroDoContorno(ilha, x, y, margem = 0, extras = []) {
   const dx = x - ilha.x,
     dy = y - ilha.y;
-  return Math.hypot(dx, dy) <= raioDe(ilha, Math.atan2(dy, dx), extras) - margem;
+  const d = Math.hypot(dx, dy),
+    onda = ondulacao(ilha);
+  // perto do centro (aquém do menor raio possível): dentro; longe demais (além do maior): fora.
+  // As expansões só se somam quando o ponto já passou das ondas.
+  const alcance = d + margem;
+  if (alcance < ilha.raio - onda - ARREDONDAMENTO) return true;
+  const alemDasOndas = ilha.raio + onda + ARREDONDAMENTO;
+  if (alcance > alemDasOndas && alcance > alemDasOndas + alturaDasExpansoes(ilha, extras)) return false;
+  return d <= raioDe(ilha, Math.atan2(dy, dx), extras) - margem;
 }
 // Dentro da terra da ilha: o contorno dela ou o de uma ilha ligada a ela
 export function dentroDe(ilha, x, y, margem = 0, extras = []) {

@@ -39,22 +39,19 @@ function bloqueio(obj, raio) {
 
 beforeEach(() => limparMundo());
 
-// Monta o par alinhado no eixo x, com a folga mínima entre as bordas
+// Monta o par alinhado no eixo x, com a folga mínima entre as bordas.
+// Pré-condição (não é teste à parte): as formas ficam exatamente à folga mínima.
 function montarPar(a, b) {
   const xA = ILHA.x - 60,
     y = ILHA.y;
   const xB = xA + raioDe(a) + raioDe(b) + DISTANCIA_MIN_CONSTRUCAO;
   const A = colocar(a, xA, y),
     B = colocar(b, xB, y);
+  expect(folgaEntre(formaDoId(a, A.x, A.y), formaDoId(b, B.x, B.y)), 'montagem fora da folga mínima').toBeCloseTo(DISTANCIA_MIN_CONSTRUCAO);
   return { A, B, y, vaoX: xA + raioDe(a) + DISTANCIA_MIN_CONSTRUCAO / 2 };
 }
 
 describe.each(pares)('%s + %s à folga mínima', (a, b) => {
-  it('as formas ficam exatamente à folga mínima', () => {
-    const { A, B } = montarPar(a, b);
-    expect(folgaEntre(formaDoId(a, A.x, A.y), formaDoId(b, B.x, B.y))).toBeCloseTo(DISTANCIA_MIN_CONSTRUCAO);
-  });
-
   it.each(raios)('sobra vão entre os bloqueios (raio %i)', raio => {
     const { A, B } = montarPar(a, b);
     const bA = bloqueio(A, raio),

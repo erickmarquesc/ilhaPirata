@@ -2,9 +2,9 @@ import { expect } from 'vitest';
 import { criarGerador } from '../aleatorio.js';
 import { CUSTO_EXPANSAO, ILHA, MUNDO, NOME_MAE } from '../config.js';
 import { construirEm } from '../obras.js';
-import { expansaoPara, tarefaAterrar } from '../expansao.js';
-import { iniciarTarefa } from '../tarefas.js';
+import { TAREFAS_DA_EXPANSAO, expansaoPara, tarefaAterrar } from '../expansao.js';
 import { novoAgente } from '../agentes.js';
+import { prepararJangada } from '../jangada.js';
 import { CONSTRUCOES } from '../construcoes.js';
 import { lugarLivrePerto, podeConstruirEm } from '../espaco.js';
 import { estruturaDoTipo } from '../estruturas.js';
@@ -22,6 +22,23 @@ import { fecharConquista } from '../ui.js';
 // ===================== Ajudantes dos testes =====================
 // Quadro das simulações: 60 por segundo
 export const DT = 1 / 60;
+// Folga, em segundos, somada a um tempo da config num limite de rodarAte (TEMPO_X + FOLGA)
+export const FOLGA = 2;
+
+// Roda o jogo até a condição valer ou o limite (em segundos) acabar, e devolve se ela valeu.
+// A condição é conferida antes de cada quadro: se já vale, nada roda. Um aviso de conquista
+// aberto pausa o jogo, então é fechado. Opções: dt (o passo; maior quando a regra não depende
+// da precisão do movimento) e quadro(dt, t) (o que roda a cada passo; padrão: o mundo inteiro).
+export function rodarAte(condicao, limite, { dt = DT, quadro = passo } = {}) {
+  for (let t = 0; t < limite; t += dt) {
+    if (condicao()) return true;
+    if (mundo.ui.conquista) fecharConquista();
+    quadro(dt, t);
+  }
+  return condicao();
+}
+// O tempo passa, sem condição de saída
+export const rodarPor = (segundos, opcoes) => rodarAte(() => false, segundos, opcoes);
 
 // Construção pronta no mapa, no mesmo formato que a obra cria (ver novaEstrutura em obras.js)
 export function colocarConstrucao(tipo, x, y, nivel = 1) {
@@ -54,10 +71,7 @@ function construirPeloJogo(id, aleatorio) {
   }
   if (!p) throw new Error(`sem lugar para ${id}`);
   construirEm(id, p);
-  for (let t = 0; t < 30 && !estruturaDoTipo(id); t += DT) {
-    if (mundo.ui.conquista) fecharConquista();
-    passo(DT);
-  }
+  rodarAte(() => estruturaDoTipo(id), 30);
   if (mundo.ui.conquista) fecharConquista();
   mundo.dev = false;
   if (!estruturaDoTipo(id)) throw new Error(`${id} não ficou pronta`);
@@ -129,6 +143,33 @@ export function jogadorAleatorio(aleatorio) {
   };
 }
 
+// ===== Viagens de jangada (plano 12, fase 2) =====
+// Jangada na água, na frente da costa indicada
+export function jangadaEm(ilha, ang, nivel = 2) {
+  const p = pontoNaCosta(ilha, ang, -30);
+  const est = { tipo: 'jangada', x: p.x, y: p.y, raio: 22, nivel, empurrar: 1 };
+  prepararJangada(est);
+  mundo.estruturas.push(est);
+  return est;
+}
+export function filhoAdulto(ilha, perto) {
+  const pos = lugarLivrePerto(perto.x, perto.y, 30, ilha);
+  const f = novoAgente('adulto', pos.x, pos.y, { ilha: ilha.id, raio: 10, velocidade: 160, nome: 'Filho', espera: 0.5 });
+  mundo.agentes.push(f);
+  return f;
+}
+// Ilha principal com a jangada virada para o Fogo e dois filhos adultos ao lado dela.
+// Barro e pedra pausados: senão a obrigação dos adultos (os montes) vem antes das viagens.
+export function prontoParaViajar({ nivel = 2 } = {}) {
+  const principal = ilhaPrincipal(),
+    fogo = ilhaPorId('fogo');
+  const est = jangadaEm(principal, anguloDe(principal, fogo.x, fogo.y), nivel);
+  const praia = pontoNaCosta(principal, anguloDe(principal, fogo.x, fogo.y), 30);
+  const filhos = [filhoAdulto(principal, praia), filhoAdulto(principal, praia)];
+  Object.assign(mundo.pausas, { pedra: true, tijolo: true, carne: true, madeira: true });
+  return { est, filhos };
+}
+
 // ===== Ponte de terra =====
 const MAX_ATERROS = 12;
 
@@ -154,55 +195,48 @@ function tirarJangadaDoCaminho(ang) {
   mundo.estruturas.push(jangada);
 }
 
-// O Jones aterra em linha reta, da principal para a Concha, até as ilhas se ligarem.
-// Devolve quantos aterros foram feitos. A pesca e a mineração ficam pausadas enquanto isso, como o
-// jogador faria: senão os filhos podem pôr a jangada na água bem onde o aterro vai.
+// Aterra em linha reta, da principal para a Concha, até as ilhas se ligarem, e devolve quantos
+// aterros foram feitos. Cada aterro é concluído direto (concluirAterro, em expansao.js), sem o
+// Jones andar até a praia: a regra aqui é o aterro e a ligação, não o caminho até lá.
 export function aterrarAteAConcha() {
   const concha = ilhaPorId('concha'),
     principal = ilhaPrincipal();
   const ang = anguloDe(principal, concha.x, concha.y);
   tirarJangadaDoCaminho(ang);
-  const pausas = { ...mundo.pausas };
-  Object.assign(mundo.pausas, { peixe: true, obsidiana: true });
   let aterros = 0;
   while (!concha.ligadaA && aterros < MAX_ATERROS) {
     const p = pontoNaCosta(principal, ang, -80);
     expect(expansaoPara(p)).not.toBeNull();
     mundo.inventario.madeira = CUSTO_EXPANSAO.madeira;
     const antes = mundo.expansoes.length;
-    // se ele trombar e largar a tarefa (ver andar em tarefas.js), recebe a ordem de novo
-    for (let t = 0; t < 60 && mundo.expansoes.length === antes; t += DT) {
-      if (!mundo.jogador.tarefa) iniciarTarefa(mundo.jogador, tarefaAterrar(p));
-      passo(DT);
-    }
+    TAREFAS_DA_EXPANSAO.aterrar.concluir(mundo.jogador, tarefaAterrar(p));
     expect(mundo.expansoes.length).toBe(antes + 1);
     aterros++;
   }
-  Object.assign(mundo.pausas, pausas);
   return aterros;
 }
 
 // O caminho da moça até virar nora, pelas funções do jogo: ponte, 3 pedidos, o pai aceita.
-// A reforma da choupana fica pronta direto. Devolve o marido.
-export function casarAMoca() {
+// A reforma da choupana fica pronta direto (reformada: false deixa no nível 0). Devolve o marido.
+export function casarAMoca({ reformada = true } = {}) {
   aterrarAteAConcha();
   // a primeira visita: o Jones vai até ela, a pé, pela ponte
   if (mundo.moca.fase === 'sozinha')
     Object.assign(mundo.jogador, lugarLivrePerto(mundo.moca.agente.x, mundo.moca.agente.y, mundo.jogador.raio, ilhaPrincipal()));
-  for (let i = 0; i < 10 && mundo.moca.fase !== 'pedidos'; i++) passo(DT); // a visita, a ponte e ela escolhe o filho
+  rodarAte(() => mundo.moca.fase === 'pedidos', 10 * DT); // a visita, a ponte e ela escolhe o filho
   for (const p of PEDIDOS_DA_MOCA) {
     Object.assign(mundo.inventario, p.custo);
     entregarPedido();
   }
   responderPedidoDeCasamento(true);
-  estruturaDoTipo('choupana').nivel = 1;
+  if (reformada) estruturaDoTipo('choupana').nivel = 1;
   expect(mundo.moca.fase).toBe('casada');
   return mundo.moca.filho;
 }
 
 // ===== Retrato do mundo =====
 // Resumo comparável do estado (posições arredondadas). Usado no teste de determinismo
-// e no teste de caracterização (retrato.test.js), que não pode mudar numa refatoração.
+// e no teste de caracterização (retrato.lento.test.js), que não pode mudar numa refatoração.
 const r = v => Math.round(v * 100) / 100;
 const lugar = o => [r(o.x), r(o.y)];
 

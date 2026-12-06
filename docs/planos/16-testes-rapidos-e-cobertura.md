@@ -1,6 +1,6 @@
 # Plano 16 — Testes mais enxutos, mais rápidos e onde faltam
 
-> **Status:** proposta, aguardando aprovação (2026-12-06). Branch `plano-16-testes`.
+> **Status:** pronto (2026-12-06), no branch `plano-16-execucao`. As decisões seguiram as recomendações (ver "Decisões tomadas"). O que mudou em relação ao plano está em "Como ficou", no fim. Este plano resolve a pendência 1 do [plano 12](12-arquipelago-vulcao-e-noras.md#pendências-depois-da-aprovação) (testes lentos e CI instável).
 
 ## Problema
 
@@ -146,7 +146,9 @@ Ao fim da fase, os módulos de regra `animais`, `cardumes`, `chuva`, `trigo`, `p
 | Testes | `src/game/__tests__/`: os existentes, os `*.lento.test.js` e os novos da fase 3 |
 | Scripts e CI | [package.json](../../package.json) (`test`, `test:tudo`), [vite.config.js](../../vite.config.js) (include), `.github/workflows/` (CI com `test:tudo`) |
 
-## Decisões a tomar
+## Decisões tomadas
+
+As quatro seguiram a recomendação (2026-12-06, ao pedir a execução do plano por completo).
 
 1. **R2: tirar a "ilha povoada" da simulação?** Recomendo que sim. O cenário com a ponte cobre o mesmo e mais, e o retrato continua rodando a ilha povoada sem ponte. A alternativa é deixar 1 semente.
 2. **Separar `npm test` (rápidos) de `npm run test:tudo`?** Recomendo que sim, com o CI rodando tudo. A alternativa é deixar `npm test` rodando tudo e só ganhar com as otimizações.
@@ -167,3 +169,53 @@ Ao fim da fase, os módulos de regra `animais`, `cardumes`, `chuva`, `trigo`, `p
 - Fase 1: a cobertura de linhas por módulo não cai (medida antes e depois).
 - Fase 2: `npm test` (só os rápidos) abaixo de **15 s**; a suíte inteira com **metade** do tempo de hoje (de ~100 s para ≤ 50 s no relógio); nenhum teste de unidade acima de 1 s; nenhum `Timeout calling "onTaskUpdate"` na rodada com cobertura.
 - Fase 3: cada linha da lista vira um `it` que passa. Os ramos nunca executados de `fogueira.js`, `canhoes.js`, `oferenda.js` e `pausas.js` passam a ser executados.
+
+## Como ficou (2026-12-06)
+
+### Números
+
+| | Antes | Depois |
+|---|---|---|
+| Suíte inteira (`npm run test:tudo`) | 85 s no relógio, 800 testes | **43 s**, 754 testes |
+| Só os de unidade (`npm test`) | — | **6 a 7 s**, 745 testes |
+| Rodada com cobertura | `Timeout calling "onTaskUpdate"` e testes estourando 5 s | 55 s, sem erro |
+| Cobertura de linhas (v8, `src/game/`) | 94,5% | **96,8%** |
+| Cobertura de ramos | 91,0% | **93,0%** |
+
+As metas de tempo foram batidas (unidade < 15 s; suíte ≤ 50 s). A contagem caiu porque os 88 casos de R4 viraram pré-condição. A fase 3 trouxe 42 testes novos, e a fase 1 e a 2 mais 6 (o aviso de árvore em outra ilha, a comparação do `dentroDoContorno` e a moça dividida).
+
+Por arquivo, com cobertura de linhas: canhões 52% → 100%, oferenda 77% → 100%, pausas 71% → 100%, expansão 92% → 100%, fogueira 83% → 96%, obras 89% → 93%, trigo 94% → 98%, montes 93% → 97%. **Nenhum módulo perdeu cobertura.**
+
+O ganho maior veio de onde o plano não esperava (ver abaixo): a otimização da engine (2b) cortou o tempo das partidas pela metade ou mais, e não os 25% a 30% previstos. O retrato caiu de 24 s para 9 s e o determinismo, de 11 s para 4 s (antes de reduzir a partida).
+
+### Fase 1
+- R1 a R4 como no plano. R2 e R3 ficaram num commit só (mesmo arquivo).
+- **A conferência de cobertura pegou uma perda.** Sem a simulação "ilha povoada", ninguém mais tocava numa árvore de outra ilha: o aviso "Vá de jangada até lá" ([jogo.js](../../src/game/jogo.js)) só rodava por acaso, no jogador aleatório. Ganhou um teste de unidade em [ilhas.test.js](../../src/game/__tests__/ilhas.test.js).
+
+### Fase 2
+- **Padrão** no [padroes.md §8](../padroes.md#8-testes), como no plano.
+- **`rodarAte(condicao, limite, { dt, quadro })`** em [ajudantes.js](../../src/game/__tests__/ajudantes.js), com `rodarPor` para só passar o tempo e `FOLGA` para os limites. As opções `dt` (passo maior) e `quadro` (rodar só uma função, como `atualizarMontes`, em vez do mundo) deixaram o mesmo ajudante servir para a regra 3 do padrão. A montagem (`construirPeloJogo`, `aterrarAteAConcha`) também usa ele, e o retrato não mudou. Em [movimento.test.js](../../src/game/__tests__/movimento.test.js) o `andarAte` local continua, mas por cima do `rodarAte`.
+- **2b.** Como no plano. Um teste novo em [ilha.test.js](../../src/game/__tests__/ilha.test.js) compara `dentroDoContorno` com o raio da costa em 8 mil pontos (com expansões, extras e margem). Uma mutação no limite de fora faz ele falhar.
+- **Moça.** O teste de 13 s virou **cinco**, e não quatro: "com a casa, o namoro do casal deixa a nora grávida" separado da reforma, porque o teste antigo também conferia isso. `casarAMoca` ganhou a opção `reformada: false`.
+- **Diferente do plano: a ponte sem a caminhada.** `aterrarAteAConcha` conclui cada aterro direto (`concluirAterro`), sem simular o Jones andando até a praia. A regra é o aterro e a ligação, e andar já tem teste próprio. Foi o que mais rendeu nos testes de unidade: [ponte.test.js](../../src/game/__tests__/ponte.test.js) caiu de 18 s para 0,4 s e [moca.test.js](../../src/game/__tests__/moca.test.js), de 21 s para 2 s. Por isso **as 5 sementes ficaram** no teste de andar até a Concha (o plano previa cortar para 2).
+- **Vulcão.** "Não recarrega sozinho" esvazia o monte pela coleta e chama só `atualizarMontes`, com o monte de barro ao lado mostrando que o tempo bastaria. O teste antigo zerava o monte à mão, e assim nenhum monte recarregaria. "Jangada nível 1" e "obsidiana pausada" perguntam a `escolherViagem`, a menor peça. O ciclo da erupção usa `rodarAte` com passo de 1/4 s.
+- **Lentos.** [simulacao](../../src/game/__tests__/simulacao.lento.test.js), [retrato](../../src/game/__tests__/retrato.lento.test.js) (o snapshot foi junto, sem mudar), [determinismo](../../src/game/__tests__/determinismo.lento.test.js) (1 min) e [vulcao.lento](../../src/game/__tests__/vulcao.lento.test.js) (os 8 minutos). Os ajudantes das viagens (`jangadaEm`, `filhoAdulto`, `prontoParaViajar`) foram para `ajudantes.js`. "A semente fica em `mundo.semente`" foi para [aleatorio.test.js](../../src/game/__tests__/aleatorio.test.js). Scripts `test`, `test:tudo` e `test:cobertura`; CI com `test:tudo`; `coverage/` no `.gitignore`.
+
+### Fase 3
+Um arquivo por commit: [fogueira](../../src/game/__tests__/fogueira.test.js), [canhoes](../../src/game/__tests__/canhoes.test.js), [oferenda](../../src/game/__tests__/oferenda.test.js), [pausas](../../src/game/__tests__/pausas.test.js), [obras](../../src/game/__tests__/obras.test.js) (obra e aterro que falham), [trigo](../../src/game/__tests__/trigo.test.js), [animais](../../src/game/__tests__/animais.test.js), [chuva](../../src/game/__tests__/chuva.test.js) e [cardumes](../../src/game/__tests__/cardumes.test.js) (o plano pedia um teste de regra para `cardumes`, mas não listava qual). Cada um chama a função da regra (`atualizarPedidosDeComida`, `atualizarCanhoes`, `concluir` da tarefa...), não o mundo inteiro, e leva menos de 0,1 s.
+
+Cada arquivo novo passou por mutações no código da regra (inverter uma condição, tirar uma checagem): todas fizeram algum teste falhar.
+
+Diferenças em relação à lista do plano:
+- **Oferenda:** o plano dizia que "a troca só acontece quando cabe no estoque", mas o código não confere isso, e nem precisa: dá-se sempre mais do que se recebe (ou o mesmo, com o favor). O teste confere o que existe: o Totem, o recurso dado e recursos diferentes.
+- **Obras:** "evoluir sem recursos" tem dois lados: o botão nem começa a obra, e a conclusão confere de novo e avisa "Recursos insuficientes" (os recursos podem acabar no caminho). Um teste para cada.
+- **Fogueira:** dois testes a mais: quem pediu outro prato continua esperando, e com metade ou menos da família querendo outro, nada torra.
+
+### O que não foi atingido
+- **"Nenhum teste de unidade acima de 1 s"** vale com cada arquivo rodando sozinho, mas não sempre na rodada paralela: lá, "a reforma da choupana" e "vão ao vulcão... e voltam" chegam a 1,2 a 1,5 s, disputando a CPU com os outros processos. Sozinhos, levam 0,6 s e 0,4 s.
+- A simulação de 5 minutos com a ponte (3 sementes, ~13 s cada) é agora quase todo o tempo da suíte inteira. Ela fica como está: é a única que roda a nora e os netos numa partida longa.
+
+### Achados
+- `vulcaoEm` ([ilha.js](../../src/game/ilha.js)) não é usado por ninguém desde o plano 17. Fica para quem mexer em `ilha.js`.
+- O risco de população do plano 12 continua sem medição. O perfil deste plano mostra que o custo das partidas era a geometria das ilhas, não o número de agentes.
+

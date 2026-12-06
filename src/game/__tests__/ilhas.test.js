@@ -3,7 +3,7 @@ import { FIM_DO_RASO, ILHAS, MUNDO } from '../config.js';
 import { expansaoPara, motivoNaoAterrar } from '../expansao.js';
 import { dentroDasPedras, dentroDe, ilhaPorId, ilhaPrincipal, noMarProfundo, pontoNaCosta, podeNavegar, raioDe } from '../ilha.js';
 import { desembarcar, embarcar, ilhaDaJangada, podeDesembarcar, prepararJangada, rumoPara } from '../jangada.js';
-import { criarMundo } from '../jogo.js';
+import { clicar, criarMundo } from '../jogo.js';
 import { mover } from '../movimento.js';
 import { mundo } from '../mundo.js';
 import { DT } from './ajudantes.js';
@@ -192,6 +192,14 @@ function navegarAte(ilha, nivel, segundos = 60) {
 }
 
 describe('jangada e desembarque', () => {
+  it('tocar numa árvore de outra ilha não serra: avisa para ir de jangada', () => {
+    criarMundo(1);
+    const arvore = mundo.arvores.find(t => t.ilha === 'fogo');
+    clicar({ x: arvore.x, y: arvore.y });
+    expect(mundo.jogador.tarefa).toBeNull();
+    expect(mundo.textos.at(-1).msg).toBe('Vá de jangada até lá');
+  });
+
   it.each(SEMENTES)('a jangada 2 para no recife do Tesouro; a 3 passa e o Jones desembarca (semente %i)', semente => {
     criarMundo(semente);
     const tesouro = ilhaPorId('tesouro');
