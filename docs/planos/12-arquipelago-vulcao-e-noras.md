@@ -1,6 +1,6 @@
 # Plano 12 — Arquipélago: Ilha do Fogo (obsidiana) e Ilha da Concha (a Coral, a nora e os netos)
 
-> **Status:** fases 1a, 1b, 2, 3 e 4 prontas (2026-12-06), cada uma com o seu "Como ficou". As decisões estão no fim (a fase 4 trouxe as decisões 11 a 14); o texto abaixo é o plano como foi aprovado (ver "O que mudou nesta revisão").
+> **Status:** **aprovado** em 2026-12-06. As fases 1a, 1b, 2, 3 e 4 estão prontas, cada uma com o seu "Como ficou". As ilhas novas aparecem no mapa e foram aprovadas no jogo, e o ícone 🌑 da obsidiana também. O que ficou para depois está em "Pendências depois da aprovação", no fim. As decisões estão no fim (a fase 4 trouxe as decisões 11 a 14); o texto abaixo é o plano como foi aprovado (ver "O que mudou nesta revisão").
 
 ## Ideia
 
@@ -107,7 +107,7 @@ Refatoração pura. **O retrato do mundo ([retrato.test.js](../../src/game/__tes
 - **Só na principal.** Plantar ("Só dá para plantar na ilha principal"), construir ("Só dá para construir na ilha principal") e aterrar.
 - **Cardumes.** `cabeNaFaixa` vale para o mar de todas as ilhas e evita as pedras. **Diferente do plano:** os cardumes do mar nascem em volta da principal e do Fogo (`ILHAS.fogo.cardumes`), sorteados pelo tamanho da ilha, e não em volta da Concha: lá só se chega pelo mar profundo, e a pesca dos filhos com a jangada baixa ficaria presa tentando ir até eles.
 - **Cena.** **Diferente do plano:** o mar não virou um shader. Cada ilha desenha as próprias faixas (`TerrenoDaIlha` no [Terreno.jsx](../../src/components/cena/Terreno.jsx)), em alturas diferentes (profundo < transição < mar < raso < espuma); onde os mares de duas ilhas se cruzam, aparece o mais raso, que é a união certa. São 6 malhas por ilha, descartadas com `dispose` quando a ilha muda. O anel de pedras é um `Instancias` só. `alturaDoChao` serve para qualquer ilha. Não foi preciso um hook `useGeometria`: só o Terreno usa isso.
-- **Componentes que subtraem `ILHA.x`/`ILHA.y`** continuam certos (a `ILHA` mudou junto) e não foram trocados por `paraCena` nesta fase.
+- **Componentes que subtraem `ILHA.x`/`ILHA.y`** continuam certos (a `ILHA` mudou junto) e não foram trocados por `paraCena` nesta fase. **Resolvido depois, no [plano 15](15-posicao-na-cena.md):** a `ILHA` só fica no `coords.js`, e o ESLint barra a conta copiada.
 - **Testes.** [ilhas.test.js](../../src/game/__tests__/ilhas.test.js), com 5 sementes: mesma semente e mesmas ilhas; sem sobreposição e dentro do mapa; árvores; cardumes fora das ilhas e das pedras; caminho pelo mar até o Fogo (e nenhum com o anel fechado); até a Concha só pelo mar profundo; aterro barrado pelas pedras; o Jones vai de jangada ao Fogo, desembarca e anda lá. O caso de "agente no Fogo" ficou nesse arquivo, e não no `movimento.test.js`. A simulação longa confere cada agente na ilha dele. O retrato inclui `mundo.ilhas` e `a.ilha`.
 
 ---
@@ -115,7 +115,7 @@ Refatoração pura. **O retrato do mundo ([retrato.test.js](../../src/game/__tes
 ## Fase 2 — Ilha do Fogo e a obsidiana
 
 ### Recurso novo: obsidiana 🌑
-A obsidiana é o vidro preto que a lava deixa ao esfriar: por isso ela só existe ao pé do vulcão e é a erupção que traz mais. O ícone 🌑 é provisório (o 🪨 já é a pedra).
+A obsidiana é o vidro preto que a lava deixa ao esfriar: por isso ela só existe ao pé do vulcão e é a erupção que traz mais. O ícone é o 🌑 (o 🪨 já é a pedra), aprovado em 2026-12-06.
 - `inventario`, `ICONES`, `PAUSAVEIS` ([pausas.js](../../src/game/pausas.js)) e o medalhão do inventário ganham `obsidiana`. Ela entra no limite do estoque como os outros recursos. Se a troca no Totem aceitar obsidiana, ela entra em `RECURSOS_TROCA` ([oferenda.js](../../src/game/oferenda.js)).
 - **Monte de obsidiana**: um `MONTES.obsidiana` novo que reaproveita todo o [montes.js](../../src/game/montes.js), inclusive a tarefa `coletar` que já existe (1 filho por monte, 1 unidade por vez). Ele fica **só na ilha do vulcão**, ao pé do vulcão. São 200 unidades, e ele **não recarrega sozinho**: quem recarrega é a erupção (abaixo). O `atualizarMontes` ganha uma opção por tipo (`recarrega: false`).
 
@@ -350,6 +350,7 @@ O motor de tarefas não muda.
 - **Baú.** Entrou no catálogo com `semCarta`, `semNivel` (sem o "Nv" na cena) e `nivelMaximo: 1`. `motivoNaoAbrirBau()` dá o motivo do botão desligado no [PainelBau.jsx](../../src/components/paineis/PainelBau.jsx). Modelo em [Bau.jsx](../../src/components/cena/modelos/Bau.jsx).
 - **Ajudantes dos testes.** `casarAMoca` e `aterrarAteAConcha` dependiam do acaso, e a sequência nova de sorteios mostrou isso: numa semente a jangada estava construída na praia, no rumo da ponte (o aterro não enterra a jangada), e noutra ninguém passava perto da Coral. Agora o ajudante leva a jangada para o outro lado da ilha, pausa a pesca e a mineração enquanto aterra e leva o Jones até a Coral.
 - **Testes.** [ilhas.test.js](../../src/game/__tests__/ilhas.test.js) (cinco ilhas sem encostar, contando os anéis; Sementes sem mar profundo; Tesouro só com o recife aberto; a jangada 2 para no recife e a 3 desembarca; o aterro não chega ao recife); [exploracao.test.js](../../src/game/__tests__/exploracao.test.js); [coqueiro.test.js](../../src/game/__tests__/coqueiro.test.js) (inclui contornar a ilha a pé com coqueiros na areia toda); [bau.test.js](../../src/game/__tests__/bau.test.js).
+- **Visto no jogo (2026-12-06):** as ilhas novas aparecem no mapa e foram aprovadas.
 - **Não verificado:** os modelos novos (coqueiro, baú, recife e o "?") só passaram pelo build. Não deu para ver no navegador daqui: falta uma biblioteca do sistema para o Chromium headless. A simulação longa não planta coqueiros (o jogador aleatório não tem cocos), então coqueiros na principal ao longo de uma partida inteira não foram simulados.
 
 ---
@@ -371,15 +372,31 @@ O motor de tarefas ([tarefas.js](../../src/game/tarefas.js)) **não aparece** em
 - **A fase 1 é a maior e a mais arriscada**: ela mexe em colisão, rotas e terreno. Por isso ela vem sozinha e sem conteúdo, dividida em 1a (o retrato prova que nada mudou) e 1b, com os testes de passagem e movimento como rede de proteção.
 - **Ciclos novos**: o vulcão, as viagens e a moça conversam com muita coisa. A divisão consulta (camada 3) × domínio (camada 5) da tabela da fase 2 existe para isso; o lint barra o que escapar.
 - **Desempenho**: o mapa fica com 5× a área. O mar tem que continuar sendo um plano só. As ilhas fora da tela já ficam baratas, porque são poucas malhas.
+  - *Como terminou:* o mar não virou um plano só. Cada ilha desenha as próprias faixas, com 6 malhas por ilha (30 com as 5 ilhas), descartadas quando a ilha muda (fase 1b). O desempenho no navegador não foi medido.
 - **A ligação das ilhas**: hoje a ilha é um contorno só, medido a partir do centro (`raioIlha`). A ilha da moça é outro círculo, e a ponte é uma lombada desse contorno. Quando elas se tocam, colisão, rotas e terreno têm de tratar as duas como uma terra só, e o lado de trás da ilha da moça fica "atrás" da ponte, visto do centro. A fase 1a/1b precisa deixar isso possível (por exemplo, `dentroDe` aceitando uma lista de ilhas ligadas); vale um teste de rota só para isso.
 - **População**: os netos aumentam o número de agentes. A IA percorre `mundo.agentes` em várias buscas (O(n²)). Até uns 40 agentes não deve pesar, mas vale medir na fase 3.
+  - *Como terminou:* não foi medido (fase 3). Os testes longos da engine passaram a estourar o tempo (ver pendências), o que pode ser o primeiro sinal.
+
+## Pendências depois da aprovação
+
+Achadas na avaliação de 2026-12-06, depois das cinco fases. Cada uma vira um plano próprio quando for atacada.
+
+| # | Pendência | O que se sabe |
+|---|---|---|
+| 1 | **Testes lentos e CI instável** | O CI do `main` falhou no merge do PR #17 (fase 4) com `Timeout calling "onTaskUpdate"`, mesmo com os 794 testes passando; o mesmo código tinha passado no PR. Numa máquina mais lenta, 15 testes estouram o tempo (5 s e 60 s): vulcão, moça, exploração, determinismo e as simulações com a ponte. Nenhum falha por resultado errado. Falta descobrir se o lento é o jogo (risco de população) ou só os testes. |
+| 2 | **O HUD não separa filhos e netos** | A fase 3 atualizou `resumoFilhos` ([familia.js](../../src/game/familia.js)), mas nenhum componente a usa desde a reforma do HUD (antes deste plano). O campo `bebe` dela só olha a Syrena, e não o bebê da nora. |
+| 3 | ~~Componentes que subtraem `ILHA.x`/`ILHA.y`~~ | Resolvido no [plano 15](15-posicao-na-cena.md). |
+| 4 | **Modelos da fase 4 no navegador** | O coqueiro, o baú, o recife e o "?" só passaram pelo build. |
+| 5 | **Coqueiros numa partida longa** | A simulação longa não planta coqueiros (o jogador aleatório não tem cocos). |
+| 6 | **O modo dev não cobre o conteúdo novo** | O aterro cobra madeira mesmo com o dev ligado, e não há atalho para ligar a ponte, acordar o vulcão ou ganhar obsidiana. Para ver a Coral à mão são 8 a 9 aterros e a jangada 4. |
+| 7 | **"Na cabana" na choupana** | Na árvore genealógica, quem está dentro da choupana aparece como "Na cabana" (`atividadeDe`). |
 
 ## Decisões tomadas
 
 - **1.** **Quantas moças? Uma só no jogo inteiro** (2026-12-06). Ela faz 3 pedidos para ganhar confiança e casa com um filho. Não aparece outra depois. Motivo: o jogo é peça de portfólio, feito com o conceito de *AI first*. Um evento único e bem acabado mostra mais que um sistema de moças repetidas, e mantém o escopo da fase 3 menor (sem lista de moças, sem pedidos que escalam, menos agentes). As alternativas descartadas foram uma moça de cada vez e várias moças ao mesmo tempo na ilha.
 - **2.** **Onde o casal mora: na choupana da moça, depois de uma reforma** (2026-12-06). Com a ilha dela ligada à principal (decisão 10), morar lá deixou de ser uma segunda colônia. A choupana vira a casa do casal depois da obra "Reformar a choupana" (madeira e obsidiana, com o noivo ajudando). A ponte leva até a casa deles, a ilha tem uso depois do casamento e o menu de construção não ganha prédio novo. Descartados: uma "Casa do casal" nova na principal e o casal revezando a cabana do Jones (as tarefas de namoro disputariam a mesma cabana).
 - **3.** **Mineração ou pesca: alternar, começando pela pesca** (2026-12-06). Quando as duas viagens são possíveis, os filhos alternam, e a primeira é sempre pesca. Se a da vez não pode acontecer, fazem a outra. As pausas de peixe e obsidiana dão o controle ao jogador. Descartados: ir pelo que está em falta (a obsidiana estaria quase sempre baixa e a regra viraria "sempre minerar") e escolher no painel da jangada (repete o que as pausas já fazem).
-- **4.** **Nomes: Ilha do Fogo, Ilha da Concha, Coral e obsidiana** (2026-12-06). A ilha do vulcão é a **Ilha do Fogo**, a ilha da moça é a **Ilha da Concha**, a moça se chama **Coral** e o recurso novo é a **obsidiana** (o vidro preto que a lava deixa ao esfriar, o que explica por que a erupção traz mais). Os nomes aparecem só no texto do jogo e ficam em [config.js](../../src/game/config.js) (`NOME_MOCA`, `NOMES_ILHAS`), junto de `NOME_MAE`. Os identificadores do código continuam descritivos (`vulcao.js`, `moca.js`, `mundo.moca`, `tipo: 'moca'`, `TOM.moca`), para que um nome trocado depois não vire refatoração. O ícone da obsidiana (🌑) é provisório.
+- **4.** **Nomes: Ilha do Fogo, Ilha da Concha, Coral e obsidiana** (2026-12-06). A ilha do vulcão é a **Ilha do Fogo**, a ilha da moça é a **Ilha da Concha**, a moça se chama **Coral** e o recurso novo é a **obsidiana** (o vidro preto que a lava deixa ao esfriar, o que explica por que a erupção traz mais). Os nomes aparecem só no texto do jogo e ficam em [config.js](../../src/game/config.js) (`NOME_MOCA`, `NOMES_ILHAS`), junto de `NOME_MAE`. Os identificadores do código continuam descritivos (`vulcao.js`, `moca.js`, `mundo.moca`, `tipo: 'moca'`, `TOM.moca`), para que um nome trocado depois não vire refatoração. O ícone da obsidiana é o 🌑, aprovado em 2026-12-06.
 - **5.** **Nomes dos netos: o nome do pai com "Neto"** (2026-12-06). O primeiro filho do Will é Will Neto, o segundo Will Neto II, o terceiro Will Neto III, e segue. Os netos são sempre meninos. Descartados: uma lista própria com nomes do mar e uma mistura (o primeiro neto homenageando o avô).
 - **6.** **Ferramentas de obsidiana: entram na fase 2** (2026-12-06). Um pedido único no Totem, por 100 de obsidiana, deixa serrar e coletar 25% mais rápidos, inclusive a coleta da obsidiana. Assim a obsidiana tem uso logo depois da jangada 2, e não só no fim do jogo. Descartado: deixar as ferramentas para um plano futuro.
 - **7.** **Como se chega à moça: de jangada na primeira visita, depois uma ponte de terra** (2026-12-06). A jangada 4 leva até ela, que pede que a terra chegue à ilha dela. A ponte é feita com aterros, e só com as ilhas ligadas ela aceita fazer parte da família e fazer os pedidos. Assim a jangada 4 e a obsidiana continuam com função, e o aterro ganha um objetivo. Descartado: ninguém chegar de barco e ela só aparecer quando a terra encostar.

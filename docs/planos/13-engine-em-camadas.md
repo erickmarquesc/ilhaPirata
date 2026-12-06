@@ -75,7 +75,7 @@ Pedido: "faça o que você acha que devemos fazer". Decidi assim:
 2. **Sem mudar nenhuma regra do jogo.** É só refatoração: o retrato prova. Bugs encontrados no caminho ficam anotados em "Como ficou", para um plano próprio.
 3. **Sem pastas novas em `src/game/`.** As camadas ficam documentadas em [padroes.md](../padroes.md) e o lint garante a parte mais importante (sem ciclos). Pastas por camada mexeriam em todos os imports do projeto sem ganho proporcional.
 4. **Os 25 avisos `react-refresh/only-export-components`** ficam fora deste plano: são de `src/components/` e só afetam o recarregamento rápido no `npm run dev`.
-5. **O [plano 12](12-arquipelago-vulcao-e-noras.md)** (arquipélago, ainda em proposta) não é tocado. Ele mexe em `ilha.js`, `jangada.js` e `movimento.js`; com as camadas e as tarefas num lugar só, a ilha do vulcão e a moça ficam mais fáceis de encaixar.
+5. **O [plano 12](12-arquipelago-vulcao-e-noras.md)** (arquipélago, então ainda em proposta; feito e aprovado depois, em 2026-12-06) não é tocado. Ele mexe em `ilha.js`, `jangada.js` e `movimento.js`; com as camadas e as tarefas num lugar só, a ilha do vulcão e a moça ficam mais fáceis de encaixar.
 
 ## Commits, nesta ordem
 
