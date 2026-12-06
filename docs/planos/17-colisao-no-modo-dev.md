@@ -77,7 +77,7 @@ Fica tudo nas camadas de hoje: `dev.js` e `espaco.js` estão na camada 2 e não 
 ## Fora deste plano
 
 - **Calibrar os modelos.** Este plano só deixa a colisão visível. Se algum modelo estiver errado, o ajuste (um `miolo` próprio em `construcoes.js` ou outro fator) vai num commit próprio, depois de olhar no jogo.
-- **Atalhos dev do conteúdo novo** (pendência 6 do [plano 12](12-arquipelago-vulcao-e-noras.md#pendências-depois-da-aprovação): ligar a ponte, acordar o vulcão, ganhar obsidiana). Também é modo dev, mas é outro assunto. Fica como plano próprio, para manter o escopo contido.
+- **Atalhos dev do conteúdo novo** (pendência 6 do [plano 12](12-arquipelago-vulcao-e-noras.md#pendências-depois-da-aprovação): ligar a ponte, acordar o vulcão, ganhar obsidiana). Também é modo dev, mas é outro assunto. Fica como plano próprio, para manter o escopo contido. Feito depois, no [plano 18](18-pendencias-do-plano-12.md).
 
 ## Decisões tomadas (2026-12-06)
 

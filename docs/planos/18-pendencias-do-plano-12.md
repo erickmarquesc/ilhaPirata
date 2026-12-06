@@ -1,6 +1,6 @@
 # Plano 18 — As pendências que sobraram do plano 12
 
-> **Status:** em execução (2026-12-06), no branch `plano-18-pendencias-do-plano-12`. O usuário pediu para fechar de uma vez tudo o que estava aberto no [plano 12](12-arquipelago-vulcao-e-noras.md#pendências-depois-da-aprovação). As decisões seguem as recomendações deste plano (ver "Decisões tomadas").
+> **Status:** **concluído** em 2026-12-06, no branch `plano-18-pendencias-do-plano-12`. O usuário pediu para fechar de uma vez tudo o que estava aberto no [plano 12](12-arquipelago-vulcao-e-noras.md#pendências-depois-da-aprovação). As decisões seguiram as recomendações. O que mudou em relação ao plano está em "Como ficou", no fim.
 
 ## Problema
 
@@ -107,3 +107,29 @@ Abrir o jogo no `npm run dev` com um Chromium headless (Playwright fora do proje
 - Integração: a simulação longa com coqueiros plantados.
 - O retrato (`retrato.lento.test.js`) não pode mudar.
 - `npm run lint`, `npm run format:check`, `npm run test:tudo` e `npm run build`.
+
+## Como ficou
+
+As cinco pendências estão fechadas, e o plano 12 está concluído. O retrato não mudou em nenhum commit.
+
+### O que mudou em relação ao plano
+
+- **A ponte do dev não desvia da jangada: ela tira a jangada do rumo.** O plano pensava em tentar rumos vizinhos quando a jangada barrasse o direto. Não dá certo: cada aterro tem 0,18 rad de largura, e a Concha só cabe em uns 0,09 rad vistos da principal. Desviando o rumo, a ponte não chega nela. A solução foi levar para a engine o que o ajudante dos testes já fazia. `tirarJangadaDoRumo(ang)` ([jangada.js](../../src/game/jangada.js)) leva a jangada vazia para a praia do outro lado. Depois, `aterrarAteLigar` aterra em linha reta e devolve `null` se algo barrar. O atalho do dev e o ajudante `aterrarAteAConcha` usam as duas funções, então a ponte do teste é a mesma do dev. Com isso, o ajudante não cobra mais madeira por aterro.
+- **Os commits 4 e 5 viraram um só**, porque o aterro grátis e `aterrarAteLigar` mexem nas mesmas linhas de [expansao.js](../../src/game/expansao.js) (`aplicarAterro`, que os dois usam).
+- **Na simulação, o jogador aleatório espera enquanto o Jones planta.** Os toques dele, a cada 2 a 5 s, cancelavam a caminhada até a areia, e na semente 2026 nenhum coqueiro chegava a ser plantado. É o que uma pessoa faria: tocar para plantar e esperar. O `jogadorAleatorio` não mudou, e o retrato também não.
+- **Uma correção a mais, achada no navegador.** Com a árvore aberta mais alta que o meio do HUD (tela de 800 px e três filhos), a placa "Família" e o botão "Recolher" ficavam cortados, fora do alcance da rolagem. O meio do HUD usava `justify-center`, que joga o excesso para cima e para baixo. Agora usa `justify-center-safe`, do Tailwind 4: quando a árvore não cabe, ela encosta no topo e rola.
+
+### No navegador (fase 5)
+
+O jogo rodou no `npm run dev` com o Chromium headless do cache do Playwright. As bibliotecas que faltavam no sistema (libnss3, libnspr4, libasound) foram extraídas no diretório temporário, sem instalar nada. O que se viu:
+
+- **Ilha das Sementes:** os coqueiros low-poly, com tronco curvo e sombra, na areia em volta da grama, e o "?" em cima.
+- **Ilhota do Tesouro:** o baú no meio da areia e o recife (pedras coloridas) em volta, com o "?" sobre a ilhota.
+- **Atalhos:** a ponte saiu com 9 aterros, e a Concha ficou ligada à principal por uma faixa de terra. O vulcão passou a fumegar, e a obsidiana e o coco foram de 0 a 100. Depois de usados, os botões da ponte e do vulcão ficam apagados. Com o dev ligado e sem madeira, o "Expandir" fica disponível.
+- **Árvore recolhida:** "Nenhum filho ainda" no começo e "3 filhos · 1 neto · 1 bebê" com a família montada.
+- Os emojis aparecem como quadrados porque o headless não tem fonte de emoji. É coisa da máquina, não do jogo.
+
+### Números
+
+- `npm run test:tudo`: 774 testes passam (754 no `main`). Os 20 novos: 5 em `familia.test.js` (`atividadeDe` e `resumoFilhos`), 1 em `obras.test.js` (aterro grátis no dev), 6 em `ponte.test.js` (a jangada no rumo), 1 em `vulcao.test.js` (`acordarVulcao`) e 7 em `atalhos.test.js`. O retrato não mudou.
+- A simulação com coqueiros leva de 8 a 10 s por semente (o limite é 60 s).

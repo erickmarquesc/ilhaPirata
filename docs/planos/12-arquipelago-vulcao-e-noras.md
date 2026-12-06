@@ -1,6 +1,6 @@
 # Plano 12 — Arquipélago: Ilha do Fogo (obsidiana) e Ilha da Concha (a Coral, a nora e os netos)
 
-> **Status:** **aprovado** em 2026-12-06. As fases 1a, 1b, 2, 3 e 4 estão prontas, cada uma com o seu "Como ficou". As ilhas novas aparecem no mapa e foram aprovadas no jogo, e o ícone 🌑 da obsidiana também. O que ficou para depois está em "Pendências depois da aprovação", no fim. As decisões estão no fim (a fase 4 trouxe as decisões 11 a 14); o texto abaixo é o plano como foi aprovado (ver "O que mudou nesta revisão").
+> **Status:** **concluído** em 2026-12-06. As fases 1a, 1b, 2, 3 e 4 estão prontas, cada uma com o seu "Como ficou". As ilhas novas aparecem no mapa e foram aprovadas no jogo, e o ícone 🌑 da obsidiana também. As pendências da avaliação estão todas resolvidas (planos 15, 16 e 18, ver "Pendências depois da aprovação", no fim). As decisões estão no fim (a fase 4 trouxe as decisões 11 a 14); o texto abaixo é o plano como foi aprovado (ver "O que mudou nesta revisão").
 
 ## Ideia
 
@@ -379,17 +379,17 @@ O motor de tarefas ([tarefas.js](../../src/game/tarefas.js)) **não aparece** em
 
 ## Pendências depois da aprovação
 
-Achadas na avaliação de 2026-12-06, depois das cinco fases. Cada uma vira um plano próprio quando for atacada.
+Achadas na avaliação de 2026-12-06, depois das cinco fases. Todas resolvidas: a 1 no plano 16, a 3 no plano 15 e as outras no [plano 18](18-pendencias-do-plano-12.md).
 
 | # | Pendência | O que se sabe |
 |---|---|---|
 | 1 | ~~Testes lentos e CI instável~~ | Resolvido no [plano 16](16-testes-rapidos-e-cobertura.md): o lento eram a geometria das ilhas (um terço do tempo em `raioDe`/`dentroDoContorno`) e testes que simulavam demais, não a população. Antes: o CI do `main` falhou no merge do PR #17 (fase 4) com `Timeout calling "onTaskUpdate"`, mesmo com os 794 testes passando; o mesmo código tinha passado no PR. Numa máquina mais lenta, 15 testes estouram o tempo (5 s e 60 s): vulcão, moça, exploração, determinismo e as simulações com a ponte. Nenhum falha por resultado errado. Falta descobrir se o lento é o jogo (risco de população) ou só os testes. |
-| 2 | **O HUD não separa filhos e netos** | A fase 3 atualizou `resumoFilhos` ([familia.js](../../src/game/familia.js)), mas nenhum componente a usa desde a reforma do HUD (antes deste plano). O campo `bebe` dela só olha a Syrena, e não o bebê da nora. |
+| 2 | ~~O HUD não separa filhos e netos~~ | Resolvido no [plano 18](18-pendencias-do-plano-12.md): `resumoFilhos` conta o bebê das duas mães e aparece na árvore recolhida ("3 filhos · 1 neto · 1 bebê"). Aberta, a árvore já separava as gerações. |
 | 3 | ~~Componentes que subtraem `ILHA.x`/`ILHA.y`~~ | Resolvido no [plano 15](15-posicao-na-cena.md). |
-| 4 | **Modelos da fase 4 no navegador** | O coqueiro, o baú, o recife e o "?" só passaram pelo build. |
-| 5 | **Coqueiros numa partida longa** | A simulação longa não planta coqueiros (o jogador aleatório não tem cocos). |
-| 6 | **O modo dev não cobre o conteúdo novo** | O aterro cobra madeira mesmo com o dev ligado, e não há atalho para ligar a ponte, acordar o vulcão ou ganhar obsidiana. Para ver a Coral à mão são 8 a 9 aterros e a jangada 4. |
-| 7 | **"Na cabana" na choupana** | Na árvore genealógica, quem está dentro da choupana aparece como "Na cabana" (`atividadeDe`). |
+| 4 | ~~Modelos da fase 4 no navegador~~ | Conferidos no [plano 18](18-pendencias-do-plano-12.md): o coqueiro, o baú, o recife e o "?" aparecem certos. |
+| 5 | ~~Coqueiros numa partida longa~~ | Resolvido no [plano 18](18-pendencias-do-plano-12.md): na simulação com a ponte, o Jones planta coqueiros na areia. |
+| 6 | ~~O modo dev não cobre o conteúdo novo~~ | Resolvido no [plano 18](18-pendencias-do-plano-12.md): no dev o aterro sai de graça, e o painel tem atalhos para ligar a ponte, acordar o vulcão e ganhar obsidiana e coco. |
+| 7 | ~~"Na cabana" na choupana~~ | Resolvido no [plano 18](18-pendencias-do-plano-12.md): quem está na choupana aparece "Na choupana". |
 
 ## Decisões tomadas
 
