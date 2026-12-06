@@ -1,4 +1,5 @@
 import { Cabana } from './Cabana.jsx';
+import { Choupana } from './Choupana.jsx';
 import { Cercado, MODELOS_CERCADO } from './Cercados.jsx';
 import { Fogueira } from './Fogueira.jsx';
 import { Jangada } from './Embarcacoes.jsx';
@@ -22,6 +23,7 @@ export function CampoTrigo({ progresso = 1, est = null }) {
 export const MODELOS = {
   totem: Totem,
   cabana: Cabana,
+  choupana: Choupana,
   jangada: Jangada,
   moinho: Moinho,
   fogueira: Fogueira,

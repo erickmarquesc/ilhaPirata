@@ -25,5 +25,5 @@ export function definirNivel(id, nivel) {
   notificar();
 }
 export function definirNivelDeTodas(nivel) {
-  for (const id of Object.keys(CONSTRUCOES)) definirNivel(id, nivel);
+  for (const id of Object.keys(CONSTRUCOES)) if (!CONSTRUCOES[id].semCarta) definirNivel(id, nivel);
 }

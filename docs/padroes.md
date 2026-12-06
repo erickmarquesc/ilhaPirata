@@ -25,7 +25,7 @@ Cada módulo só importa da própria camada ou das camadas **abaixo**, nunca de 
 | 2. Geometria e efeitos | `efeitos`, `ilha`, `construcoes`, `espaco`, `movimento`, `agentes`, `dev` | Formas, espaço livre, andar, avisos na tela. |
 | 3. Regras de consulta | `chuva`, `pausas`, `estruturas`, `inventario`, `ui`, `cardumes`, `cabana`, `vulcao` | Perguntas sobre o estado ("está chovendo?", "cabe no estoque?") e estado da interface. |
 | 4. Motor de tarefas | `tarefas` | Inicia, executa e conclui tarefas. Não conhece nenhuma tarefa específica. |
-| 5. Domínio | `arvores`, `animais`, `trigo`, `montes`, `fogueira`, `jangada`, `viagens`, `erupcao`, `expansao`, `obras`, `oferenda`, `canhoes`, `familia` | Cada assunto do jogo, com as **suas** tarefas. Podem importar uns aos outros, sem ciclo. |
+| 5. Domínio | `arvores`, `animais`, `trigo`, `montes`, `fogueira`, `jangada`, `viagens`, `erupcao`, `expansao`, `obras`, `oferenda`, `canhoes`, `familia`, `moca` | Cada assunto do jogo, com as **suas** tarefas. Podem importar uns aos outros, sem ciclo. |
 | 6. Topo | `pedidos`, `jogo` | `jogo.js` é a **raiz de composição**: registra as tarefas, roda o loop e recebe a entrada. |
 
 Precisa de algo de uma camada de cima? Quase sempre é sinal de que a função está no lugar errado: mova a **consulta** para baixo, ou receba a **ação** como parâmetro.
@@ -152,6 +152,7 @@ export default Carta;                           // ← 5. só o pai é exportado
 - **Nomes em português**, com as palavras do jogo (`serrar`, `jangada`, `oferenda`). Ações são verbos (`cozinhar`, `realizarPedido`). Perguntas começam com `pode`, `tem`, `esta`/`está` ou são adjetivos (`adulta`, `chovendo`).
 - **Números com sentido viram constante** com nome: em [config.js](../src/game/config.js) se forem regra do jogo (tempo, custo, quantidade), ou no topo do módulo se forem só daquele arquivo.
 - **Tabela em vez de `if`/`switch` longo sobre um tipo** (`PAINEIS`, tarefas, `INTERACOES`): acrescentar um tipo é acrescentar uma linha.
+- **O que um personagem faz vem da tabela de fases** (`FASES_DO_PERSONAGEM` em [agentes.js](../src/game/agentes.js)): pergunte `faz(a, 'serra')`, não `a.tipo === 'adulto' || ...`.
 - **Funções curtas, que fazem uma coisa.** Se o comentário diz "primeiro... depois... por fim...", são três funções.
 - Comentário explica o **porquê** e a regra do jogo, não o que a linha faz.
 - Formatação é do Prettier (`npm run format`); não se discute no PR.

@@ -11,6 +11,7 @@ import {
   desembarcarTodos,
   desembarcarTripulacao,
   ilhaDaJangada,
+  terraDaJangada,
   jangadaLivre,
   mandarEmbarcar,
   podeDesembarcar,
@@ -142,7 +143,7 @@ export function escolherViagem(est) {
 export function tentarViagem(a) {
   const est = estruturaDoTipo('jangada');
   if (!est || !jangadaLivre(est) || est.descansoViagem > 0 || chovendo()) return false;
-  if (a.ilha !== ilhaDaJangada(est).id) return false; // a jangada está em outra ilha
+  if (a.ilha !== terraDaJangada(est)) return false; // a jangada está em outra ilha
   const tipo = escolherViagem(est);
   if (!tipo) return false;
   const outros = adultosLivres(est, [a]);

@@ -7,6 +7,7 @@ import PainelEstrutura from './paineis/PainelEstrutura.jsx';
 import PainelFogueira from './paineis/PainelFogueira.jsx';
 import PainelFilho from './paineis/PainelFilho.jsx';
 import PainelJangada from './paineis/PainelJangada.jsx';
+import PainelMoca from './paineis/PainelMoca.jsx';
 import PainelMonte from './paineis/PainelMonte.jsx';
 import PainelTotem from './paineis/PainelTotem.jsx';
 import { Painel } from './ui/index.js';
@@ -15,6 +16,8 @@ import { Painel } from './ui/index.js';
 const PAINEIS = {
   totem: PainelTotem,
   esposa: PainelEsposa,
+  nora: PainelEsposa,
+  moca: PainelMoca,
   filho: PainelFilho,
   animal: PainelAnimal,
   monte: PainelMonte,

@@ -1,10 +1,10 @@
 import { NIVEL_MAR_PROFUNDO, TEMPO_EMPURRAR, VELOCIDADE_JANGADA } from './config.js';
-import { cancelar } from './agentes.js';
+import { cancelar, faz } from './agentes.js';
 import { cardumeSob, pescaDe, removerCardume } from './cardumes.js';
 import { TOM, textoFlutuante } from './efeitos.js';
 import { emObra, estruturaDoTipo } from './estruturas.js';
 import { terraLivrePerto } from './espaco.js';
-import { anguloDe, frenteDaAbertura, ilhaEm, ilhaMaisPerto, noMarProfundo, podeNavegar, pontoTerraPerto } from './ilha.js';
+import { anguloDe, frenteDaAbertura, ilhaEm, ilhaMaisPerto, noMarProfundo, podeNavegar, pontoTerraPerto, terraDe } from './ilha.js';
 import { cabeNoEstoque, ganhar } from './inventario.js';
 import { mundo } from './mundo.js';
 import { iniciarTarefa } from './tarefas.js';
@@ -30,6 +30,11 @@ export function jangadaLivre(est) {
 export function ilhaDaJangada(est) {
   return ilhaMaisPerto(est.x, est.y);
 }
+// O id da terra do porto (com a ponte, o porto na Concha é a terra da principal): quem está
+// nessa terra chega à jangada a pé
+export function terraDaJangada(est) {
+  return terraDe(ilhaDaJangada(est)).id;
+}
 function pertoDaPraia(est, ilha) {
   const p = pontoTerraPerto(est.x, est.y, ilha);
   return Math.hypot(p.x - est.x, p.y - est.y) <= est.raio + 36;
@@ -46,10 +51,10 @@ export function estaNoMar(est) {
 // ----- Tripulação -----
 // Adultos livres na ilha onde a jangada está (os de outra ilha não chegam até ela a pé)
 export function adultosLivres(est, excluir = []) {
-  const ilha = ilhaDaJangada(est).id;
+  const ilha = terraDaJangada(est);
   return mundo.agentes.filter(
     a =>
-      a.tipo === 'adulto' &&
+      faz(a, 'navega') &&
       a.ilha === ilha &&
       !a.embarcado &&
       !excluir.includes(a) &&
@@ -91,7 +96,7 @@ export function desembarcarTripulacao(est) {
     const p = terraLivrePerto(est.x, est.y, i * 0.06, ilha) || terraLivrePerto(est.x, est.y, 0, ilha) || pontoTerraPerto(est.x, est.y, ilha);
     m.embarcado = null;
     cancelar(m);
-    m.ilha = ilha.id;
+    m.ilha = terraDe(ilha).id;
     m.x = p.x;
     m.y = p.y;
     m.espera = 1;
@@ -111,7 +116,7 @@ export function desembarcarTodos(est) {
 // ----- Jogador -----
 export function irEmbarcar(est) {
   const { jogador } = mundo;
-  if (!est || jogador.embarcado || !jangadaLivre(est) || jogador.ilha !== ilhaDaJangada(est).id || !adultosLivres(est).length) return;
+  if (!est || jogador.embarcado || !jangadaLivre(est) || jogador.ilha !== terraDaJangada(est) || !adultosLivres(est).length) return;
   definirModo(null);
   cancelar(jogador);
   est.reservadaPor = 'jogador';

@@ -1,4 +1,4 @@
-import { ANEL_AREIA, FIM_DO_MAR, ILHAS, MUNDO, ONDAS_ILHA, PEDRAS_DO_FOGO, RECUO_GRAMA, VULCAO } from './config.js';
+import { ANEL_AREIA, FIM_DO_MAR, ILHAS, LIGACAO, MUNDO, ONDAS_ILHA, PEDRAS_DO_FOGO, RECUO_GRAMA, VULCAO } from './config.js';
 import { entre, sortear } from './aleatorio.js';
 import { mundo } from './mundo.js';
 
@@ -11,9 +11,14 @@ export function ilhaPrincipal() {
 export function ilhaPorId(id) {
   return mundo.ilhas.find(i => i.id === id) ?? null;
 }
+// A terra de uma ilha: ela mesma, ou a ilha a que foi ligada por uma ponte de terra
+// (a Concha, depois da ponte, é parte da principal)
+export function terraDe(ilha) {
+  return ilha?.ligadaA ? ilhaPorId(ilha.ligadaA) : ilha;
+}
 // A ilha onde o agente (ou animal) está; sem ilha marcada, a principal
 export function ilhaDe(a) {
-  return (a.ilha && ilhaPorId(a.ilha)) || ilhaPrincipal();
+  return terraDe(a.ilha && ilhaPorId(a.ilha)) || ilhaPrincipal();
 }
 
 // Cada expansão é uma "lombada" suave no raio da ilha, centrada no ângulo onde foi aterrada
@@ -31,14 +36,26 @@ export function raioDe(ilha, angulo, extras = []) {
   for (const e of extras) r += alturaExpansao(e, angulo);
   return r;
 }
-export function dentroDe(ilha, x, y, margem = 0, extras = []) {
+// Dentro do contorno da própria ilha, sem contar as ilhas ligadas a ela
+export function dentroDoContorno(ilha, x, y, margem = 0, extras = []) {
   const dx = x - ilha.x,
     dy = y - ilha.y;
   return Math.hypot(dx, dy) <= raioDe(ilha, Math.atan2(dy, dx), extras) - margem;
 }
+// Dentro da terra da ilha: o contorno dela ou o de uma ilha ligada a ela
+export function dentroDe(ilha, x, y, margem = 0, extras = []) {
+  if (dentroDoContorno(ilha, x, y, margem, extras)) return true;
+  return !!ilha.ligadas?.some(id => dentroDoContorno(ilhaPorId(id), x, y, margem));
+}
 // A ilha em que o ponto está (a pelo menos "margem" da costa), ou null no mar
 export function ilhaEm(x, y, margem = 0) {
-  return mundo.ilhas.find(i => dentroDe(i, x, y, margem)) ?? null;
+  return terraDe(mundo.ilhas.find(i => dentroDe(i, x, y, margem))) ?? null;
+}
+// O pedaço da terra onde o ponto está: a ilha ligada, se ele estiver nela, ou a própria ilha.
+// As rotas pela areia contornam o pedaço certo (ver movimento.js).
+export function parteDe(ilha, x, y) {
+  const id = ilha.ligadas?.find(i => dentroDoContorno(ilhaPorId(i), x, y));
+  return id ? ilhaPorId(id) : ilha;
 }
 // Ponto da costa da ilha no ângulo dado, recuado "recuo" para dentro (negativo: para o mar)
 export function pontoNaCosta(ilha, ang, recuo = 0, extras = []) {
@@ -54,6 +71,7 @@ function distanciaDaCosta(ilha, x, y) {
   return Math.hypot(x - ilha.x, y - ilha.y) - raioDe(ilha, anguloDe(ilha, x, y));
 }
 // A ilha de costa mais perto do ponto (para quem desembarca da jangada)
+// (é a ilha de verdade, para a geometria da praia; a terra dela é terraDe)
 export function ilhaMaisPerto(x, y) {
   let melhor = null,
     menor = Infinity;
@@ -65,6 +83,60 @@ export function ilhaMaisPerto(x, y) {
     }
   }
   return melhor;
+}
+
+// ===================== Ponte de terra =====================
+// Os aterros da principal crescem até encostar numa ilha ligável (a Concha). A ponte liga quando
+// um ponto fica, com folga, dentro das duas costas: aí dá para passar a pé.
+// Devolve esse ponto (e o ângulo dele, visto do centro da principal), ou null.
+export function pontoDeLigacao(outra, folga = LIGACAO.folga) {
+  const ilha = ilhaPrincipal();
+  const alvo = anguloDe(ilha, outra.x, outra.y);
+  let melhor = null;
+  for (let i = 0; i < LIGACAO.amostras; i++) {
+    const ang = alvo + Math.PI * (2 * (i / LIGACAO.amostras) - 1);
+    const p = pontoNaCosta(ilha, ang, folga);
+    if (!dentroDoContorno(outra, p.x, p.y, folga)) continue;
+    if (!melhor || diferencaAngular(ang, alvo) < diferencaAngular(melhor.ang, alvo)) melhor = { ang, x: p.x, y: p.y };
+  }
+  return melhor;
+}
+// A outra ilha vira parte da principal (plano 12, decisão 10): quem e o que estava nela passa a
+// ser da principal (anda, coleta, planta e constrói como em casa)
+export function ligarIlha(outra, ponte) {
+  const ilha = ilhaPrincipal();
+  outra.ligadaA = ilha.id;
+  outra.ponte = ponte;
+  ilha.ligadas = [...(ilha.ligadas ?? []), outra.id];
+  for (const lista of [mundo.agentes, mundo.arvores, mundo.animais, mundo.montes]) for (const o of lista) if (o.ilha === outra.id) o.ilha = ilha.id;
+}
+// Liga as ilhas ligáveis que os aterros já alcançaram; devolve as que ligou agora
+export function ligarIlhasAlcancadas() {
+  const ligadas = [];
+  for (const outra of mundo.ilhas) {
+    if (!ILHAS[outra.id]?.ligavel || outra.ligadaA) continue;
+    const ponte = pontoDeLigacao(outra);
+    if (!ponte) continue;
+    ligarIlha(outra, ponte);
+    ligadas.push(outra);
+  }
+  return ligadas;
+}
+// Pontos para atravessar a ponte, da principal até a ilha ligada: pelo meio da ponte, do
+// centro da principal para fora (todo ponto nesse raio, até a ligação, é terra)
+export function caminhoDaPonte(outra) {
+  const ilha = ilhaPrincipal(),
+    { ang, x, y } = outra.ponte;
+  const inicio = ilha.raio * LIGACAO.entrada,
+    fim = Math.hypot(x - ilha.x, y - ilha.y);
+  const passos = Math.max(1, Math.ceil((fim - inicio) / LIGACAO.passo));
+  const pontos = [];
+  for (let i = 0; i <= passos; i++) {
+    const d = inicio + ((fim - inicio) * i) / passos;
+    pontos.push({ x: ilha.x + Math.cos(ang) * d, y: ilha.y + Math.sin(ang) * d });
+  }
+  pontos.push({ x: outra.x + (x - outra.x) * 0.5, y: outra.y + (y - outra.y) * 0.5 }); // já dentro da outra
+  return pontos;
 }
 
 // ===================== Arquipélago =====================

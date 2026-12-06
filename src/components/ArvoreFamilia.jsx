@@ -8,6 +8,7 @@ import { Moldura } from './ui/index.js';
 
 // Árvore genealógica numa moldura de madeira e ouro (como Recursos e Construções):
 // o casal em cima e os filhos pendurados numa corda dourada, em ordem de nascimento.
+// Um filho casado vira um sub-casal, com os netos pendurados embaixo dele.
 //
 // <ArvoreFamilia>
 //   <ArvoreFamilia.Casal>
@@ -31,7 +32,7 @@ function ArvoreFamilia({ children, titulo = 'Família' }) {
   const { ui } = useMundo();
   const [aberta, setAberta] = useState(true);
   return (
-    <ArvoreContext.Provider value={{ selecionado: ui.painel?.alvo ?? (ui.painel?.tipo === 'esposa' ? 'esposa' : null) }}>
+    <ArvoreContext.Provider value={{ selecionado: ui.painel?.alvo ?? null }}>
       <div className="pointer-events-auto max-w-[min(470px,calc(100vw_-_24px))] pt-3.5">
         <Moldura className={aberta ? '' : 'min-w-[220px] pb-1.5'}>
           <Moldura.Placa>{titulo}</Moldura.Placa>
@@ -152,17 +153,70 @@ ArvoreFamilia.Membro = Membro;
 const ARO_FASE = { crianca: '#4aa3d9', adolescente: '#2e9c84', adulto: '#2b5fa8' };
 const NOME_FASE = { crianca: 'Criança', adolescente: 'Adolescente', adulto: 'Adulto' };
 const SELO_RECURSO = { pedra: '🪨', barro: '🧱' };
+const ARO_NORA = '#e8735a';
+
+// Bebê no colo e barriga de grávida de uma mãe, no fim da lista dos filhos dela
+function bebesDe(mae) {
+  if (!mae) return [];
+  const lista = [];
+  if (mae.cuidado > 0)
+    lista.push(<ArvoreFamilia.Membro key="bebe" icone="👶" nome="Bebê" detalhe={`criança em ${Math.ceil(mae.cuidado)}s`} aro="#f3dcae" />);
+  if (mae.gravidez > 0)
+    lista.push(<ArvoreFamilia.Membro key="gravidez" icone="🤰" nome="A caminho" detalhe={`nasce em ${Math.ceil(mae.gravidez)}s`} pendente />);
+  return lista;
+}
+
+function MembroFilho({ f }) {
+  return (
+    <ArvoreFamilia.Membro
+      icone={FASES[f.tipo].icone}
+      nome={f.nome}
+      fase={NOME_FASE[f.tipo]}
+      detalhe={atividadeDe(f)}
+      aro={ARO_FASE[f.tipo]}
+      selo={f.tipo === 'adulto' ? SELO_RECURSO[recursoPreferido(f)] : null}
+      alvo={f}
+      aoTocar={() => abrirPainel('filho', f)}
+    />
+  );
+}
+
+// Filho casado: um sub-casal (ele, coração e a nora) com os netos pendurados embaixo
+function FilhoCasado({ f, agentes }) {
+  const nora = f.conjuge;
+  const netos = agentes.filter(n => n.pai === f).map(n => <MembroFilho key={n.nome} f={n} />);
+  const filhosDoCasal = [...netos, ...bebesDe(nora)];
+  return (
+    <div className="flex flex-col items-center">
+      <ArvoreFamilia.Casal comFilhos={filhosDoCasal.length > 0}>
+        <MembroFilho f={f} />
+        <ArvoreFamilia.Coracao />
+        <ArvoreFamilia.Membro
+          icone="👩‍🦰"
+          nome={nora.nome}
+          detalhe={atividadeDe(nora)}
+          aro={ARO_NORA}
+          alvo={nora}
+          aoTocar={() => abrirPainel('nora', nora)}
+        />
+      </ArvoreFamilia.Casal>
+      {filhosDoCasal.length > 0 && <ArvoreFamilia.Filhos>{filhosDoCasal}</ArvoreFamilia.Filhos>}
+    </div>
+  );
+}
 
 export function FamiliaDoJogo() {
   const { agentes, esposa } = useMundo();
-  const filhos = agentes.filter(a => FASES[a.tipo]);
-  const bebe = esposa && esposa.cuidado > 0;
-  const gravida = esposa && esposa.gravidez > 0;
-  const temFilhos = filhos.length > 0 || bebe || gravida;
+  // os filhos do Jones (geração 1); os netos aparecem embaixo do pai deles
+  const filhos = agentes.filter(a => FASES[a.tipo] && (a.geracao ?? 1) === 1);
+  const lista = [
+    ...filhos.map(f => (f.conjuge ? <FilhoCasado key={f.nome} f={f} agentes={agentes} /> : <MembroFilho key={f.nome} f={f} />)),
+    ...bebesDe(esposa),
+  ];
 
   return (
     <ArvoreFamilia>
-      <ArvoreFamilia.Casal comFilhos={temFilhos}>
+      <ArvoreFamilia.Casal comFilhos={lista.length > 0}>
         <ArvoreFamilia.Membro icone="🧑‍🦰" nome={NOME_PAI} detalhe="Você" aro="#d9822b" />
         <ArvoreFamilia.Coracao />
         {esposa ? (
@@ -171,34 +225,14 @@ export function FamiliaDoJogo() {
             nome={NOME_MAE}
             detalhe={atividadeDe(esposa)}
             aro="#e0609d"
-            alvo="esposa"
-            aoTocar={() => abrirPainel('esposa')}
+            alvo={esposa}
+            aoTocar={() => abrirPainel('esposa', esposa)}
           />
         ) : (
           <ArvoreFamilia.Membro icone="❔" nome={NOME_MAE} detalhe="Peça no Totem" pendente />
         )}
       </ArvoreFamilia.Casal>
-      {temFilhos && (
-        <ArvoreFamilia.Filhos>
-          {filhos.map(f => (
-            <ArvoreFamilia.Membro
-              key={f.nome}
-              icone={FASES[f.tipo].icone}
-              nome={f.nome}
-              fase={NOME_FASE[f.tipo]}
-              detalhe={atividadeDe(f)}
-              aro={ARO_FASE[f.tipo]}
-              selo={f.tipo === 'adulto' ? SELO_RECURSO[recursoPreferido(f)] : null}
-              alvo={f}
-              aoTocar={() => abrirPainel('filho', f)}
-            />
-          ))}
-          {bebe && <ArvoreFamilia.Membro key="bebe" icone="👶" nome="Bebê" detalhe={`criança em ${Math.ceil(esposa.cuidado)}s`} aro="#f3dcae" />}
-          {gravida && (
-            <ArvoreFamilia.Membro key="gravidez" icone="🤰" nome="A caminho" detalhe={`nasce em ${Math.ceil(esposa.gravidez)}s`} pendente />
-          )}
-        </ArvoreFamilia.Filhos>
-      )}
+      {lista.length > 0 && <ArvoreFamilia.Filhos>{lista}</ArvoreFamilia.Filhos>}
     </ArvoreFamilia>
   );
 }

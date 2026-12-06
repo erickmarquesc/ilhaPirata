@@ -48,17 +48,19 @@ function PainelDev({ semente }) {
         <span className="font-semibold">Todas</span>
         <Niveis atual={null} onEscolher={definirNivelDeTodas} />
       </div>
-      {Object.entries(CONSTRUCOES).map(([id, c]) => {
-        const est = estruturaDoTipo(id);
-        return (
-          <div key={id} className="mt-1.5 flex items-center justify-between gap-2 text-[13px]">
-            <span className={est ? '' : 'opacity-50'} title={est ? '' : 'Construa primeiro (pela carta)'}>
-              {c.icone} {c.nome}
-            </span>
-            <Niveis atual={est?.nivel} desabilitado={!est} onEscolher={n => definirNivel(id, n)} />
-          </div>
-        );
-      })}
+      {Object.entries(CONSTRUCOES)
+        .filter(([, c]) => !c.semCarta)
+        .map(([id, c]) => {
+          const est = estruturaDoTipo(id);
+          return (
+            <div key={id} className="mt-1.5 flex items-center justify-between gap-2 text-[13px]">
+              <span className={est ? '' : 'opacity-50'} title={est ? '' : 'Construa primeiro (pela carta)'}>
+                {c.icone} {c.nome}
+              </span>
+              <Niveis atual={est?.nivel} desabilitado={!est} onEscolher={n => definirNivel(id, n)} />
+            </div>
+          );
+        })}
     </Painel>
   );
 }

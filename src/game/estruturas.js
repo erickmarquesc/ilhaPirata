@@ -1,4 +1,5 @@
 import { chovendo } from './chuva.js';
+import { faz } from './agentes.js';
 import { CONSTRUCOES } from './construcoes.js';
 import { ESPECIES, MAX_COM_ABRIGO, MAX_POR_ESPECIE } from './config.js';
 import { devAtivo } from './dev.js';
@@ -44,8 +45,12 @@ export function carneDe(e) {
 export function nivelMaximo() {
   return CONSTRUCOES.totem.niveis.length;
 }
+// A choupana tem o nível máximo dela (ver construcoes.js); as outras seguem o Totem
+export function nivelMaximoDe(id) {
+  return CONSTRUCOES[id].nivelMaximo ?? nivelMaximo();
+}
 export function noNivelMaximo(s) {
-  return s.nivel >= nivelMaximo();
+  return s.nivel >= nivelMaximoDe(s.tipo);
 }
 
 // Linha da tabela para um nível. Além da tabela: o último nível, com custo dobrando
@@ -96,8 +101,9 @@ export function emObra(id) {
 // Quem pode ajudar numa obra: filho adolescente ou adulto (ou só adulto, se a construção pedir)
 export function podeAjudarObra(a, id = null) {
   if (a.embarcado || chovendo()) return false; // na chuva a família fica na cabana
-  if (id && CONSTRUCOES[id].soAdultos) return a.tipo === 'adulto';
-  return a.tipo === 'adolescente' || a.tipo === 'adulto';
+  if (id && CONSTRUCOES[id].ajudante) return CONSTRUCOES[id].ajudante.pode(a);
+  if (id && CONSTRUCOES[id].soAdultos) return faz(a, 'obraPesada');
+  return faz(a, 'ajudaObra');
 }
 export function filhosQuePodemAjudar(id = null) {
   return mundo.agentes.filter(a => podeAjudarObra(a, id)).length;
@@ -133,7 +139,17 @@ export function requisitosDaConstrucao(id) {
     });
   }
   const filhos = filhosParaNivel(id, existente ? existente.nivel + 1 : 1);
-  if (filhos > 0) {
+  const { ajudante } = CONSTRUCOES[id];
+  if (filhos > 0 && ajudante) {
+    lista.push({
+      chave: 'filho',
+      icone: ajudante.icone,
+      rotulo: ajudante.rotulo,
+      qtd: filhos,
+      ok: filhosQuePodemAjudar(id) >= filhos,
+      dica: ajudante.dica,
+    });
+  } else if (filhos > 0) {
     const adultos = !!CONSTRUCOES[id].soAdultos;
     lista.push({
       chave: 'filho',

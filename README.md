@@ -32,9 +32,10 @@ src/
 │   ├── jogo.js           # raiz de composição: registra as tarefas, criarMundo, passo (loop), entrada (clique/teclas)
 │   ├── tarefas.js        # motor de tarefas: inicia, executa e conclui (cada módulo define as suas tarefas)
 │   ├── obras.js          # construir/evoluir (cartas) e as tarefas da obra, com os filhos ajudando
-│   ├── agentes.js        # base dos personagens: posição, destino, tarefa e ação
-│   ├── familia.js        # esposa, filhos e a IA da família
-│   ├── cabana.js         # dentro da cabana: namorar e cuidar do bebê
+│   ├── agentes.js        # base dos personagens e a tabela de fases (o que cada tipo faz)
+│   ├── familia.js        # casais, filhos, netos e a IA da família (ciclo de mãe)
+│   ├── moca.js           # a Coral da Ilha da Concha: visita, ponte, pedidos, permissão do pai e casamento
+│   ├── cabana.js         # dentro da casa (cabana ou choupana): namorar, cuidar do bebê, abrigar da chuva
 │   ├── montes.js         # montes de barro e pedra (500 unidades, recarga em 60 s) e de obsidiana (só a erupção recarrega)
 │   ├── jangada.js        # embarque, pesca, empurrar para a água, rumo do barco (rumoVisual) e limite do mar profundo
 │   ├── viagens.js        # viagens dos filhos adultos na jangada: pesca e mineração de obsidiana (alternam)

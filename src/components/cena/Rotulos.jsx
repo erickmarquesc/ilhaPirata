@@ -1,6 +1,7 @@
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { CORES_ACAO, ICONES, ILHA, MONTES, NOMES_ACAO, TEMPO_PESCAR } from '../../game/config.js';
+import { faz } from '../../game/agentes.js';
 import { CONSTRUCOES } from '../../game/construcoes.js';
 import { crescimento } from '../../game/arvores.js';
 import { PEDACOS_POR_PRATO } from '../../game/config.js';
@@ -66,7 +67,7 @@ function alturaDaBarra(t) {
 }
 
 function desenhar(ctx, proj) {
-  const { estruturas, agentes, arvores, textos, jogador, esposa } = mundo;
+  const { estruturas, agentes, arvores, textos, jogador } = mundo;
 
   // Árvores crescendo
   for (const t of arvores) {
@@ -118,21 +119,20 @@ function desenhar(ctx, proj) {
     }
   }
 
-  // Esposa: gravidez, bebê, descanso
-  if (esposa) {
-    const p = proj(esposa.x, 30, esposa.y);
-    if (p) {
-      if (esposa.gravidez > 0) rotulo(ctx, p.x, p.y, '🤰 ' + Math.ceil(esposa.gravidez) + 's', '#ffc0dd');
-      if (esposa.cuidado > 0) rotulo(ctx, p.x, p.y, '🍼 ' + Math.ceil(esposa.cuidado) + 's', '#c8e8ff');
-      if (esposa.descanso > 0) rotulo(ctx, p.x, p.y, '⏳ ' + Math.ceil(esposa.descanso) + 's', '#e8e8e8');
-    }
+  // Mães (a Syrena e a nora): gravidez, bebê, descanso
+  for (const mae of agentes.filter(a => faz(a, 'mae'))) {
+    const p = proj(mae.x, 30, mae.y);
+    if (!p) continue;
+    if (mae.gravidez > 0) rotulo(ctx, p.x, p.y, '🤰 ' + Math.ceil(mae.gravidez) + 's', '#ffc0dd');
+    if (mae.cuidado > 0) rotulo(ctx, p.x, p.y, '🍼 ' + Math.ceil(mae.cuidado) + 's', '#c8e8ff');
+    if (mae.descanso > 0) rotulo(ctx, p.x, p.y, '⏳ ' + Math.ceil(mae.descanso) + 's', '#e8e8e8');
   }
 
   // Barras de ação
   for (const a of agentes) {
     if (!a.acao) continue;
     const t = a.acao.tarefa;
-    if (t.tipo === 'esperarNaCabana' || t.tipo === 'cuidarNaCabana') continue; // sem barra: o tempo aparece no rótulo da esposa
+    if (t.tipo === 'esperarNaCabana' || t.tipo === 'cuidarNaCabana') continue; // sem barra: o tempo aparece no rótulo da mãe
     if (t.tipo === 'pedirComida') {
       // chegou na fogueira: mostra o que quer comer
       const p = proj(a.x, 30, a.y),
@@ -152,7 +152,7 @@ function desenhar(ctx, proj) {
     if (precisaAjuda(t) && !ajudantesTrabalhando(t)) {
       const p = proj(t.x, alturaDaBarra(t), t.y);
       const n = filhosParaNivel(t.construcao, nivelAlvoDaObra(t));
-      const adultos = !!CONSTRUCOES[t.construcao].soAdultos;
+      const { soAdultos: adultos, ajudante } = CONSTRUCOES[t.construcao];
       const quem = adultos
         ? n > 1
           ? `${n} filhos adultos`
@@ -165,7 +165,7 @@ function desenhar(ctx, proj) {
           ? n > 1
             ? `Esperando os ${n} filhos chegarem para ajudar...`
             : 'Esperando o filho chegar para ajudar...'
-          : `Precisa de ${quem}`;
+          : (ajudante?.dica ?? `Precisa de ${quem}`);
       if (p) rotulo(ctx, p.x, p.y, msg, '#ffe9b0');
       continue;
     }

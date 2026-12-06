@@ -1,12 +1,13 @@
-import { ALCANCE_EXPANSAO, ANEL_AREIA, CUSTO_EXPANSAO, LARGURA_EXPANSAO, MUNDO, TEMPO_ATERRAR } from './config.js';
+import { ALCANCE_EXPANSAO, ANEL_AREIA, CUSTO_EXPANSAO, LARGURA_EXPANSAO, MUNDO, NOMES_ILHAS, TEMPO_ATERRAR } from './config.js';
 import { TOM, textoFlutuante } from './efeitos.js';
 import { cardumeNoLugar } from './cardumes.js';
-import { dentroDaIlha, dentroDasPedras, ilhaPrincipal, pontoNaCosta, pontoTerraPerto, raioIlha } from './ilha.js';
+import { dentroDaIlha, dentroDasPedras, ilhaEm, ilhaPrincipal, ligarIlhasAlcancadas, pontoNaCosta, pontoTerraPerto, raioIlha } from './ilha.js';
 import { gastarRecursos, temRecursos } from './inventario.js';
 import { mundo } from './mundo.js';
 
 // ===================== Expansão da ilha =====================
 // Tocar no mar perto da costa aterra um pedaço de terra ali. Só a ilha principal recebe aterros.
+// Aterros seguidos no mesmo rumo formam uma ponte de terra até a Ilha da Concha (ver ilha.js).
 const FORA_DO_ALCANCE = 'Toque no mar, perto da praia';
 const NAS_PEDRAS = 'Pedras grandes demais para aterrar aqui';
 
@@ -36,9 +37,9 @@ function aterroEm(p) {
   if (px < 30 || py < 30 || px > MUNDO.w - 30 || py > MUNDO.h - 30) return { motivo: FORA_DO_ALCANCE };
   // nem encostar nas pedras do vulcão (lá só se chega de jangada)
   if (bateNasPedras(ilha, nova)) return { motivo: NAS_PEDRAS };
-  // não pode enterrar a jangada que está no mar
+  // não pode enterrar a jangada que está no mar (a choupana da Concha está em terra: não conta)
   for (const s of mundo.estruturas) {
-    if (!s.area && !dentroDaIlha(s.x, s.y) && dentroDaIlha(s.x, s.y, -s.raio, [nova])) return { motivo: FORA_DO_ALCANCE };
+    if (!s.area && !ilhaEm(s.x, s.y) && dentroDaIlha(s.x, s.y, -s.raio, [nova])) return { motivo: FORA_DO_ALCANCE };
   }
   return { nova };
 }
@@ -71,6 +72,8 @@ function concluirAterro(t) {
   // (outros aparecem com o tempo)
   mundo.cardumes = mundo.cardumes.filter(cardumeNoLugar);
   textoFlutuante(t.ponto.x, t.ponto.y - 10, 'Terra nova! 🏝️', TOM.trigo);
+  for (const ilha of ligarIlhasAlcancadas())
+    textoFlutuante(ilha.ponte.x, ilha.ponte.y - 30, `A ${NOMES_ILHAS[ilha.id]} agora faz parte da sua!`, TOM.moca);
 }
 
 export const TAREFAS_DA_EXPANSAO = {

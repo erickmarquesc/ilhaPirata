@@ -1,5 +1,5 @@
 import { entre } from './aleatorio.js';
-import { cancelar } from './agentes.js';
+import { cancelar, faz } from './agentes.js';
 import { estruturaDoTipo } from './estruturas.js';
 
 // ===================== Dentro da cabana =====================
@@ -9,6 +9,13 @@ export const TAREFAS_NA_CABANA = ['namorar', 'esperarNaCabana', 'cuidarNaCabana'
 
 export function cabanaDaFamilia() {
   return estruturaDoTipo('cabana');
+}
+// A casa de cada um é a da mulher da família dele: a cabana (Syrena) ou a choupana (a nora).
+// Uma casa só vale pronta (nível 1 ou mais): a choupana da moça só vira casa depois da reforma.
+export function casaDe(a) {
+  const mulher = faz(a, 'mae') ? a : (a.conjuge ?? a.mae);
+  const casa = estruturaDoTipo(mulher?.casa ?? 'cabana');
+  return casa && casa.nivel >= 1 ? casa : null;
 }
 
 // Ponto em frente à porta, fora da cabana (a porta fica na frente, lado +y do mundo)

@@ -97,6 +97,26 @@ export const CONSTRUCOES = {
     descricao: 'O primeiro lar da família na ilha.',
     uso: ['Com a esposa, toque nela e chame para namorar: assim nascem os filhos', 'A esposa cuida do bebê aqui dentro até ele virar criança'],
   },
+  // A choupana da moça, na Ilha da Concha. Nasce com a ilha, no nível 0, e não aparece nas cartas.
+  // Depois do casamento, a reforma (nível 1) a torna a casa do casal. Ela tem só esse nível:
+  // fica de fora da regra do Totem (nivelMaximo próprio).
+  choupana: {
+    nome: 'Choupana',
+    icone: '🐚',
+    niveis: [{ custo: { madeira: 250, obsidiana: 20 }, tempo: 45, filhos: 1 }],
+    custo: { madeira: 250, obsidiana: 20 },
+    tempo: 45,
+    raio: 22,
+    largura: 54,
+    altura: 55,
+    semCarta: true,
+    nivelMaximo: 1,
+    // na reforma, quem ajuda é o marido da moça
+    ajudante: { pode: a => a.tipo === 'adulto' && !!a.conjuge, icone: '🤵', rotulo: 'O marido', dica: 'O marido da moça ajuda na reforma' },
+    evoluido: 'A choupana virou um lar! 💕',
+    descricao: 'A casinha da moça na Ilha da Concha.',
+    uso: [],
+  },
   jangada: {
     nome: 'Jangada',
     icone: '🛶',

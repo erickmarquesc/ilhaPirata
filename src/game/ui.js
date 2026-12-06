@@ -30,7 +30,7 @@ export function alternarCartas(abrir = !mundo.ui.cartasAbertas) {
   notificar();
 }
 
-// tipo: 'totem' | 'esposa' | 'filho' | 'animal' | 'monte' | 'campo' | 'jangada' | 'fogueira' | 'estrutura'
+// tipo: 'totem' | 'esposa' | 'nora' | 'moca' | 'filho' | 'animal' | 'monte' | 'campo' | 'jangada' | 'fogueira' | 'estrutura'
 export function abrirPainel(tipo, alvo = null) {
   mundo.ui.painel = { tipo, alvo };
   notificar();
@@ -64,6 +64,10 @@ export function painelValido(p) {
       return !!mundo.esposa;
     case 'filho':
       return mundo.agentes.includes(p.alvo);
+    case 'nora':
+      return p.alvo.tipo === 'nora';
+    case 'moca':
+      return p.alvo.tipo === 'moca';
     case 'animal':
       return mundo.animais.includes(p.alvo);
     case 'monte':

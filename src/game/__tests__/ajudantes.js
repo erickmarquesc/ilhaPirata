@@ -1,16 +1,19 @@
 import { expect } from 'vitest';
 import { criarGerador } from '../aleatorio.js';
-import { ILHA, MUNDO, NOME_MAE } from '../config.js';
+import { CUSTO_EXPANSAO, ILHA, MUNDO, NOME_MAE } from '../config.js';
 import { construirEm } from '../obras.js';
+import { expansaoPara, tarefaAterrar } from '../expansao.js';
+import { iniciarTarefa } from '../tarefas.js';
 import { novoAgente } from '../agentes.js';
 import { CONSTRUCOES } from '../construcoes.js';
 import { lugarLivrePerto, podeConstruirEm } from '../espaco.js';
 import { estruturaDoTipo } from '../estruturas.js';
 import { namorar } from '../familia.js';
 import { cozinhar, podeCozinhar } from '../fogueira.js';
-import { raioIlha } from '../ilha.js';
+import { anguloDe, ilhaPorId, ilhaPrincipal, pontoNaCosta, raioIlha } from '../ilha.js';
 import { capacidadeDoEstoque, totalNoEstoque } from '../inventario.js';
 import { clicar, criarMundo, passo, teclaPressionada } from '../jogo.js';
+import { PEDIDOS_DA_MOCA, entregarPedido, responderPedidoDeCasamento } from '../moca.js';
 import { mundo } from '../mundo.js';
 import { oferecerEspeto, podeOferecer } from '../oferenda.js';
 import { PEDIDOS, realizarPedido } from '../pedidos.js';
@@ -70,7 +73,15 @@ function novoFilho(tipo) {
   const totem = estruturaDoTipo('totem');
   const pos = lugarLivrePerto(totem.x, totem.y, 50);
   mundo.agentes.push(
-    novoAgente(tipo, pos.x, pos.y, { ...FASES[tipo], nome: 'Filho ' + mundo.contadorFilhos, ordem: mundo.contadorFilhos, espera: 1 }),
+    novoAgente(tipo, pos.x, pos.y, {
+      ...FASES[tipo],
+      nome: 'Filho ' + mundo.contadorFilhos,
+      ordem: mundo.contadorFilhos,
+      mae: mundo.esposa,
+      pai: mundo.jogador,
+      geracao: 1,
+      espera: 1,
+    }),
   );
 }
 export function povoarIlha(aleatorio) {
@@ -116,6 +127,47 @@ export function jogadorAleatorio(aleatorio) {
       clicar({ x: ILHA.x + Math.cos(ang) * d, y: ILHA.y + Math.sin(ang) * d });
     }
   };
+}
+
+// ===== Ponte de terra =====
+const MAX_ATERROS = 12;
+
+// O Jones aterra em linha reta, da principal para a Concha, até as ilhas se ligarem.
+// Devolve quantos aterros foram feitos.
+export function aterrarAteAConcha() {
+  const concha = ilhaPorId('concha'),
+    principal = ilhaPrincipal();
+  const ang = anguloDe(principal, concha.x, concha.y);
+  let aterros = 0;
+  while (!concha.ligadaA && aterros < MAX_ATERROS) {
+    const p = pontoNaCosta(principal, ang, -80);
+    expect(expansaoPara(p)).not.toBeNull();
+    mundo.inventario.madeira = CUSTO_EXPANSAO.madeira;
+    const antes = mundo.expansoes.length;
+    // se ele trombar e largar a tarefa (ver andar em tarefas.js), recebe a ordem de novo
+    for (let t = 0; t < 60 && mundo.expansoes.length === antes; t += DT) {
+      if (!mundo.jogador.tarefa) iniciarTarefa(mundo.jogador, tarefaAterrar(p));
+      passo(DT);
+    }
+    expect(mundo.expansoes.length).toBe(antes + 1);
+    aterros++;
+  }
+  return aterros;
+}
+
+// O caminho da moça até virar nora, pelas funções do jogo: ponte, 3 pedidos, o pai aceita.
+// A reforma da choupana fica pronta direto. Devolve o marido.
+export function casarAMoca() {
+  aterrarAteAConcha();
+  passo(DT); // ela escolhe o filho
+  for (const p of PEDIDOS_DA_MOCA) {
+    Object.assign(mundo.inventario, p.custo);
+    entregarPedido();
+  }
+  responderPedidoDeCasamento(true);
+  estruturaDoTipo('choupana').nivel = 1;
+  expect(mundo.moca.fase).toBe('casada');
+  return mundo.moca.filho;
 }
 
 // ===== Retrato do mundo =====

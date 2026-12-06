@@ -204,8 +204,13 @@ export const DICAS = {
 //   cardumes: os cardumes do mar também nascem em volta dela (só nas que se alcançam sem o mar profundo)
 export const ILHAS = {
   fogo: { distancia: 700, raio: 85, arvores: 3, margem: 28, centro: 30, cardumes: true },
-  concha: { distancia: 1300, raio: 110, arvores: 6, margem: 30, centro: 20, oposta: Math.PI / 3 },
+  // ligavel: os aterros da principal podem chegar até ela (ver LIGACAO)
+  concha: { distancia: 1300, raio: 110, arvores: 6, margem: 30, centro: 20, oposta: Math.PI / 3, ligavel: true },
 };
+// Ponte de terra até uma ilha ligável: liga quando um ponto fica a "folga" para dentro das duas
+// costas (largura para passar a pé). amostras: ângulos testados na costa da principal.
+// A travessia vai pelo meio da ponte, de entrada × raio da principal até a ligação, em passos.
+export const LIGACAO = { folga: 24, amostras: 720, entrada: 0.6, passo: 70 };
 // Anel de pedras grandes no raso em volta da Ilha do Fogo, com uma só abertura (virada para a
 // principal, com um desvio sorteado). Barra a jangada e o aterro.
 //   fora: distância da costa média ao anel | largura: meia abertura (rad) | desvio: até quanto a abertura gira
@@ -216,12 +221,47 @@ export const NOMES_ILHAS = { fogo: 'Ilha do Fogo', concha: 'Ilha da Concha' };
 // Nomes da família
 export const NOME_PAI = 'Jones';
 export const NOME_MAE = 'Syrena';
+// A moça da Ilha da Concha (plano 12, fase 3)
+export const NOME_MOCA = 'Coral';
+// raioVisita: quem chega a essa distância dela conta como a primeira visita.
+// passeio: até onde ela anda em volta da choupana.
+export const MOCA = { raioVisita: 150, passeio: 70, velocidade: 90 };
 // Filhos em ordem de nascimento; passando da lista, recomeça com "II", "III"...
 export const NOMES_FILHOS = ['Jack', 'Will', 'Salazar', 'Murtogg', 'Gibbs', 'Barbossa', 'Pintel', 'Ragetti', 'Mullroy', 'Cotton', 'Teague', 'Hector'];
 export function nomeDoFilho(n) {
   const nome = NOMES_FILHOS[(n - 1) % NOMES_FILHOS.length];
   const volta = Math.floor((n - 1) / NOMES_FILHOS.length);
-  return volta ? `${nome} ${'I'.repeat(volta + 1)}` : nome;
+  return volta ? `${nome} ${romano(volta + 1)}` : nome;
+}
+// Netos (plano 12, decisão 5): o nome do pai com "Neto" e, do segundo em diante, um número.
+// O 1º filho do Will é "Will Neto", o 2º "Will Neto II"; o pai com número fica com ele ("Jack II Neto").
+export function nomeDoNeto(nomeDoPai, n) {
+  return n > 1 ? `${nomeDoPai} Neto ${romano(n)}` : `${nomeDoPai} Neto`;
+}
+const ROMANOS = [
+  [1000, 'M'],
+  [900, 'CM'],
+  [500, 'D'],
+  [400, 'CD'],
+  [100, 'C'],
+  [90, 'XC'],
+  [50, 'L'],
+  [40, 'XL'],
+  [10, 'X'],
+  [9, 'IX'],
+  [5, 'V'],
+  [4, 'IV'],
+  [1, 'I'],
+];
+export function romano(n) {
+  let texto = '';
+  for (const [valor, letras] of ROMANOS) {
+    while (n >= valor) {
+      texto += letras;
+      n -= valor;
+    }
+  }
+  return texto;
 }
 
 export const FASES = {

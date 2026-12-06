@@ -1,5 +1,5 @@
 import { EMPURRAO_BORDA, TEMPO_TRAVADO } from './config.js';
-import { anguloDe, dentroDe, ilhaDe, pontoAreia } from './ilha.js';
+import { anguloDe, caminhoDaPonte, dentroDe, ilhaDe, ilhaPorId, parteDe, pontoAreia } from './ilha.js';
 import { mundo } from './mundo.js';
 import { mioloDe, podeFicar, saidaDaBorda } from './espaco.js';
 
@@ -21,13 +21,30 @@ function custoSegmento(a, b) {
   for (const i of mundo.ilhas) if (i.vulcao && distPontoSegmento(i.x, i.y, a, b) < i.vulcao.raio + 8) custo += 400;
   return custo;
 }
+// De um lado para o outro de uma ponte de terra (um ponto na ilha ligada e o outro fora dela):
+// o caminho reto sairia pelo mar, então a rota atravessa pelo meio da ponte
+function rotaPelaPonte(a, alvo) {
+  const terra = ilhaDe(a);
+  for (const id of terra.ligadas ?? []) {
+    const ligada = ilhaPorId(id);
+    const deLa = parteDe(terra, a.x, a.y) === ligada,
+      paraLa = parteDe(terra, alvo.x, alvo.y) === ligada;
+    if (deLa === paraLa) continue;
+    const ponte = caminhoDaPonte(ligada);
+    if (deLa) ponte.reverse();
+    return [...ponte, { x: alvo.x, y: alvo.y }];
+  }
+  return null;
+}
 function planejarRota(a, alvo) {
   const direto = Math.hypot(alvo.x - a.x, alvo.y - a.y);
   if (direto < 70) return [{ x: alvo.x, y: alvo.y }];
+  const ponte = rotaPelaPonte(a, alvo);
+  if (ponte) return ponte;
   const custoReto = custoSegmento(a, alvo);
   if (custoReto <= direto * 1.15) return [{ x: alvo.x, y: alvo.y }]; // caminho livre: vai reto
-  // Caminho pela areia da ilha do agente: desce até a praia, contorna e sobe até o alvo
-  const ilha = ilhaDe(a);
+  // Caminho pela areia do pedaço de terra do agente: desce até a praia, contorna e sobe até o alvo
+  const ilha = parteDe(ilhaDe(a), a.x, a.y);
   const angA = anguloDe(ilha, a.x, a.y),
     angB = anguloDe(ilha, alvo.x, alvo.y);
   const dif = Math.atan2(Math.sin(angB - angA), Math.cos(angB - angA));

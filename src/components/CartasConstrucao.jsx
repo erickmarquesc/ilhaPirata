@@ -38,7 +38,10 @@ function CartasConstrucao({ children }) {
           <Moldura.Corpo>
             {abertas && (
               <div className="flex gap-2.5 overflow-x-auto px-0.5 pt-3 pb-1.5">
-                {children ?? Object.keys(CONSTRUCOES).map(id => <CartaDeConstrucao key={id} id={id} />)}
+                {children ??
+                  Object.keys(CONSTRUCOES)
+                    .filter(id => !CONSTRUCOES[id].semCarta)
+                    .map(id => <CartaDeConstrucao key={id} id={id} />)}
               </div>
             )}
           </Moldura.Corpo>

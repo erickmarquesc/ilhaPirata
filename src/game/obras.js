@@ -168,7 +168,7 @@ function concluirEvolucao(a, t) {
   }
   pagarObra(custo);
   est.nivel += 1;
-  textoFlutuante(t.x, t.y - c.altura - 20, `${c.nome} evoluiu para o nível ${est.nivel}!`);
+  textoFlutuante(t.x, t.y - c.altura - 20, c.evoluido ?? `${c.nome} evoluiu para o nível ${est.nivel}!`);
 }
 
 // ===== Tarefas =====
