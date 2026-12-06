@@ -1,6 +1,6 @@
 # Plano 1 — Refatoração da física (passagem entre construções)
 
-> **Status:** itens 1, 2, 4 e 5 implementados em 2026-10-25; testado e aprovado no jogo em 2026-11-01. Item 3 (borda macia) implementado em 2026-11-01; testado e aprovado no jogo. Item 6 (overlay) virou parte do modo dev no [plano 17](17-colisao-no-modo-dev.md).
+> **Status:** **concluído** em 2026-12-06. Itens 1, 2, 4 e 5 implementados em 2026-10-25; testado e aprovado no jogo em 2026-11-01. Item 3 (borda macia) implementado em 2026-11-01; testado e aprovado no jogo. Item 6 (overlay) feito em 2026-12-06 como parte do modo dev, no [plano 17](17-colisao-no-modo-dev.md).
 
 ## Problema
 
@@ -55,7 +55,7 @@ Uma tecla que desenha no chão o miolo, o raio cheio e o pé de cada personagem,
 ## Ordem de execução
 1. Itens 1, 2, 4 e 5 (poucas linhas em `espaco.js`, `movimento.js` e `config.js`).
 2. Testar no jogo: construir fogueira, totem e cabana encostados e atravessar entre eles.
-3. Borda macia (item 3): feita em 2026-11-01. Overlay (item 6): fica para depois.
+3. Borda macia (item 3): feita em 2026-11-01. Overlay (item 6): feito em 2026-12-06 no [plano 17](17-colisao-no-modo-dev.md) (botão "Colisão" ou tecla K no modo dev).
 
 ## Decisões tomadas (2026-11-01)
 - **`FATOR_MIOLO`:** valor único 0,6 para todas as construções. O campo `miolo` por construção continua disponível, só para quando alguma precisar.

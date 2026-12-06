@@ -14,8 +14,9 @@ npm run build
 🛠️ **Modo dev:** no `npm run dev` aparece um botão **dev** no canto inferior direito.
 Ligado, todas as construções ficam liberadas: não gastam recursos, não pedem filhos
 nem o nível do totem e ficam prontas assim que o Jones chega. O painel também troca o
-nível de cada construção já construída (ou de todas de uma vez). No `npm run build` o
-botão não existe.
+nível de cada construção já construída (ou de todas de uma vez) e mostra os círculos de
+colisão no chão (botão "Colisão" ou tecla **K**): vermelho bloqueia, amarelo só empurra,
+branco é o pé de quem anda. No `npm run build` o botão não existe.
 
 > Tailwind 4 pede Node 20+. Em Node 18 funciona porque o binário nativo
 > (`@tailwindcss/oxide-linux-x64-gnu`) está em `optionalDependencies`.
@@ -52,7 +53,7 @@ src/
 │   ├── canhoes.js        # canhões do barco pirata (Espaço, só efeito visual)
 │   ├── ilha.js, espaco.js, movimento.js, estruturas.js, inventario.js
 │   ├── efeitos.js        # textos flutuantes (cores com nome em TOM) e luz divina
-│   ├── dev.js            # modo dev: obras sem custo/requisitos e troca de nível (só no npm run dev)
+│   ├── dev.js            # modo dev: obras sem custo/requisitos, troca de nível e círculos de colisão (só no npm run dev)
 │   ├── ui.js             # modo plantar/construir, menu, painel aberto e aviso de conquista
 │   └── expansao.js       # aterrar o mar para aumentar a ilha
 ├── hooks/                # useMundo (store → React), useTeclado, usePiscar

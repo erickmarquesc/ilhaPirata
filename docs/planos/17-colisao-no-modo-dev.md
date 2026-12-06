@@ -1,6 +1,6 @@
 # Plano 17 — Colisão visível no modo dev
 
-> **Status:** proposta, aguardando aprovação (2026-12-06). Vem do item 6 do [plano 1](01-refatoracao-fisica.md) (o overlay de depuração), que passa a fazer parte do modo dev.
+> **Status:** **concluído** em 2026-12-06, no branch `plano-17-colisao-no-dev`, com as três recomendações. O retrato não mudou em nenhum commit. Falta só conferir o overlay no navegador (ver "Como ficou"). Vem do item 6 do [plano 1](01-refatoracao-fisica.md) (o overlay de depuração), que passa a fazer parte do modo dev.
 
 ## Problema
 
@@ -79,11 +79,13 @@ Fica tudo nas camadas de hoje: `dev.js` e `espaco.js` estão na camada 2 e não 
 - **Calibrar os modelos.** Este plano só deixa a colisão visível. Se algum modelo estiver errado, o ajuste (um `miolo` próprio em `construcoes.js` ou outro fator) vai num commit próprio, depois de olhar no jogo.
 - **Atalhos dev do conteúdo novo** (pendência 6 do [plano 12](12-arquipelago-vulcao-e-noras.md#pendências-depois-da-aprovação): ligar a ponte, acordar o vulcão, ganhar obsidiana). Também é modo dev, mas é outro assunto. Fica como plano próprio, para manter o escopo contido.
 
-## Decisões a tomar
+## Decisões tomadas (2026-12-06)
 
-1. **O monte usa o pé, como os outros obstáculos?** Hoje ele usa `raio × 0,5` (5 numa pessoa), enquanto o resto usa o pé (4). Recomendo deixar como está: o overlay mostra a verdade (o círculo do monte já inclui a diferença de 1) e o retrato não muda. A alternativa é trocar para o pé, o que é uma mudança de regra que muda o retrato e precisa de um diff explicado.
-2. **Tecla de atalho além do botão?** Recomendo a **K**, que está livre (P, C, X, E, Espaço e WASD já estão em uso), e só com o dev ligado. A alternativa é deixar só o botão no painel.
-3. **Desenhar a borda macia?** Recomendo que sim, num anel mais claro: é ela que explica por que o personagem "entra um pouco" na construção. A alternativa é só o miolo, que é o que bloqueia.
+As três recomendações foram aprovadas.
+
+1. **O monte continua como está.** Hoje ele usa `raio × 0,5` (5 numa pessoa), enquanto o resto usa o pé (4). Recomendo deixar como está: o overlay mostra a verdade (o círculo do monte já inclui a diferença de 1) e o retrato não muda. A alternativa é trocar para o pé, o que é uma mudança de regra que muda o retrato e precisa de um diff explicado.
+2. **Tecla K além do botão.** Recomendo a **K**, que está livre (P, C, X, E, Espaço e WASD já estão em uso), e só com o dev ligado. A alternativa é deixar só o botão no painel.
+3. **A borda macia é desenhada.** Recomendo que sim, num anel mais claro: é ela que explica por que o personagem "entra um pouco" na construção. A alternativa é só o miolo, que é o que bloqueia.
 
 ## Commits, nesta ordem
 
@@ -101,3 +103,21 @@ Fica tudo nas camadas de hoje: `dev.js` e `espaco.js` estão na camada 2 e não 
 - **Retrato**: não muda em nenhum commit.
 - **No jogo** (`npm run dev`): ligar o dev e a colisão, conferir os anéis sobre a cabana, a fogueira e o totem encostados (plano 1), e sobre o monte de obsidiana, o vulcão, o baú, o coqueiro e a choupana. Desligar o dev deve apagar o overlay.
 - `npm run build`: o overlay não aparece no build.
+
+## Como ficou
+
+Commits, na ordem do plano:
+
+1. `Plano 17`: este arquivo.
+2. `espaco.js`: uma função por obstáculo (`colisaoConstrucao`, `colisaoArvore`, `colisaoMonte`, `colisaoVulcao`) e `bloqueia(o)` para árvores passáveis e abrigos. `podeFicar` usa essas funções com laços simples, sem criar arrays, porque roda muitas vezes por quadro. O vulcão deixou de passar pelo `vulcaoEm` do `ilha.js` e usa a mesma conta (`vulcao.raio + pé`). **O retrato não mudou.**
+3. `circulosDeColisao()` em `espaco.js`, com 4 testes em [espaco.test.js](../../src/game/__tests__/espaco.test.js). Para cada tipo de obstáculo, um adulto logo dentro do círculo (+ pé) não passa em `podeFicar` e logo fora passa: o desenho e a regra são a mesma conta. Os obstáculos são medidos para uma pessoa adulta (raio 10). Só o monte depende do raio de quem anda (decisão 1): numa criança, o círculo dele fica 0,6 maior que o desenhado.
+4. `mundo.devColisao`, que continua ligado ao reiniciar, como `mundo.dev`. Também `mostrandoColisao()`, `alternarColisao()` em [dev.js](../../src/game/dev.js) e a tecla K em `ATALHOS`, com 2 testes em [entrada.test.js](../../src/game/__tests__/entrada.test.js): a tecla K só liga com o dev ligado, e desligar o dev apaga os círculos.
+5. [Colisao.jsx](../../src/components/cena/Colisao.jsx): um `InstancedMesh` por tipo (até 2000 círculos cada), atualizado no `useFrame` com `posicionarNaCena`. O overlay é desenhado por cima de tudo (`depthTest: false`), para o miolo aparecer dentro do modelo. As cores são estas: miolo e vulcão em vermelho, borda em amarelo claro, árvore e monte em laranja, e o pé num disco branco. No painel do modo dev entrou a linha "Colisão (K)", com o botão ligada/desligada. O README explica o overlay.
+
+Verificação:
+
+- `npm run lint`: 0 erros e os mesmos 25 avisos de antes (nenhum nos arquivos novos). `format:check` e `build` passam.
+- `npm test`: 800 testes passam. A rodada mostrou um `Timeout calling "onTaskUpdate"`. O `main` sem este plano mostra o mesmo erro, e ainda com 1 teste estourando o tempo: é a pendência 1 do [plano 12](12-arquipelago-vulcao-e-noras.md#pendências-depois-da-aprovação), que o [plano 16](16-testes-rapidos-e-cobertura.md) ataca.
+- **Não foi visto no navegador.** O Chromium headless desta máquina não abre (falta a `libnspr4`), então não há prints. Para conferir, rode `npm run dev`, ligue o **dev** e aperte **K**.
+
+Continua fora deste plano, como combinado: calibrar os modelos e os atalhos dev do conteúdo do arquipélago.
