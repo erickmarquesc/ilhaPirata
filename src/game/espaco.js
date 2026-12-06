@@ -1,6 +1,6 @@
 import { CONSTRUCOES } from './construcoes.js';
 import { DISTANCIA_MIN_ARVORES, DISTANCIA_MIN_CONSTRUCAO, DISTANCIA_MIN_PLANTIO, FATOR_MIOLO, FATOR_PE } from './config.js';
-import { anguloDe, dentroDaIlha, dentroDe, ilhaEm, ilhaPrincipal, naAreia, naGrama, pontoNaCosta, vulcaoEm } from './ilha.js';
+import { anguloDe, dentroDaIlha, dentroDe, ilhaEm, ilhaPrincipal, naAreia, naGrama, pontoNaCosta } from './ilha.js';
 import { mundo } from './mundo.js';
 
 // ===================== Regras de espaço =====================
@@ -10,20 +10,63 @@ import { mundo } from './mundo.js';
 function pe(raio) {
   return Math.min(raio, 10) * FATOR_PE;
 }
-function colisaoArvore(t, raio) {
-  return t.raio * 0.35 + pe(raio);
-}
 export function mioloDe(s) {
   return CONSTRUCOES[s.tipo]?.miolo ?? s.raio * FATOR_MIOLO;
 }
 
+// Distância mínima entre o centro de cada obstáculo e o de quem anda (raio = o de quem anda).
+// podeFicar e circulosDeColisao usam as mesmas contas: o desenho do modo dev é a regra.
+function colisaoArvore(t, raio) {
+  return t.raio * 0.35 + pe(raio);
+}
+function colisaoConstrucao(s, raio) {
+  return mioloDe(s) + pe(raio);
+}
+function colisaoMonte(m, raio) {
+  return m.raio * 0.8 + raio * 0.5;
+}
+function colisaoVulcao(ilha, raio) {
+  return ilha.vulcao.raio + pe(raio);
+}
+// Árvores passáveis e áreas cercadas (abrigos) não bloqueiam
+function bloqueia(o) {
+  return !o.passavel && !o.area;
+}
+function encosta(o, x, y, distancia) {
+  return Math.hypot(o.x - x, o.y - y) < distancia;
+}
+
 // ilha: onde quem está em pé tem de ficar (sem ela, a principal)
+// (laços simples: roda muitas vezes por quadro)
 export function podeFicar(x, y, raio, ilha = ilhaPrincipal()) {
   if (!dentroDe(ilha, x, y, raio)) return false;
-  for (const t of mundo.arvores) if (!t.passavel && Math.hypot(t.x - x, t.y - y) < colisaoArvore(t, raio)) return false;
-  for (const s of mundo.estruturas) if (!s.area && Math.hypot(s.x - x, s.y - y) < mioloDe(s) + pe(raio)) return false;
-  for (const m of mundo.montes) if (Math.hypot(m.x - x, m.y - y) < m.raio * 0.8 + raio * 0.5) return false;
-  return !vulcaoEm(x, y, pe(raio));
+  for (const t of mundo.arvores) if (bloqueia(t) && encosta(t, x, y, colisaoArvore(t, raio))) return false;
+  for (const s of mundo.estruturas) if (bloqueia(s) && encosta(s, x, y, colisaoConstrucao(s, raio))) return false;
+  for (const m of mundo.montes) if (encosta(m, x, y, colisaoMonte(m, raio))) return false;
+  for (const i of mundo.ilhas) if (i.vulcao && encosta(i, x, y, colisaoVulcao(i, raio))) return false;
+  return true;
+}
+// Modo dev: os círculos de colisão, como podeFicar os vê. Cada obstáculo vem sem o pé
+// de quem anda, e quem anda vem com o círculo do pé: dois círculos que se tocam são uma
+// colisão. Os obstáculos são medidos para uma pessoa adulta (o monte depende do raio de quem anda).
+// tipo: 'borda' | 'miolo' | 'arvore' | 'monte' | 'vulcao' | 'pe'
+const RAIO_ADULTO = 10;
+export function circulosDeColisao() {
+  const peAdulto = pe(RAIO_ADULTO);
+  const obstaculo = (o, colisao, tipo) => ({ x: o.x, y: o.y, r: colisao(o, RAIO_ADULTO) - peAdulto, tipo });
+  const circulos = [];
+  for (const s of mundo.estruturas) {
+    if (!bloqueia(s)) continue;
+    circulos.push({ x: s.x, y: s.y, r: s.raio, tipo: 'borda' }, obstaculo(s, colisaoConstrucao, 'miolo'));
+  }
+  for (const t of mundo.arvores) if (bloqueia(t)) circulos.push(obstaculo(t, colisaoArvore, 'arvore'));
+  for (const m of mundo.montes) circulos.push(obstaculo(m, colisaoMonte, 'monte'));
+  for (const i of mundo.ilhas) if (i.vulcao) circulos.push(obstaculo(i, colisaoVulcao, 'vulcao'));
+  // quem está dentro da cabana ou embarcado não anda no chão
+  for (const a of [...mundo.agentes, ...mundo.animais]) {
+    if (!a.dentro && !a.embarcado) circulos.push({ x: a.x, y: a.y, r: pe(a.raio), tipo: 'pe' });
+  }
+  return circulos;
 }
 // Borda macia: quanto e para onde sair das bordas das construções (entre o miolo e o raio cheio).
 // Devolve a soma das saídas (cada uma do tamanho de quanto entrou) ou null fora de todas.

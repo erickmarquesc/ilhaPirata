@@ -4,6 +4,7 @@ import { passo } from '../../game/jogo.js';
 import Arvores from './Arvores.jsx';
 import Camera from './Camera.jsx';
 import Chuva from './Chuva.jsx';
+import Colisao from './Colisao.jsx';
 import Cursor from './Cursor.jsx';
 import Disparos from './Disparos.jsx';
 import Estruturas from './Estruturas.jsx';
@@ -44,6 +45,7 @@ export default function Cena() {
         <Disparos />
         <Chuva />
         <Previas />
+        <Colisao />
         <Rotulos canvasRef={rotulos} />
       </Canvas>
       <canvas ref={rotulos} className="pointer-events-none absolute inset-0 h-full w-full" />

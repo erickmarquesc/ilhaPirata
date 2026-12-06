@@ -42,6 +42,7 @@ export const mundo = {
   visao: null, // câmera solta (setas / WASD): ponto do mapa onde ela olha; null = segue o jogador
   ponteiro: { ...FORA_DA_TELA },
   dev: false, // modo dev (só no npm run dev, ver dev.js)
+  devColisao: false, // modo dev: desenha os círculos de colisão no chão
   ui: null,
 };
 
@@ -77,6 +78,7 @@ export function limparMundo() {
     visao: null,
     ponteiro: { ...FORA_DA_TELA },
     dev: mundo.dev, // o modo dev continua ligado ao reiniciar
+    devColisao: mundo.devColisao,
     ui: {
       modo: { tipo: null, construcao: null },
       cartasAbertas: true, // cartas de construção (tecla C recolhe/mostra)

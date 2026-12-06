@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { DISTANCIA_MIN_CONSTRUCAO, ILHA, MONTES } from '../config.js';
+import { DISTANCIA_MIN_CONSTRUCAO, FATOR_PE, ILHA, MONTES } from '../config.js';
+import { novoAgente } from '../agentes.js';
 import { novaArvore } from '../arvores.js';
-import { folgaEntre, mioloDe, motivoNaoPlantar, podeConstruirEm, podeFicar, saidaDaBorda } from '../espaco.js';
+import { circulosDeColisao, folgaEntre, mioloDe, motivoNaoPlantar, podeConstruirEm, podeFicar, saidaDaBorda } from '../espaco.js';
 import { raioIlha } from '../ilha.js';
 import { limparMundo, mundo } from '../mundo.js';
 import { colocarConstrucao } from './ajudantes.js';
@@ -138,5 +139,45 @@ describe('saidaDaBorda', () => {
     const largura = s.raio + 4 - (mioloDe(s) + 4);
     const saida = saidaDaBorda(cx + 2, cy, 10);
     expect(Math.hypot(saida.dx, saida.dy)).toBeCloseTo(largura);
+  });
+});
+
+describe('circulosDeColisao', () => {
+  const PE_ADULTO = 10 * FATOR_PE;
+  const circuloDo = tipo => circulosDeColisao().find(c => c.tipo === tipo);
+  // O desenho é a regra: um adulto encostado no círculo (r + pé) não passa, logo fora passa
+  function confereComPodeFicar(c) {
+    expect(podeFicar(c.x + c.r + PE_ADULTO - 0.5, c.y, 10)).toBe(false);
+    expect(podeFicar(c.x + c.r + PE_ADULTO + 0.5, c.y, 10)).toBe(true);
+  }
+
+  it('construção: o miolo bloqueia e a borda é o raio cheio', () => {
+    const s = colocarConstrucao('totem', cx, cy);
+    confereComPodeFicar(circuloDo('miolo'));
+    expect(circuloDo('borda').r).toBe(s.raio);
+  });
+  it('árvore, monte e vulcão', () => {
+    const t = novaArvore(cx, cy, true);
+    mundo.arvores.push(t);
+    confereComPodeFicar(circuloDo('arvore'));
+    mundo.arvores = [];
+    mundo.montes.push(monte(cx, cy));
+    confereComPodeFicar(circuloDo('monte'));
+    mundo.montes = [];
+    mundo.ilhas[0].vulcao = { raio: 30 }; // um cone no meio da principal, só para o teste
+    confereComPodeFicar(circuloDo('vulcao'));
+  });
+  it('abrigos e árvores passáveis não aparecem', () => {
+    colocarConstrucao('curral', cx, cy);
+    const t = novaArvore(cx + 150, cy, true);
+    t.passavel = true;
+    mundo.arvores.push(t);
+    expect(circulosDeColisao()).toEqual([]);
+  });
+  it('quem anda aparece com o pé; dentro da cabana ou embarcado, não', () => {
+    const a = novoAgente('jogador', cx, cy);
+    const dentro = Object.assign(novoAgente('esposa', cx, cy), { dentro: true });
+    mundo.agentes.push(a, dentro);
+    expect(circulosDeColisao()).toEqual([{ x: cx, y: cy, r: PE_ADULTO, tipo: 'pe' }]);
   });
 });
