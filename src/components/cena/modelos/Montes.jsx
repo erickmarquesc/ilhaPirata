@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import Peca from '../Peca.jsx';
 
 // ===================== Montes de recursos =====================
@@ -44,4 +45,36 @@ export function MontePedra() {
   );
 }
 
-export const MODELOS_MONTE = { barro: MonteBarro, pedra: MontePedra };
+// Monte de obsidiana: blocos pretos e vidrados, com lascas pontudas de aresta cortante.
+// O vidro reflete (pouca rugosidade, um pouco de metal) e tem um fio de brilho roxo.
+const vidro = cor => new THREE.MeshStandardMaterial({ color: cor, roughness: 0.15, metalness: 0.45, flatShading: true });
+const VIDRO = { preto: vidro('#15121b'), roxo: vidro('#2c2140'), fio: vidro('#4a3a66') };
+// [x, y, z, largura, altura, giro, inclinação, vidro]
+const LASCAS = [
+  [0, 9, 0, 6, 18, 0.2, 0.08, 'preto'],
+  [-7, 6, 4, 4.5, 12, 1.4, -0.35, 'roxo'],
+  [8, 6, -2, 5, 13, 2.6, 0.4, 'preto'],
+  [3, 5, 8, 3.5, 10, 0.9, 0.5, 'fio'],
+  [-5, 4.5, -8, 4, 9, 2.1, -0.45, 'preto'],
+  [10, 3.5, 8, 3, 7, 0.4, 0.6, 'roxo'],
+];
+const BLOCOS = [
+  [-9, 3, -1, 7, 'preto', 0.4],
+  [6, 3, 6, 6, 'roxo', 1.3],
+  [1, 3, -7, 6.5, 'preto', 2.2],
+  [-3, 2.5, 9, 5, 'fio', 0.8],
+];
+export function MonteObsidiana() {
+  return (
+    <group>
+      {BLOCOS.map(([x, y, z, t, v, giro], i) => (
+        <Peca key={`b${i}`} geo="rocha" cor="#15121b" material={VIDRO[v]} p={[x, y, z]} s={[t, t * 0.7, t]} r={[0.3, giro, 0.2]} />
+      ))}
+      {LASCAS.map(([x, y, z, larg, alt, giro, incl, v], i) => (
+        <Peca key={`l${i}`} geo="cone" cor="#15121b" material={VIDRO[v]} p={[x, y, z]} s={[larg, alt, larg]} r={[incl, giro, incl * 0.5]} />
+      ))}
+    </group>
+  );
+}
+
+export const MODELOS_MONTE = { barro: MonteBarro, pedra: MontePedra, obsidiana: MonteObsidiana };

@@ -88,6 +88,7 @@ export function HudPadrao() {
               <Inventario.Item recurso="sementes" icone="🌱" rotulo="Sementes" />
               <Inventario.Item recurso="tijolo" icone="🧱" rotulo="Tijolo" />
               <Inventario.Item recurso="pedra" icone="🪨" rotulo="Pedra" />
+              <Inventario.Item recurso="obsidiana" icone="🌑" rotulo="Obsidiana" />
               <Inventario.Item recurso="carne" icone="🍖" rotulo="Carne" />
               <Inventario.Item recurso="peixe" icone="🐟" rotulo="Peixe" />
               <Inventario.Item recurso="trigo" icone="🌾" rotulo="Trigo" />

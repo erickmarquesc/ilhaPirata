@@ -1,11 +1,12 @@
-import { ICONES, MONTES, QTD_POR_MONTE } from '../../game/config.js';
-import { trabalhadorDo } from '../../game/montes.js';
+import { ICONES, MONTES } from '../../game/config.js';
+import { quantidadeDoMonte, trabalhadoresDo } from '../../game/montes.js';
 import { Painel } from '../ui/index.js';
 
 export default function PainelMonte({ alvo: monte }) {
-  const { nome, icone, recurso } = MONTES[monte.tipo];
-  const trabalhador = trabalhadorDo(monte);
-  const porcento = Math.round((monte.restante / QTD_POR_MONTE) * 100);
+  const { nome, icone, recurso, recarrega, vagas = 1 } = MONTES[monte.tipo];
+  const trabalhadores = trabalhadoresDo(monte);
+  const cheio = quantidadeDoMonte(monte);
+  const porcento = Math.round((monte.restante / cheio) * 100);
   return (
     <>
       <Painel.Cabecalho>
@@ -19,9 +20,13 @@ export default function PainelMonte({ alvo: monte }) {
           <>
             Restam <strong>{monte.restante}</strong> {ICONES[recurso]} ({porcento}%).
           </>
+        ) : recarrega === false ? (
+          <>
+            Esgotado. A próxima erupção do vulcão traz {cheio} {ICONES[recurso]} novas.
+          </>
         ) : (
           <>
-            Esgotado. Volta a ter {QTD_POR_MONTE} {ICONES[recurso]} em <strong>{Math.ceil(monte.recarga)}s</strong>.
+            Esgotado. Volta a ter {cheio} {ICONES[recurso]} em <strong>{Math.ceil(monte.recarga)}s</strong>.
           </>
         )}
       </Painel.Texto>
@@ -29,10 +34,10 @@ export default function PainelMonte({ alvo: monte }) {
         <div className="h-full bg-obra" style={{ width: `${porcento}%` }} />
       </div>
       <Painel.Texto>
-        {trabalhador
-          ? `⛏️ ${trabalhador.nome} está coletando, 1 por vez.`
+        {trabalhadores.length
+          ? `⛏️ ${trabalhadores.map(a => a.nome).join(' e ')} ${trabalhadores.length > 1 ? 'estão' : 'está'} coletando, 1 por vez.`
           : monte.restante > 0
-            ? 'Ninguém trabalhando. Um filho adulto livre vem coletar (só 1 por monte).'
+            ? `Ninguém trabalhando. Um filho adulto livre ${monte.ilha === 'principal' ? 'vem coletar' : 'que esteja nesta ilha coleta'} (${vagas > 1 ? `até ${vagas}` : 'só 1'} por monte).`
             : 'Enquanto se recompõe, ninguém coleta aqui.'}
       </Painel.Texto>
     </>

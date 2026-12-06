@@ -60,8 +60,8 @@ export function gerarMonteDeObsidiana(ilha) {
 export function monteEm(p) {
   return mundo.montes.find(m => Math.hypot(p.x - m.x, p.y - m.y) < m.raio + 6);
 }
-export function trabalhadorDo(monte) {
-  return mundo.agentes.find(a => a.tarefa && a.tarefa.tipo === 'coletar' && a.tarefa.monte === monte);
+export function trabalhadoresDo(monte) {
+  return mundo.agentes.filter(a => a.tarefa && a.tarefa.tipo === 'coletar' && a.tarefa.monte === monte);
 }
 export function tarefaColetar(monte) {
   return { tipo: 'coletar', monte, x: monte.x, y: monte.y, raio: monte.raio };
