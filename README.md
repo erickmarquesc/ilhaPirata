@@ -28,10 +28,10 @@ src/
 │   ├── mundo.js          # estado único do jogo + store (notificar/assinar)
 │   ├── config.js         # constantes, espécies, textos
 │   ├── construcoes.js    # catálogo de construções
-│   ├── pedidos.js        # pedidos do Totem da Vida
-│   ├── jogo.js           # criarMundo, passo (loop), entrada (clique/teclas)
-│   ├── acoes.js          # ações disparadas pela interface (evoluir, construir)
-│   ├── tarefas.js        # tarefas/ações dos personagens
+│   ├── pedidos.js        # pedidos do Totem da Vida (realizarPedido confere e cobra)
+│   ├── jogo.js           # raiz de composição: registra as tarefas, criarMundo, passo (loop), entrada (clique/teclas)
+│   ├── tarefas.js        # motor de tarefas: inicia, executa e conclui (cada módulo define as suas tarefas)
+│   ├── obras.js          # construir/evoluir (cartas) e as tarefas da obra, com os filhos ajudando
 │   ├── agentes.js        # base dos personagens: posição, destino, tarefa e ação
 │   ├── familia.js        # esposa, filhos e a IA da família
 │   ├── cabana.js         # dentro da cabana: namorar e cuidar do bebê
@@ -46,7 +46,7 @@ src/
 │   ├── pausas.js         # pausar/retomar a produção da família por recurso
 │   ├── canhoes.js        # canhões do barco pirata (Espaço, só efeito visual)
 │   ├── ilha.js, espaco.js, movimento.js, estruturas.js, inventario.js
-│   ├── efeitos.js        # textos flutuantes e luz divina
+│   ├── efeitos.js        # textos flutuantes (cores com nome em TOM) e luz divina
 │   ├── dev.js            # modo dev: obras sem custo/requisitos e troca de nível (só no npm run dev)
 │   ├── ui.js             # modo plantar/construir, menu, painel aberto e aviso de conquista
 │   └── expansao.js       # aterrar o mar para aumentar a ilha

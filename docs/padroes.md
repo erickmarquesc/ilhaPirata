@@ -61,7 +61,7 @@ Crie tarefas sempre pela fábrica, nunca com o objeto escrito à mão em outro a
 
 ## 6. Escrita do código
 
-- **Nomes em português**, com as palavras do jogo (`serrar`, `jangada`, `oferenda`). Ações são verbos (`cozinhar`, `pedirChuva`). Perguntas começam com `pode`, `tem`, `esta`/`está` ou são adjetivos (`adulta`, `chovendo`).
+- **Nomes em português**, com as palavras do jogo (`serrar`, `jangada`, `oferenda`). Ações são verbos (`cozinhar`, `realizarPedido`). Perguntas começam com `pode`, `tem`, `esta`/`está` ou são adjetivos (`adulta`, `chovendo`).
 - **Números com sentido viram constante** com nome: em [config.js](../src/game/config.js) se forem regra do jogo (tempo, custo, quantidade), ou no topo do módulo se forem só daquele arquivo.
 - **Tabela em vez de `if`/`switch` longo sobre um tipo** (`PAINEIS`, tarefas, `INTERACOES`): acrescentar um tipo é acrescentar uma linha.
 - **Funções curtas, que fazem uma coisa.** Se o comentário diz "primeiro... depois... por fim...", são três funções.
