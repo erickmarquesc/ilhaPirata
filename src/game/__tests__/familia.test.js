@@ -3,7 +3,7 @@ import { NOMES_FILHOS, nomeDoFilho, nomeDoNeto, romano } from '../config.js';
 import { novoAgente } from '../agentes.js';
 import { entrarNaCabana } from '../cabana.js';
 import { estruturaDoTipo } from '../estruturas.js';
-import { atividadeDe } from '../familia.js';
+import { atividadeDe, resumoFilhos } from '../familia.js';
 import { criarMundo } from '../jogo.js';
 import { mundo } from '../mundo.js';
 import { colocarConstrucao } from './ajudantes.js';
@@ -44,5 +44,31 @@ describe('atividadeDe', () => {
     const { x, y } = mundo.jogador;
     entrarNaCabana(a, colocarConstrucao('cabana', x + 80, y));
     expect(atividadeDe(a)).toBe('Na cabana');
+  });
+});
+
+// ===================== Família: resumo do HUD =====================
+describe('resumoFilhos', () => {
+  beforeEach(() => criarMundo(42));
+  const entrar = (tipo, extra) => mundo.agentes.push(novoAgente(tipo, 0, 0, extra));
+
+  it('separa os filhos do Jones dos netos', () => {
+    entrar('adulto', { geracao: 1 });
+    entrar('crianca', { geracao: 1 });
+    entrar('crianca', { geracao: 2 });
+    expect(resumoFilhos()).toMatchObject({ filhos: 2, netos: 1 });
+  });
+
+  it('conta o bebê no colo da Syrena e o da nora', () => {
+    entrar('esposa', { cuidado: 5 });
+    entrar('nora', { cuidado: 5 });
+    entrar('nora', { cuidado: 0 });
+    expect(resumoFilhos().bebes).toBe(2);
+  });
+
+  it('a esposa, a moça e o Jones não contam como filhos', () => {
+    entrar('esposa', { cuidado: 0 });
+    expect(mundo.agentes.some(a => a.tipo === 'moca')).toBe(true);
+    expect(resumoFilhos()).toEqual({ filhos: 0, netos: 0, bebes: 0 });
   });
 });

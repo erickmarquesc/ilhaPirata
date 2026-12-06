@@ -1,6 +1,6 @@
 import { createContext, useContext, useState } from 'react';
 import { FASES, NOME_MAE, NOME_PAI } from '../game/config.js';
-import { atividadeDe } from '../game/familia.js';
+import { atividadeDe, resumoFilhos } from '../game/familia.js';
 import { recursoPreferido } from '../game/montes.js';
 import { abrirPainel } from '../game/ui.js';
 import { useMundo } from '../hooks/useMundo.js';
@@ -9,14 +9,18 @@ import { Moldura } from './ui/index.js';
 // Árvore genealógica numa moldura de madeira e ouro (como Recursos e Construções):
 // o casal em cima e os filhos pendurados numa corda dourada, em ordem de nascimento.
 // Um filho casado vira um sub-casal, com os netos pendurados embaixo dele.
+// Recolhida, a moldura mostra só o resumo (quantos filhos, netos e bebês).
 //
 // <ArvoreFamilia>
-//   <ArvoreFamilia.Casal>
-//     <ArvoreFamilia.Membro ... />  ❤  <ArvoreFamilia.Membro ... />
-//   </ArvoreFamilia.Casal>
-//   <ArvoreFamilia.Filhos>
-//     <ArvoreFamilia.Membro ... />
-//   </ArvoreFamilia.Filhos>
+//   <ArvoreFamilia.Arvore>
+//     <ArvoreFamilia.Casal>
+//       <ArvoreFamilia.Membro ... />  ❤  <ArvoreFamilia.Membro ... />
+//     </ArvoreFamilia.Casal>
+//     <ArvoreFamilia.Filhos>
+//       <ArvoreFamilia.Membro ... />
+//     </ArvoreFamilia.Filhos>
+//   </ArvoreFamilia.Arvore>
+//   <ArvoreFamilia.Resumo>👦 4 filhos · 👶 2 netos</ArvoreFamilia.Resumo>
 // </ArvoreFamilia>
 const ArvoreContext = createContext(null);
 
@@ -32,23 +36,35 @@ function ArvoreFamilia({ children, titulo = 'Família' }) {
   const { ui } = useMundo();
   const [aberta, setAberta] = useState(true);
   return (
-    <ArvoreContext.Provider value={{ selecionado: ui.painel?.alvo ?? null }}>
+    <ArvoreContext.Provider value={{ selecionado: ui.painel?.alvo ?? null, aberta }}>
       <div className="pointer-events-auto max-w-[min(470px,calc(100vw_-_24px))] pt-3.5">
         <Moldura className={aberta ? '' : 'min-w-[220px] pb-1.5'}>
           <Moldura.Placa>{titulo}</Moldura.Placa>
           <Moldura.Acao onClick={() => setAberta(a => !a)}>{aberta ? 'Recolher' : 'Mostrar'}</Moldura.Acao>
-          <Moldura.Corpo>
-            {aberta && (
-              // w-max + mx-auto: centraliza quando cabe e rola sem cortar quando a família cresce
-              <div className="sem-barra overflow-x-auto pt-2 pb-1">
-                <div className="mx-auto flex w-max flex-col items-center px-1">{children}</div>
-              </div>
-            )}
-          </Moldura.Corpo>
+          <Moldura.Corpo>{children}</Moldura.Corpo>
         </Moldura>
       </div>
     </ArvoreContext.Provider>
   );
+}
+
+// A árvore em si: só aparece com a moldura aberta
+function Arvore({ children }) {
+  const { aberta } = useArvore('Arvore');
+  if (!aberta) return null;
+  return (
+    // w-max + mx-auto: centraliza quando cabe e rola sem cortar quando a família cresce
+    <div className="sem-barra overflow-x-auto pt-2 pb-1">
+      <div className="mx-auto flex w-max flex-col items-center px-1">{children}</div>
+    </div>
+  );
+}
+
+// Uma linha com a família em números: só aparece com a moldura recolhida
+function Resumo({ children }) {
+  const { aberta } = useArvore('Resumo');
+  if (aberta) return null;
+  return <p className="texto-ouro m-0 pt-1 text-center text-[13px] leading-tight whitespace-nowrap">{children}</p>;
 }
 
 // Casal lado a lado com um coração no meio e a corda que desce para os filhos
@@ -144,6 +160,8 @@ function Membro({ icone, nome, detalhe, aro = '#d9a441', fase, selo, alvo, aoToc
   );
 }
 
+ArvoreFamilia.Arvore = Arvore;
+ArvoreFamilia.Resumo = Resumo;
 ArvoreFamilia.Casal = Casal;
 ArvoreFamilia.Coracao = Coracao;
 ArvoreFamilia.Filhos = Filhos;
@@ -205,6 +223,17 @@ function FilhoCasado({ f, agentes }) {
   );
 }
 
+// "1 filho", "2 filhos"... só com o que existe; sem ninguém, avisa que ainda não há filhos
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+function textoDoResumo({ filhos, netos, bebes }) {
+  const partes = [
+    filhos && `👦 ${plural(filhos, 'filho', 'filhos')}`,
+    netos && `👶 ${plural(netos, 'neto', 'netos')}`,
+    bebes && `🍼 ${plural(bebes, 'bebê', 'bebês')}`,
+  ].filter(Boolean);
+  return partes.length ? partes.join(' · ') : 'Nenhum filho ainda';
+}
+
 export function FamiliaDoJogo() {
   const { agentes, esposa } = useMundo();
   // os filhos do Jones (geração 1); os netos aparecem embaixo do pai deles
@@ -216,23 +245,26 @@ export function FamiliaDoJogo() {
 
   return (
     <ArvoreFamilia>
-      <ArvoreFamilia.Casal comFilhos={lista.length > 0}>
-        <ArvoreFamilia.Membro icone="🧑‍🦰" nome={NOME_PAI} detalhe="Você" aro="#d9822b" />
-        <ArvoreFamilia.Coracao />
-        {esposa ? (
-          <ArvoreFamilia.Membro
-            icone="👩"
-            nome={NOME_MAE}
-            detalhe={atividadeDe(esposa)}
-            aro="#e0609d"
-            alvo={esposa}
-            aoTocar={() => abrirPainel('esposa', esposa)}
-          />
-        ) : (
-          <ArvoreFamilia.Membro icone="❔" nome={NOME_MAE} detalhe="Peça no Totem" pendente />
-        )}
-      </ArvoreFamilia.Casal>
-      {lista.length > 0 && <ArvoreFamilia.Filhos>{lista}</ArvoreFamilia.Filhos>}
+      <ArvoreFamilia.Arvore>
+        <ArvoreFamilia.Casal comFilhos={lista.length > 0}>
+          <ArvoreFamilia.Membro icone="🧑‍🦰" nome={NOME_PAI} detalhe="Você" aro="#d9822b" />
+          <ArvoreFamilia.Coracao />
+          {esposa ? (
+            <ArvoreFamilia.Membro
+              icone="👩"
+              nome={NOME_MAE}
+              detalhe={atividadeDe(esposa)}
+              aro="#e0609d"
+              alvo={esposa}
+              aoTocar={() => abrirPainel('esposa', esposa)}
+            />
+          ) : (
+            <ArvoreFamilia.Membro icone="❔" nome={NOME_MAE} detalhe="Peça no Totem" pendente />
+          )}
+        </ArvoreFamilia.Casal>
+        {lista.length > 0 && <ArvoreFamilia.Filhos>{lista}</ArvoreFamilia.Filhos>}
+      </ArvoreFamilia.Arvore>
+      <ArvoreFamilia.Resumo>{textoDoResumo(resumoFilhos())}</ArvoreFamilia.Resumo>
     </ArvoreFamilia>
   );
 }
