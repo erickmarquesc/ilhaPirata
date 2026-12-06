@@ -1,6 +1,6 @@
 # Plano 12 — Arquipélago: Ilha do Fogo (obsidiana) e Ilha da Concha (a Coral, a nora e os netos)
 
-> **Status:** fases 1a, 1b, 2 e 3 prontas (2026-12-06), cada uma com o seu "Como ficou". A fase 4 é opcional. As decisões estão no fim; o texto abaixo é o plano como foi aprovado (ver "O que mudou nesta revisão").
+> **Status:** fases 1a, 1b, 2 e 3 prontas (2026-12-06), cada uma com o seu "Como ficou". A fase 4 foi detalhada em 2026-12-06 (decisões 11 a 14). As decisões estão no fim; o texto abaixo é o plano como foi aprovado (ver "O que mudou nesta revisão").
 
 ## Ideia
 
@@ -269,13 +269,77 @@ Mesmo com uma nora só, a fase 3 mantém as generalizações (tabela de fases, n
 
 ---
 
-## Fase 4 (opcional) — Ilhotas de exploração
-Duas ou três ilhotas sem gente, cada uma com algo que se ganha uma vez só:
-- **Baú de tesouro**: dá uma porção grande de um recurso ou um item único, como a bandeira pirata no barco.
-- **Ilha das sementes**: uma planta nova (um coqueiro, que dá madeira e comida). O coqueiro é um tipo novo de árvore em [arvores.js](../../src/game/arvores.js), como a árvore da chuva (`tipo: 'chuva'`).
-- Aparece um "?" no mapa da ilha até ela ser visitada, e uma conquista quando todas forem exploradas.
+## Fase 4 — Ilhotas de exploração
 
-Fica para depois das fases 1–3. Ela só reaproveita o que essas fases criam.
+> Detalhada em 2026-12-06, depois da fase 3. Decisões 11 a 14 no fim.
+
+Duas ilhotas sem gente, cada uma com algo que se ganha **uma vez só** (decisão 11): a **Ilha das Sementes**, com coqueiros, e a **Ilhota do Tesouro**, com um baú. Junto com elas, o arquipélago inteiro ganha a ideia de **explorar**: um "?" em cima de cada ilha que ninguém da família pisou ainda, e uma conquista quando todas forem visitadas.
+
+### As ilhotas no mapa
+- Entram em `ILHAS` ([config.js](../../src/game/config.js)) e em `gerarIlhas` ([ilha.js](../../src/game/ilha.js)), **depois** do Fogo e da Concha, para que os ângulos das duas não mudem. Elas ficam de lado, a mais ou menos 90° do Fogo, uma de cada lado, longe da Concha e do caminho da ponte de terra.
+- **Sementes**: `{ distancia: 640, raio: 60 }`, no mar raso. Chega-se com a jangada 1 (decisão 14).
+- **Tesouro**: `{ distancia: 780, raio: 48 }`, também no mar raso, mas cercada por um **recife de coral**: um anel sem abertura que barra a jangada de troncos (níveis 1 e 2) e deixa passar o bote de tábuas (nível 3+). Aviso em `TOM.erro`: "Recife! Só o bote de tábuas (nível 3) passa". O recife é o anel de pedras do Fogo com um campo novo: `pedras.passaCom` (nível mínimo; sem ele, ninguém passa fora da abertura). O recife também barra o aterro, como as pedras.
+- Nenhuma das duas é `ligavel` nem tem cardumes. Nada se planta nem se constrói nelas (já é a regra de `emOutraIlha`).
+- Os nomes ficam em `NOMES_ILHAS` (`sementes: 'Ilha das Sementes'`, `tesouro: 'Ilhota do Tesouro'`); os ids do código são `sementes` e `tesouro`.
+
+### Explorar: o "?" e a conquista
+- `exploracao.js` (novo, camada 5): `ilha.visitada` vira `true` na primeira vez que alguém da família está nela, fora da jangada. Vale para as **quatro** ilhas de fora (Fogo, Concha, Sementes e Tesouro); a principal nasce visitada. A checagem roda no loop, barata (só as ilhas não visitadas, só os agentes da família).
+- Na primeira visita: aviso em `TOM.exploracao` (cor nova) "Ilha das Sementes descoberta!" e o que a ilha tiver de "achado" (ver abaixo).
+- [Rotulos.jsx](../../src/components/cena/Rotulos.jsx) desenha um "?" grande e balançando em cima de cada ilha não visitada.
+- Quando as quatro forem visitadas: conquista "Explorador do arquipélago". O modal [Conquista.jsx](../../src/components/Conquista.jsx) hoje só sabe de construção (`ui.conquista = { construcao }`); ele passa a aceitar também `{ exploracao: true }`, com outro título ("EXPLORADO!"), o ícone 🗺️ e o texto "Você visitou todas as ilhas do arquipélago". O jogo pausa enquanto o modal está aberto, como já faz.
+
+### Ilha das Sementes: o coqueiro e o coco 🥥
+- **Recurso novo: coco** (🥥, decisão 13). Ele serve de comida e de semente.
+- **Coqueiro**: um tipo novo de árvore em [arvores.js](../../src/game/arvores.js) (`tipo: 'coqueiro'`), como a árvore da chuva. O `fator` solto vira uma tabela por tipo (`TIPOS_DE_ARVORE`: tempo de crescer, tempo de serrar, madeira, sementes e cocos). Cortado, o coqueiro dá **10 🪵 e 3 🥥** (a ajustar) e nenhuma semente de pinheiro.
+- A Ilha das Sementes nasce com ~6 coqueiros adultos. **Achado** da primeira visita: "+6 🥥 caídos na praia", para o jogador já ter o que plantar.
+- **Plantar na areia.** O modo plantar continua um só: tocar na **grama** planta um pinheiro (gasta 🌱); tocar na **areia** planta um coqueiro (gasta 🥥). A areia é a faixa entre a costa e a grama (`naAreia(x, y)` em [ilha.js](../../src/game/ilha.js), ao lado de `naGrama`). O modo abre se houver 🌱 ou 🥥. `motivoNaoPlantar(p)` devolve "Só dá para plantar coqueiro na areia" e "Sem cocos" nos casos novos.
+- **Coqueiro não bloqueia a passagem.** As rotas da família contornam a ilha pela areia ([movimento.js](../../src/game/movimento.js)); um coqueiro ali não pode virar parede. Por isso o coqueiro fica fora da colisão de `podeFicar` (só o pinheiro e a árvore da chuva colidem). Mesmo assim, coqueiros ficam a pelo menos `DISTANCIA_MIN_ARVORES` uns dos outros.
+- A família corta coqueiros como corta qualquer árvore. Quem corta um coqueiro replanta um coco na areia ali perto (se houver coco sobrando acima de uma reserva), do mesmo jeito que replanta o pinheiro: a tarefa `plantar` ganha o campo `especie`.
+- **Coco na fogueira.** Um prato novo em `PRATOS` ([fogueira.js](../../src/game/fogueira.js)): **Cocada** 🥥, que gasta coco. A família só pede cocada depois que o coco é conhecido (o jogador já teve coco), e o sorteio do pedido só muda nesse caso: sem coco, a sequência de sorteios é a mesma de hoje.
+- Modelo novo em [Natureza.jsx](../../src/components/cena/modelos/Natureza.jsx): o coqueiro low-poly (tronco curvo em gomos, folhas em leque, cocos embaixo da copa).
+
+### Ilhota do Tesouro: o baú 💰
+- O baú é uma estrutura em `mundo.estruturas` (`tipo: 'bau'`), criada com a ilhota, no meio dela, com `semCarta` (como a choupana). Ele tem dois estados: fechado e aberto (`aberto: true`). Aberto, fica lá vazio, de lembrança.
+- Tocar no baú abre um painel pequeno ([PainelBau.jsx](../../src/components/paineis/PainelBau.jsx), novo, com o compound `Painel`): "Um baú velho, meio enterrado na areia." e o botão "Abrir o baú". O botão manda o Jones até ele.
+- `abrirBau`: tarefa nova em `exploracao.js`, registrada em `registrarTarefas` ([jogo.js](../../src/game/jogo.js)). Dura 4 s. O `rendimento` é a soma do tesouro, então ela só começa se **couber no estoque**; senão, aviso "Estoque cheio: abra espaço para o tesouro".
+- **O tesouro: só recursos** (decisão 12): `{ madeira: 150, pedra: 40, tijolo: 40, obsidiana: 20 }` (250, a ajustar). Chega na hora em que a jangada 4 é o próximo passo, e ajuda a pagá-la. Aviso grande em `TOM.tesouro`: "Tesouro! +150 🪵 +40 🪨 ...".
+- Só o Jones abre (é o jogador quem decide); a família não mexe no baú.
+- Modelo novo `modelos/Bau.jsx`: arca de madeira com cintas de ferro, tampa fechada ou aberta.
+
+### Camadas e módulos
+| Módulo | Camada | O que muda |
+|---|---|---|
+| [config.js](../../src/game/config.js) | 1 | `ILHAS.sementes`, `ILHAS.tesouro`, `RECIFE`, `TESOURO`, `COQUEIRO`, `NOMES_ILHAS`, ícone e nome do coco |
+| [mundo.js](../../src/game/mundo.js) | 1 | `inventario.coco`, `comida.conheceCoco` |
+| [efeitos.js](../../src/game/efeitos.js) | 2 | `TOM.exploracao`, `TOM.tesouro` |
+| [ilha.js](../../src/game/ilha.js) | 2 | as ilhotas em `gerarIlhas`, `pedras.passaCom` em `nasPedras(x, y, r, nivel)`, `naAreia` |
+| [espaco.js](../../src/game/espaco.js) | 2 | coqueiro fora da colisão; `motivoNaoPlantar` com a espécie |
+| [jangada.js](../../src/game/jangada.js) | 5 | passa o nível da jangada para `podeNavegar`; aviso do recife |
+| [arvores.js](../../src/game/arvores.js) | 5 | `TIPOS_DE_ARVORE`, coqueiro, `plantar` com `especie` |
+| [familia.js](../../src/game/familia.js) | 5 | replantar coco depois de cortar coqueiro |
+| [fogueira.js](../../src/game/fogueira.js) | 5 | prato Cocada |
+| `exploracao.js` (novo) | 5 | visitas, achados, baú, conquista |
+| [ui.js](../../src/game/ui.js) | 3 | modo plantar com 🥥; `painelValido('bau')`; `abrirConquista` aceita a exploração |
+| [jogo.js](../../src/game/jogo.js) | 6 | registro das tarefas, `INTERACOES` (baú), loop (visitas) |
+| Interface | — | `PainelBau.jsx`, `Bau.jsx`, coqueiro, recife em [Terreno.jsx](../../src/components/cena/Terreno.jsx), "?" em [Rotulos.jsx](../../src/components/cena/Rotulos.jsx), [Conquista.jsx](../../src/components/Conquista.jsx), HUD/inventário com 🥥 |
+
+O motor de tarefas não muda.
+
+### Commits
+1. **Recife e ilhotas no mapa** (sem conteúdo): `passaCom`, as duas ilhotas vazias, o desenho do recife. Muda o retrato (as ilhas novas sorteiam ângulos e ondas e entram no mar raso).
+2. **Explorar**: `ilha.visitada`, o "?" e a conquista.
+3. **Coqueiro e coco**: tipos de árvore em tabela (sem mudar o retrato), depois o coqueiro, plantar na areia, a cocada e o achado.
+4. **Baú do tesouro**: estrutura, tarefa, painel e modelo.
+5. **Como ficou** neste plano, README e fluxograma.
+
+### Testes
+- **Geometria** (5 sementes): as ilhotas não encostam em nenhuma ilha nem no recife de outra; ficam dentro do mundo; o caminho da ponte de terra até a Concha não passa por elas (a medição de 8 a 9 aterros de `ponte.test.js` continua valendo).
+- **Recife**: a jangada nível 2 não entra no anel; a nível 3 entra e desembarca na ilhota. O aterro não chega à ilhota do Tesouro.
+- **Exploração**: o "?" some na primeira visita; a jangada passando perto não conta; a conquista abre uma vez só, com as quatro ilhas.
+- **Coqueiro**: plantar na areia com coco; na grama planta pinheiro; sem coco, "Sem cocos". Um coqueiro na areia não deixa ninguém preso (rota em volta da ilha com coqueiros na faixa toda). Cortar dá 🪵 e 🥥; quem cortou replanta.
+- **Cocada**: só é pedida depois que o coco é conhecido; sem coco, os sorteios dos pedidos são os de antes.
+- **Baú**: abre uma vez só; com o estoque cheio não começa; o tesouro entra inteiro.
+- A simulação longa (`simulacao.test.js`) com coqueiros na principal não trava.
 
 ---
 
@@ -287,6 +351,7 @@ Fica para depois das fases 1–3. Ela só reaproveita o que essas fases criam.
 | 1b | [config.js](../../src/game/config.js), [ilha.js](../../src/game/ilha.js), [jangada.js](../../src/game/jangada.js), [familia.js](../../src/game/familia.js), [montes.js](../../src/game/montes.js), [cardumes.js](../../src/game/cardumes.js), [jogo.js](../../src/game/jogo.js), [Terreno.jsx](../../src/components/cena/Terreno.jsx), [Camera.jsx](../../src/components/cena/Camera.jsx), [coords.js](../../src/components/cena/coords.js), testes e snapshot do retrato |
 | 2 | `vulcao.js`, `erupcao.js` e `viagens.js` (novos), [jangada.js](../../src/game/jangada.js) (perde a IA da pesca), [pedidos.js](../../src/game/pedidos.js) e [arvores.js](../../src/game/arvores.js) (ferramentas), [montes.js](../../src/game/montes.js), [construcoes.js](../../src/game/construcoes.js), [inventario.js](../../src/game/inventario.js), [pausas.js](../../src/game/pausas.js), [efeitos.js](../../src/game/efeitos.js) (`TOM`), [jogo.js](../../src/game/jogo.js) (loop e registro), `modelos/Vulcao.jsx` (novo), [Montes.jsx](../../src/components/cena/modelos/Montes.jsx) |
 | 3 | `moca.js` (novo), [expansao.js](../../src/game/expansao.js) e [ilha.js](../../src/game/ilha.js) (a ligação das ilhas), [familia.js](../../src/game/familia.js), [cabana.js](../../src/game/cabana.js), [construcoes.js](../../src/game/construcoes.js), [ui.js](../../src/game/ui.js), [jogo.js](../../src/game/jogo.js) (`INTERACOES` e registro), [ArvoreFamilia.jsx](../../src/components/ArvoreFamilia.jsx), [PainelInteracao.jsx](../../src/components/PainelInteracao.jsx), `paineis/PainelMoca.jsx` (novo), [PainelFilho.jsx](../../src/components/paineis/PainelFilho.jsx), [obras.js](../../src/game/obras.js) (a reforma), modelos da nora e da choupana (simples e reformada) |
+| 4 | `exploracao.js` (novo), [config.js](../../src/game/config.js), [ilha.js](../../src/game/ilha.js), [espaco.js](../../src/game/espaco.js), [jangada.js](../../src/game/jangada.js), [arvores.js](../../src/game/arvores.js), [familia.js](../../src/game/familia.js), [fogueira.js](../../src/game/fogueira.js), [ui.js](../../src/game/ui.js), [jogo.js](../../src/game/jogo.js), `paineis/PainelBau.jsx` e `modelos/Bau.jsx` (novos), coqueiro, recife, "?" e conquista na interface |
 | todas | [docs/fluxograma.html](../fluxograma.html), README (estrutura) e [docs/padroes.md](../padroes.md) se uma camada ganhar módulo |
 
 O motor de tarefas ([tarefas.js](../../src/game/tarefas.js)) **não aparece** em nenhuma fase: se precisar mudar, é sinal de que algo está no lugar errado.
@@ -310,6 +375,11 @@ O motor de tarefas ([tarefas.js](../../src/game/tarefas.js)) **não aparece** em
 - **8.** **Quem escolhe o filho: ela, com a permissão do pai** (2026-12-06). Ela escolhe um filho adulto solteiro e faz os 3 pedidos para ele. No fim o Jones aceita ou recusa. Se recusar, ela escolhe outro filho e refaz os 3 pedidos, até o pai aceitar.
 - **9.** **O vulcão não pode ser ligado por terra: pedras em volta** (2026-12-06). Um anel de pedras grandes cerca a ilha do vulcão, com uma abertura só para a jangada chegar à praia. As pedras barram o aterro, então lá só se chega de jangada e a expedição de mineração continua tendo sentido.
 - **10.** **Depois da ponte, a ilha da moça vira parte da principal** (2026-12-06). Dá para andar a pé, coletar, plantar e construir lá. O custo técnico está nos riscos.
+
+- **11.** **Ilhotas: duas, a das Sementes e a do Tesouro** (2026-12-06). Escopo contido, cada uma bem acabada. Descartados: uma terceira com um naufrágio e só o baú.
+- **12.** **O baú dá só recursos** (2026-12-06). Uma porção de madeira, pedra, tijolo e obsidiana, uma vez só. A bandeira pirata do esboço já existe no barco nível 5. Descartados: uma luneta (item com efeito) e moedas de ouro (recurso novo).
+- **13.** **Coqueiro: planta na areia e dá coco** (2026-12-06). O coco é recurso novo, comida (a cocada) e semente ao mesmo tempo. A praia ganha uso. Descartados: coqueiro só de madeira e coqueiros só na ilhota.
+- **14.** **Acesso escalonado** (2026-12-06). As Sementes com a jangada 1 (a primeira exploração) e o Tesouro com a 3, atrás de um recife (prêmio de meio de jogo). Descartados: tudo com a jangada 1 e o baú no mar profundo.
 
 ## Decisões em aberto
 
