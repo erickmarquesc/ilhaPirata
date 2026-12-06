@@ -1,8 +1,9 @@
-import { memo, useMemo } from 'react';
+import { memo } from 'react';
 import * as THREE from 'three';
 import { ESPUMA, FIM_DO_MAR, FIM_DO_RASO, ILHA } from '../../game/config.js';
 import { clicar, moverPonteiro } from '../../game/jogo.js';
 import { dentroDaIlha, raioIlha } from '../../game/ilha.js';
+import { useGeometria, useMemoPorChave } from '../../hooks/useGeometria.js';
 import { useMundo } from '../../hooks/useMundo.js';
 import { ALTURA, RECUO_GRAMA, doMundo, formaIlha } from './coords.js';
 import { gestos } from './gestos.js';
@@ -42,7 +43,7 @@ const TUFOS = Array.from({ length: 160 }, (_, i) => ({
 }));
 // Tufos e arbustos instanciados: 2 chamadas de desenho para os 160
 const Tufos = memo(function Tufos({ estruturas, qtdEstruturas, qtdExpansoes }) {
-  const { capim, arbustos } = useMemo(() => {
+  const { capim, arbustos } = useMemoPorChave(() => {
     const capim = [],
       arbustos = [];
     TUFOS.forEach((t, i) => {
@@ -64,7 +65,7 @@ const Tufos = memo(function Tufos({ estruturas, qtdEstruturas, qtdExpansoes }) {
         });
     });
     return { capim, arbustos };
-  }, [qtdEstruturas, qtdExpansoes]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, `${qtdEstruturas}:${qtdExpansoes}`);
   return (
     <>
       <Instancias geometria={GEO.cone} itens={capim} />
@@ -75,7 +76,7 @@ const Tufos = memo(function Tufos({ estruturas, qtdEstruturas, qtdExpansoes }) {
 
 // Rochas do raso, instanciadas (somem as que ficam embaixo de terra aterrada)
 const Rochas = memo(function Rochas({ qtdExpansoes }) {
-  const itens = useMemo(
+  const itens = useMemoPorChave(
     () =>
       ROCHAS.flatMap((r, i) => {
         const dist = raioIlha(r.ang) + r.fora;
@@ -84,7 +85,7 @@ const Rochas = memo(function Rochas({ qtdExpansoes }) {
         if (dentroDaIlha(x, y, -r.tam)) return [];
         return [{ p: [x - ILHA.x, r.tam * 0.25, y - ILHA.y], s: [r.tam, r.tam * 0.7, r.tam], r: [0, r.giro, 0], cor: i % 3 ? '#e4e8ec' : '#c9d0d6' }];
       }),
-    [qtdExpansoes], // eslint-disable-line react-hooks/exhaustive-deps
+    qtdExpansoes,
   );
   return <Instancias geometria={GEO.rocha} itens={itens} sombra />;
 });
@@ -93,8 +94,8 @@ export default function Terreno() {
   const { expansoes, estruturas } = useMundo();
   const qtdExpansoes = expansoes.length;
 
-  // Refaz as geometrias só quando a ilha muda de forma (expansão)
-  const geo = useMemo(
+  // Refaz as geometrias só quando a ilha muda de forma (expansão); as antigas são descartadas
+  const geo = useGeometria(
     () => ({
       areia: extrudar(formaIlha(0), 14),
       grama: extrudar(formaIlha(RECUO_GRAMA), 1.5),
@@ -103,7 +104,7 @@ export default function Terreno() {
       mar: new THREE.ShapeGeometry(formaIlha(-FIM_DO_MAR, -FIM_DO_RASO)),
       transicao: new THREE.ShapeGeometry(formaIlha(-(FIM_DO_MAR + TRANSICAO_MAR), -FIM_DO_MAR)),
     }),
-    [qtdExpansoes], // eslint-disable-line react-hooks/exhaustive-deps
+    qtdExpansoes,
   );
 
   const pontoDoEvento = e => doMundo(e.point.x, e.point.z);
