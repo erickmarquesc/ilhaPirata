@@ -1,7 +1,7 @@
 # Padrões do código
 
 Regras que valem para todo o projeto. Um PR que foge delas precisa explicar o porquê.
-Origem: [plano 13](planos/13-engine-em-camadas.md).
+Origem: [plano 13](planos/13-engine-em-camadas.md) (engine) e [plano 14](planos/14-componentes-compostos.md) (interface).
 
 ## 1. Duas metades: engine e interface
 
@@ -59,7 +59,95 @@ Crie tarefas sempre pela fábrica, nunca com o objeto escrito à mão em outro a
 - Texto flutuante: `textoFlutuante(x, y, msg, TOM.erro)`. As cores ficam em `TOM` ([efeitos.js](../src/game/efeitos.js)), pelo **sentido** (`erro`, `deuses`, `agua`, `planta`...). Código hexadecimal na engine é proibido.
 - Cor nova? Acrescente um nome em `TOM`, não um hexadecimal solto.
 
-## 6. Escrita do código
+## 6. Interface: componentes compostos e a pasta `ui/`
+
+Origem: [plano 14](planos/14-componentes-compostos.md).
+
+### O que é um componente composto
+
+Um componente pai e as suas **partes**, usadas juntas:
+
+```jsx
+<Painel onFechar={fecharPainel}>
+  <Painel.Cabecalho>
+    <Painel.Titulo>🔥 Fogueira</Painel.Titulo>
+    <Painel.Fechar />
+  </Painel.Cabecalho>
+  <Painel.Texto>...</Painel.Texto>
+</Painel>
+```
+
+O pai cuida da caixa e do estado comum. Quem usa escolhe quais partes entram, em que ordem e com que conteúdo.
+
+**Quando usar:** quando o componente tem partes que quem usa arranja (painel, moldura, botão, carta, inventário).
+**Quando não usar:** para algo de estrutura fixa, que só muda o conteúdo. Aí bastam props: `<Custo custo={...} />`, `<Flamula icone rotulo detalhe />`.
+
+### O molde
+
+Todo compound segue este molde, num arquivo só:
+
+```jsx
+import { createContext, useContext } from 'react';
+
+// Carta de madeira com aro de ouro.          ← 1. comentário com o uso, no topo
+//
+// <Carta estado="disponivel" onClick={...}>
+//   <Carta.Fita>Construir!</Carta.Fita>
+//   <Carta.Nome>Cabana</Carta.Nome>
+// </Carta>
+const CartaContext = createContext(null);       // ← 2. começa em null
+
+function useCarta(parte) {                      // ← 3. lê o Context com erro claro
+  const contexto = useContext(CartaContext);
+  if (!contexto) throw new Error(`<Carta.${parte}> precisa ficar dentro de <Carta>`);
+  return contexto;
+}
+
+function Carta({ estado = 'apagada', children, ...props }) {
+  return (
+    <CartaContext.Provider value={{ estado }}>
+      <button {...props}>{children}</button>
+    </CartaContext.Provider>
+  );
+}
+
+function Nome({ children }) {
+  const { estado } = useCarta('Nome');
+  return <span className={estado === 'ativa' ? 'texto-gravado' : 'texto-ouro'}>{children}</span>;
+}
+
+Carta.Nome = Nome;                              // ← 4. partes penduradas no pai
+export default Carta;                           // ← 5. só o pai é exportado
+```
+
+### Regras
+
+1. **Um compound por arquivo.** As partes são funções do mesmo arquivo, penduradas no pai (`Pai.Parte = Parte`) logo antes do `export default`. Partes não são exportadas soltas.
+2. **O comentário do topo mostra o uso em JSX.** É a documentação da API. Mudou a API, muda o comentário.
+3. **Partes têm nome de substantivo, em português**, pelo que são na tela. Mesmo papel, mesmo nome em todo compound: `Cabecalho`, `Titulo`, `Corpo`, `Texto`, `Acoes`, `Fechar`, `Rodape`.
+4. **Estado comum vai em Context**, e não repetido como prop em cada parte. Exemplos: o `onFechar` e a `variante` do Painel, o `estado` da Carta. Sem estado comum, sem Context: partes simples bastam (`Moldura`, `Botao`, `Hud`).
+5. **Context começa em `null`, e cada parte lê por `usePai('Parte')`**, que dá erro se a parte estiver fora do pai. Parte fora do pai é bug e não pode sumir em silêncio.
+6. **Encaixe por parte, nunca por tipo.** O pai não procura filhos com `filho.type === Parte` nem os reordena. Se algo precisa ficar em outro lugar da caixa, vira uma parte que se posiciona sozinha (ex.: `Inventario.Corpo` e `Inventario.Rodape`).
+7. **Variante é prop do pai**, lida pelas partes no Context (`<Painel variante="moldura">`). Nada de propriedade pendurada no conteúdo (como `PainelTotem.moldura = true`) para o pai adivinhar.
+8. **Montagem com o jogo fica separada da peça.** O compound define as partes; quem monta com os dados do `mundo` é outro componente, no mesmo arquivo ou no de quem usa (`HudPadrao`, `FamiliaDoJogo`).
+
+### A pasta `ui/` e o barrel
+
+- **[`src/components/ui/`](../src/components/ui/) guarda as peças visuais reutilizáveis**: `Botao`, `Carta`, `Custo`, `Flamula`, `ListaCusto`, `Medalhao`, `Moldura`, `Painel`. Elas podem **ler** o mundo (o `Custo` pinta de vermelho o que falta), mas não chamam ações da engine: a ação chega por prop (`onClick`).
+- **Uma peça vai para a `ui/` quando aparece em dois lugares ou mais.** Com um uso só, ela fica no arquivo de quem usa.
+- **De fora da `ui/`, importe sempre pelo barrel:**
+
+  ```js
+  import { Botao, Custo, Painel } from '../ui/index.js';
+  ```
+
+  O ESLint (`no-restricted-imports`) dá erro em `../ui/Botao.jsx`.
+- **Dentro da `ui/`, importe pelo arquivo** (`./Moldura.jsx`), nunca pelo `index.js`: senão o barrel importa a peça, que importa o barrel, e isso é um ciclo. O ESLint também barra.
+- **O [`index.js`](../src/components/ui/index.js) só reexporta componentes**, em ordem alfabética: `export { default as Painel } from './Painel.jsx';`. Sem lógica e sem dados. Dado do jogo (nomes, ícones) fica no [config.js](../src/game/config.js) (`ICONES`, `NOMES_RECURSOS`).
+- **Peça nova na `ui/`:** crie o arquivo seguindo o molde e acrescente uma linha no `index.js`.
+- **Barrel só na `ui/`.** Não use barrel em `src/game/`: ele esconderia as camadas do [§3](#3-camadas-da-engine) e abriria ciclos. Também não use em pastas com um consumidor só (`paineis/`, `cena/`).
+
+## 7. Escrita do código
 
 - **Nomes em português**, com as palavras do jogo (`serrar`, `jangada`, `oferenda`). Ações são verbos (`cozinhar`, `realizarPedido`). Perguntas começam com `pode`, `tem`, `esta`/`está` ou são adjetivos (`adulta`, `chovendo`).
 - **Números com sentido viram constante** com nome: em [config.js](../src/game/config.js) se forem regra do jogo (tempo, custo, quantidade), ou no topo do módulo se forem só daquele arquivo.
@@ -68,13 +156,13 @@ Crie tarefas sempre pela fábrica, nunca com o objeto escrito à mão em outro a
 - Comentário explica o **porquê** e a regra do jogo, não o que a linha faz.
 - Formatação é do Prettier (`npm run format`); não se discute no PR.
 
-## 7. Testes
+## 8. Testes
 
 - `npm test` roda tudo no Node.
 - **Retrato** ([retrato.test.js](../src/game/__tests__/retrato.test.js)): grava como o mundo termina depois de 3 minutos de partida, com 3 sementes. **Uma refatoração não pode mudar o retrato.** Se uma mudança de regra mudar, confira o diff, atualize com `npx vitest run -u` e explique no PR o que mudou e por quê.
 - Regra nova do jogo vem com teste de unidade da regra.
 
-## 8. Processo
+## 9. Processo
 
 1. **Plano primeiro**: toda mudança maior começa em `docs/planos/NN-nome.md` (problema, levantamento, solução, decisões, teste). Depois de pronto, o plano ganha a seção "Como ficou".
 2. Um branch por plano, commits pequenos que passam sozinhos, PR com merge commit.
