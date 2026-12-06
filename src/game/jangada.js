@@ -1,11 +1,11 @@
-import { DESCANSO_VIAGEM, ILHA, NIVEL_MAR_PROFUNDO, PEIXES_POR_PESCA, PESCAS_POR_VIAGEM, TEMPO_EMPURRAR, VELOCIDADE_JANGADA } from './config.js';
+import { DESCANSO_VIAGEM, NIVEL_MAR_PROFUNDO, PEIXES_POR_PESCA, PESCAS_POR_VIAGEM, TEMPO_EMPURRAR, VELOCIDADE_JANGADA } from './config.js';
 import { cancelar } from './agentes.js';
 import { chovendo } from './chuva.js';
 import { cardumeMaisProximo, cardumeSob, pescaDe, removerCardume } from './cardumes.js';
 import { TOM, textoFlutuante } from './efeitos.js';
 import { emObra, estruturaDoTipo } from './estruturas.js';
 import { terraLivrePerto } from './espaco.js';
-import { dentroDaIlha, noMarProfundo, podeNavegar, pontoTerraPerto } from './ilha.js';
+import { anguloDe, dentroDaIlha, ilhaPrincipal, noMarProfundo, podeNavegar, pontoTerraPerto } from './ilha.js';
 import { cabeNoEstoque, ganhar } from './inventario.js';
 import { mundo } from './mundo.js';
 import { pausado } from './pausas.js';
@@ -162,8 +162,9 @@ function moverJangada(est, dx, dy, dt) {
 // Vai até um ponto; se a ilha estiver no caminho, contorna pela costa
 function rumoPara(est, alvo, dt) {
   if (moverJangada(est, alvo.x - est.x, alvo.y - est.y, dt)) return;
-  const a1 = Math.atan2(est.y - ILHA.y, est.x - ILHA.x),
-    a2 = Math.atan2(alvo.y - ILHA.y, alvo.x - ILHA.x);
+  const ilha = ilhaPrincipal();
+  const a1 = anguloDe(ilha, est.x, est.y),
+    a2 = anguloDe(ilha, alvo.x, alvo.y);
   const dif = Math.atan2(Math.sin(a2 - a1), Math.cos(a2 - a1));
   const sentido = dif >= 0 ? 1 : -1;
   moverJangada(est, -Math.sin(a1) * sentido + Math.cos(a1) * 0.3, Math.cos(a1) * sentido + Math.sin(a1) * 0.3, dt);

@@ -3,6 +3,7 @@ import { entre, escolher, sortear } from './aleatorio.js';
 import { cancelar, liberarAlvo } from './agentes.js';
 import { TOM, luzDivina, textoFlutuante } from './efeitos.js';
 import { lugarLivrePerto, podeFicar } from './espaco.js';
+import { ilhaDe, ilhaPrincipal } from './ilha.js';
 import { abrigoDe, carneDe, limiteEspecie } from './estruturas.js';
 import { ganhar } from './inventario.js';
 import { mover } from './movimento.js';
@@ -19,6 +20,7 @@ export function novoAnimal(especie, sexo, x, y, reprodutor) {
     sexo,
     x,
     y,
+    ilha: ilhaPrincipal().id,
     reprodutor,
     raio: E.raio,
     velocidade: E.velocidade,
@@ -149,9 +151,10 @@ export function atualizarAnimais(dt) {
     c.f.cria += dt;
     if (c.f.cria >= TEMPO_CRIA_ANIMAL) {
       c.f.cria = 0;
-      const pos = lugarLivrePerto(c.f.x, c.f.y, ESPECIES[e].raio + 8);
+      const pos = lugarLivrePerto(c.f.x, c.f.y, ESPECIES[e].raio + 8, ilhaDe(c.f));
       const filhote = novoAnimal(e, escolher(['f', 'm']), pos.x, pos.y, false);
       filhote.mae = c.f;
+      filhote.ilha = c.f.ilha;
       animais.push(filhote);
       textoFlutuante(c.f.x, c.f.y - 25, 'Nasceu um filhote!', TOM.alegria);
       atualizarInventario();
@@ -180,7 +183,7 @@ export function atualizarAnimais(dt) {
             d = entre(20, 70);
           p = { x: base.x + Math.cos(ang) * d, y: base.y + Math.sin(ang) * d };
         }
-        if (podeFicar(p.x, p.y, an.raio)) an.destino = p;
+        if (podeFicar(p.x, p.y, an.raio, ilhaDe(an))) an.destino = p;
         an.espera = entre(2, 5);
       }
       continue;

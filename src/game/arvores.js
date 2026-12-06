@@ -1,7 +1,6 @@
 import {
   ARVORES_POR_CHUVA,
   FATOR_ARVORE_CHUVA,
-  ILHA,
   MADEIRA_POR_ARVORE,
   SEMENTES_POR_ARVORE,
   TEMPO_CRESCER,
@@ -13,7 +12,7 @@ import { entre, sortear } from './aleatorio.js';
 import { ritmoDasPlantas } from './chuva.js';
 import { TOM, textoFlutuante } from './efeitos.js';
 import { motivoNaoPlantar, podePlantarEm } from './espaco.js';
-import { dentroDaIlha, raioIlha } from './ilha.js';
+import { dentroDe, ilhaPrincipal, raioIlha } from './ilha.js';
 import { ganhar } from './inventario.js';
 import { mundo } from './mundo.js';
 
@@ -44,17 +43,18 @@ export function crescimento(t) {
   return Math.min(t.idade / tempoCrescer(t), 1);
 }
 
-export function gerarArvores(qtd) {
+// Planta árvores sorteadas na ilha até o mundo ter "qtd" árvores
+export function gerarArvores(qtd, ilha = ilhaPrincipal()) {
   const { arvores } = mundo;
   let tentativas = 0;
   while (arvores.length < qtd && tentativas < 2000) {
     tentativas++;
     const a = sortear() * Math.PI * 2,
-      d = sortear() * ILHA.raio * 0.75;
-    const x = ILHA.x + Math.cos(a) * d,
-      y = ILHA.y + Math.sin(a) * d;
-    if (!dentroDaIlha(x, y, 70)) continue;
-    if (Math.hypot(x - ILHA.x, y - ILHA.y) < 60) continue;
+      d = sortear() * ilha.raio * 0.75;
+    const x = ilha.x + Math.cos(a) * d,
+      y = ilha.y + Math.sin(a) * d;
+    if (!dentroDe(ilha, x, y, 70)) continue;
+    if (Math.hypot(x - ilha.x, y - ilha.y) < 60) continue;
     if (arvores.some(t => Math.hypot(t.x - x, t.y - y) < 70)) continue;
     arvores.push(novaArvore(x, y, true));
   }
@@ -66,7 +66,8 @@ export function brotarArvoresDaChuva() {
   for (let i = 0; i < 400 && brotaram < ARVORES_POR_CHUVA; i++) {
     const ang = sortear() * Math.PI * 2,
       d = Math.sqrt(sortear()) * raioIlha(ang);
-    const p = { x: ILHA.x + Math.cos(ang) * d, y: ILHA.y + Math.sin(ang) * d };
+    const { x, y } = ilhaPrincipal();
+    const p = { x: x + Math.cos(ang) * d, y: y + Math.sin(ang) * d };
     if (!podePlantarEm(p)) continue;
     mundo.arvores.push(novaArvore(p.x, p.y, false, 'chuva'));
     textoFlutuante(p.x, p.y - 20, '🌱', TOM.broto);

@@ -1,4 +1,4 @@
-import { ARVORES_INICIAIS, CARDUMES_MAX, CARDUMES_PROFUNDOS_MAX, ILHA, NOME_PAI } from './config.js';
+import { ARVORES_INICIAIS, CARDUMES_MAX, CARDUMES_PROFUNDOS_MAX, NOME_PAI } from './config.js';
 import { definirSemente, novaSemente } from './aleatorio.js';
 import { agenteEm, cancelar, liberarAlvo, novoAgente } from './agentes.js';
 import { TAREFAS_DOS_ANIMAIS, animalEm, atualizarAnimais } from './animais.js';
@@ -9,6 +9,7 @@ import { atualizarCardumes, novoCardume } from './cardumes.js';
 import { TOM, atualizarEfeitos, textoFlutuante } from './efeitos.js';
 import { motivoNaoPlantar, podeConstruirEm } from './espaco.js';
 import { estruturaEm } from './estruturas.js';
+import { ilhaPrincipal } from './ilha.js';
 import { TAREFAS_DOS_MONTES, atualizarMontes, gerarMontes, monteEm } from './montes.js';
 import { TAREFAS_DA_EXPANSAO, expansaoPara, tarefaAterrar } from './expansao.js';
 import { TAREFAS_DA_FAMILIA, atualizarFamiliar } from './familia.js';
@@ -52,7 +53,8 @@ export function criarMundo(semente = novaSemente()) {
   definirSemente(semente);
   limparMundo();
   mundo.semente = semente;
-  mundo.jogador = novoAgente('jogador', ILHA.x, ILHA.y, { nome: NOME_PAI });
+  const { x, y } = ilhaPrincipal();
+  mundo.jogador = novoAgente('jogador', x, y, { nome: NOME_PAI });
   mundo.agentes.push(mundo.jogador);
   gerarArvores(ARVORES_INICIAIS);
   gerarMontes();

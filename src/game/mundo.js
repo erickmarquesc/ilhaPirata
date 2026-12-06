@@ -1,3 +1,10 @@
+import { ILHA, ONDAS_ILHA } from './config.js';
+
+// A ilha principal é sempre a primeira de mundo.ilhas. Só ela tem expansões (aterros).
+function novaIlhaPrincipal() {
+  return { id: 'principal', tipo: 'principal', x: ILHA.x, y: ILHA.y, raio: ILHA.raio, ondas: ONDAS_ILHA };
+}
+
 // Ponteiro ainda sem posição: longe de tudo, para não destacar nada
 const FORA_DA_TELA = { x: -999, y: -999 };
 
@@ -7,6 +14,7 @@ const FORA_DA_TELA = { x: -999, y: -999 };
 export const mundo = {
   semente: 0, // semente dos sorteios desta partida (ver aleatorio.js)
   inventario: null,
+  ilhas: [novaIlhaPrincipal()], // { id, tipo, x, y, raio, ondas }; a primeira é a principal
   arvores: [],
   estruturas: [],
   expansoes: [], // pedaços de terra aterrados: { ang, alt, larg }
@@ -38,6 +46,7 @@ export function limparMundo() {
   Object.assign(mundo, {
     semente: 0,
     inventario: { madeira: 0, sementes: 0, carne: 0, peixe: 0, trigo: 0, sementesTrigo: 0, tijolo: 0, pedra: 0 },
+    ilhas: [novaIlhaPrincipal()],
     arvores: [],
     estruturas: [],
     expansoes: [],
