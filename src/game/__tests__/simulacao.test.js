@@ -52,33 +52,19 @@ function simular(semente, jogada = () => {}) {
 }
 
 describe('simulação de 5 minutos', () => {
-  it.each(SEMENTES)(
-    'ilha nova, sem jogadas (semente %i)',
-    semente => {
-      criarMundo(semente);
-      simular(semente);
-    },
-    60000,
-  );
+  // Sem família o Jones fica parado e só cardumes, árvores e vulcão se mexem: uma semente basta
+  it('ilha nova, sem jogadas (semente 1)', () => {
+    criarMundo(1);
+    simular(1);
+  }, 60000);
 
-  it.each(SEMENTES)(
-    'ilha povoada, jogador aleatório (semente %i)',
-    semente => {
-      const aleatorio = criarGerador(semente); // jogadas do teste, separadas dos sorteios do jogo
-      criarMundo(semente);
-      povoarIlha(aleatorio);
-      expect(violacao()).toBeNull();
-      simular(semente, jogadorAleatorio(aleatorio));
-    },
-    60000,
-  );
-
+  // A ilha povoada sem a ponte é o cenário do retrato (retrato.test.js); aqui ela vem com a ponte
   // Plano 12, fase 3: a Concha ligada pela ponte, a nora grávida e o filho casado chamando para
   // namorar de tempos em tempos (os netos nascem e crescem durante a partida)
   it.each(SEMENTES)(
     'com a ponte, a nora e os netos, jogador aleatório (semente %i)',
     semente => {
-      const aleatorio = criarGerador(semente);
+      const aleatorio = criarGerador(semente); // jogadas do teste, separadas dos sorteios do jogo
       criarMundo(semente);
       povoarIlha(aleatorio);
       const marido = casarAMoca();
