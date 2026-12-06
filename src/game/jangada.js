@@ -1,5 +1,5 @@
 import { NIVEL_MAR_PROFUNDO, TEMPO_EMPURRAR, VELOCIDADE_JANGADA } from './config.js';
-import { cancelar } from './agentes.js';
+import { cancelar, faz } from './agentes.js';
 import { cardumeSob, pescaDe, removerCardume } from './cardumes.js';
 import { TOM, textoFlutuante } from './efeitos.js';
 import { emObra, estruturaDoTipo } from './estruturas.js';
@@ -49,7 +49,7 @@ export function adultosLivres(est, excluir = []) {
   const ilha = ilhaDaJangada(est).id;
   return mundo.agentes.filter(
     a =>
-      a.tipo === 'adulto' &&
+      faz(a, 'navega') &&
       a.ilha === ilha &&
       !a.embarcado &&
       !excluir.includes(a) &&

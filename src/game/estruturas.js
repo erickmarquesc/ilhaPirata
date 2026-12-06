@@ -1,4 +1,5 @@
 import { chovendo } from './chuva.js';
+import { faz } from './agentes.js';
 import { CONSTRUCOES } from './construcoes.js';
 import { ESPECIES, MAX_COM_ABRIGO, MAX_POR_ESPECIE } from './config.js';
 import { devAtivo } from './dev.js';
@@ -96,8 +97,8 @@ export function emObra(id) {
 // Quem pode ajudar numa obra: filho adolescente ou adulto (ou só adulto, se a construção pedir)
 export function podeAjudarObra(a, id = null) {
   if (a.embarcado || chovendo()) return false; // na chuva a família fica na cabana
-  if (id && CONSTRUCOES[id].soAdultos) return a.tipo === 'adulto';
-  return a.tipo === 'adolescente' || a.tipo === 'adulto';
+  if (id && CONSTRUCOES[id].soAdultos) return faz(a, 'obraPesada');
+  return faz(a, 'ajudaObra');
 }
 export function filhosQuePodemAjudar(id = null) {
   return mundo.agentes.filter(a => podeAjudarObra(a, id)).length;

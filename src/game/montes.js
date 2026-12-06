@@ -1,5 +1,6 @@
 import { ICONES, MONTES, QTD_POR_MONTE, TEMPO_COLETAR, TEMPO_RECARGA_MONTE } from './config.js';
 import { entre, sortear } from './aleatorio.js';
+import { faz } from './agentes.js';
 import { TOM, textoFlutuante } from './efeitos.js';
 import { dentroDe, ilhaPrincipal } from './ilha.js';
 import { ganhar, ritmoDasFerramentas } from './inventario.js';
@@ -71,7 +72,7 @@ export function tarefaColetar(monte) {
 // o 1º adulto prefere pedra, o 2º prefere barro (tijolo); os demais pegam o mais perto
 const PREFERENCIA = ['pedra', 'barro'];
 export function recursoPreferido(a) {
-  const adultos = mundo.agentes.filter(f => f.tipo === 'adulto').sort((x, y) => (x.ordem ?? Infinity) - (y.ordem ?? Infinity));
+  const adultos = mundo.agentes.filter(f => faz(f, 'coleta')).sort((x, y) => (x.ordem ?? Infinity) - (y.ordem ?? Infinity));
   return PREFERENCIA[adultos.indexOf(a)] ?? null;
 }
 function outrosNoMonte(m, a) {

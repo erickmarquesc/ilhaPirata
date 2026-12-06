@@ -9,7 +9,7 @@ import {
   nomeDoFilho,
 } from './config.js';
 import { entre, sortear } from './aleatorio.js';
-import { cancelar, novoAgente } from './agentes.js';
+import { cancelar, faz, novoAgente } from './agentes.js';
 import { adulta, tarefaPlantar, tarefaSerrar } from './arvores.js';
 import { cacavel, tarefaCacar } from './animais.js';
 import { chovendo } from './chuva.js';
@@ -172,7 +172,7 @@ function escolherTarefa(a) {
   // o 1º adulto prefere a pedra e o 2º o barro, ver montes.js)
   // (com o estoque cheio, nada que rende recursos é escolhido; recurso pausado pelo jogador também não)
   a.semTrabalho = false;
-  if (a.tipo === 'adulto') {
+  if (faz(a, 'coleta')) {
     const monte = monteLivreParaColetar(a);
     if (monte && cabeNoEstoque(1)) {
       iniciarTarefa(a, tarefaColetar(monte));
@@ -180,9 +180,9 @@ function escolherTarefa(a) {
     }
   }
   // Filhos adultos: com outro irmão adulto, pegam a jangada para pescar
-  if (a.tipo === 'adulto' && tentarViagem(a)) return;
+  if (faz(a, 'navega') && tentarViagem(a)) return;
   // Adolescente e adulto caçam (a criança só planta)
-  if ((a.tipo === 'adolescente' || a.tipo === 'adulto') && !pausado('carne')) {
+  if (faz(a, 'caca') && !pausado('carne')) {
     const presa = presaMaisProxima(a);
     const caca = presa && tarefaCacar(presa);
     if (caca && cabeNoEstoque(rendimentoDe(caca))) {
@@ -190,7 +190,7 @@ function escolherTarefa(a) {
       return;
     }
   }
-  if (a.tipo === 'esposa' || a.tipo === 'adolescente' || a.tipo === 'adulto') {
+  if (faz(a, 'serra')) {
     // Depois de cortar uma árvore, planta uma semente
     if (a.plantarProximo) {
       a.plantarProximo = false;
@@ -203,15 +203,13 @@ function escolherTarefa(a) {
       return;
     }
   }
-  if (a.tipo === 'crianca') {
-    // Com o campo de trigo pronto, a criança passa a cuidar só dele
-    const campo = estruturaDoTipo('campoTrigo');
-    if (campo) {
-      cuidarDoCampo(a, campo);
-      return;
-    }
-    if (tentarPlantar(a)) return;
+  // Com o campo de trigo pronto, a criança passa a cuidar só dele
+  const campo = faz(a, 'cuidaDoCampo') && estruturaDoTipo('campoTrigo');
+  if (campo) {
+    cuidarDoCampo(a, campo);
+    return;
   }
+  if (faz(a, 'planta') && tentarPlantar(a)) return;
   // sem nada para fazer por causa de uma pausa: aparece como "Descansando"
   a.semTrabalho = algumaPausa();
   passear(a);

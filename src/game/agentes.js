@@ -2,6 +2,30 @@ import { VELOCIDADE } from './config.js';
 import { ilhaPrincipal } from './ilha.js';
 import { mundo } from './mundo.js';
 
+// ===================== Fases do personagem =====================
+// O que cada tipo de personagem faz sozinho. A IA pergunta faz(a, 'serra') em vez de
+// comparar tipos: um tipo novo é uma linha nesta tabela.
+//   serra        corta árvores (e planta uma semente depois)
+//   caca         caça animais adultos
+//   coleta       coleta nos montes (barro, pedra, obsidiana)
+//   navega       vai na jangada (com o pai ou com um irmão)
+//   ajudaObra    ajuda o pai nas obras
+//   obraPesada   ajuda também nas obras só de adultos (moinho)
+//   cuidaDoCampo cuida do campo de trigo, quando ele existe
+//   planta       planta sementes quando não tem outra coisa para fazer
+//   plantaDevagar planta mais devagar (mãos pequenas)
+//   mae          engravida, cuida do bebê e descansa
+export const FASES_DO_PERSONAGEM = {
+  jogador: {},
+  esposa: { serra: true, mae: true },
+  crianca: { cuidaDoCampo: true, planta: true, plantaDevagar: true },
+  adolescente: { serra: true, caca: true, ajudaObra: true },
+  adulto: { serra: true, caca: true, coleta: true, navega: true, ajudaObra: true, obraPesada: true },
+};
+export function faz(a, capacidade) {
+  return !!FASES_DO_PERSONAGEM[a.tipo]?.[capacidade];
+}
+
 // ===================== Personagens (agentes) =====================
 // Todos compartilham: posição, ilha (id da ilha onde está), destino, tarefa (o que vão fazer)
 // e ação (o que estão fazendo)

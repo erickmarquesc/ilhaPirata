@@ -9,6 +9,7 @@ import {
   TEMPO_SERRAR,
 } from './config.js';
 import { entre, sortear } from './aleatorio.js';
+import { faz } from './agentes.js';
 import { ritmoDasPlantas } from './chuva.js';
 import { TOM, textoFlutuante } from './efeitos.js';
 import { motivoNaoPlantar, podePlantarEm } from './espaco.js';
@@ -124,12 +125,12 @@ export const TAREFAS_DAS_ARVORES = {
       ganhar('sementes', sementes);
       textoFlutuante(t.x, t.y - 30, '+' + madeira + ' 🪵  +' + sementes + ' 🌱');
       // a família planta uma semente depois de cortar
-      if (a.tipo === 'esposa' || a.tipo === 'adolescente' || a.tipo === 'adulto') a.plantarProximo = true;
+      if (faz(a, 'serra')) a.plantarProximo = true;
     },
   },
   plantar: {
     rotulo: 'Plantando',
-    duracao: a => (a.tipo === 'crianca' ? TEMPO_PLANTAR_CRIANCA : TEMPO_PLANTAR),
+    duracao: a => (faz(a, 'plantaDevagar') ? TEMPO_PLANTAR_CRIANCA : TEMPO_PLANTAR),
     concluir(a, t) {
       const motivo = mundo.inventario.sementes > 0 ? motivoNaoPlantar(t) : 'Sem sementes';
       if (!motivo) {
