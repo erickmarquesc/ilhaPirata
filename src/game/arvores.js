@@ -18,25 +18,31 @@ import { ganhar, ritmoDasFerramentas } from './inventario.js';
 import { mundo } from './mundo.js';
 
 // ===================== Árvores =====================
-// tipo: 'pinheiro' (comum) ou 'chuva' (nasce quando chove; vale FATOR_ARVORE_CHUVA vezes mais)
+// Cada tipo: tempo para crescer e para serrar (s), e o que dá ao ser cortado.
+//   pinheiro: o comum | chuva: nasce quando chove e vale FATOR_ARVORE_CHUVA vezes o pinheiro
+const F = FATOR_ARVORE_CHUVA;
+export const TIPOS_DE_ARVORE = {
+  pinheiro: { crescer: TEMPO_CRESCER, serrar: TEMPO_SERRAR, madeira: MADEIRA_POR_ARVORE, sementes: SEMENTES_POR_ARVORE },
+  chuva: { crescer: TEMPO_CRESCER * F, serrar: TEMPO_SERRAR * F, madeira: MADEIRA_POR_ARVORE * F, sementes: SEMENTES_POR_ARVORE * F },
+};
 // ilha: id da ilha onde nasce (plantar e a chuva só acontecem na principal)
 export function novaArvore(x, y, adulta, tipo = 'pinheiro', ilha = ilhaPrincipal().id) {
   const t = { x, y, tipo, ilha, raio: entre(14, 20), idade: 0 };
   if (adulta) t.idade = tempoCrescer(t);
   return t;
 }
-const fator = t => (t.tipo === 'chuva' ? FATOR_ARVORE_CHUVA : 1);
+const tipoDe = t => TIPOS_DE_ARVORE[t.tipo];
 export function tempoCrescer(t) {
-  return TEMPO_CRESCER * fator(t);
+  return tipoDe(t).crescer;
 }
 export function tempoSerrar(t) {
-  return TEMPO_SERRAR * fator(t);
+  return tipoDe(t).serrar;
 }
 export function madeiraDe(t) {
-  return MADEIRA_POR_ARVORE * fator(t);
+  return tipoDe(t).madeira;
 }
 export function sementesDe(t) {
-  return SEMENTES_POR_ARVORE * fator(t);
+  return tipoDe(t).sementes;
 }
 export function adulta(t) {
   return t.idade >= tempoCrescer(t);
