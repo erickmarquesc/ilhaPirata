@@ -236,6 +236,10 @@ export function dentroDaIlha(x, y, margem = 0, extras = []) {
 export function naGrama(x, y) {
   return dentroDaIlha(x, y, RECUO_GRAMA + 6);
 }
+// Na faixa de areia da principal, entre a beira do mar e a grama (onde se planta o coqueiro)
+export function naAreia(x, y) {
+  return dentroDaIlha(x, y, 8) && !dentroDaIlha(x, y, RECUO_GRAMA - 4);
+}
 
 export function pontoAreia(ang, ilha = ilhaPrincipal()) {
   return pontoNaCosta(ilha, ang, ANEL_AREIA);

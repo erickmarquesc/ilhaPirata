@@ -29,7 +29,7 @@ export const mundo = {
   vulcao: null, // relógio do vulcão da Ilha do Fogo: { fase: 'calmo' | 'fumegando' | 'erupcao', tempo } (ver vulcao.js)
   moca: null, // a moça da Concha: { fase, agente, filho, pedido, recusados } (ver moca.js)
   ferramentas: false, // ferramentas de obsidiana (pedido do Totem): serrar e coletar mais rápidos
-  comida: null, // fogueira: { conhece, servido: { prato, pedacos }, pedidos: [{ quem, prato }], espera, torrando }
+  comida: null, // fogueira: { conhece, conheceCoco, servido: { prato, pedacos }, pedidos: [{ quem, prato }], espera, torrando }
   animais: [],
   cardumes: [],
   relogioCardume: 0,
@@ -48,7 +48,7 @@ export const mundo = {
 export function limparMundo() {
   Object.assign(mundo, {
     semente: 0,
-    inventario: { madeira: 0, sementes: 0, carne: 0, peixe: 0, trigo: 0, sementesTrigo: 0, tijolo: 0, pedra: 0, obsidiana: 0 },
+    inventario: { madeira: 0, sementes: 0, carne: 0, peixe: 0, trigo: 0, sementesTrigo: 0, tijolo: 0, pedra: 0, obsidiana: 0, coco: 0 },
     ilhas: [novaIlhaPrincipal()],
     arvores: [],
     estruturas: [],
@@ -64,7 +64,7 @@ export function limparMundo() {
     moca: null,
     ferramentas: false,
     pausas: { carne: false, peixe: false, madeira: false, pedra: false, tijolo: false, trigo: false, obsidiana: false },
-    comida: { conhece: false, servido: null, pedidos: [], espera: 0, torrando: null },
+    comida: { conhece: false, conheceCoco: false, servido: null, pedidos: [], espera: 0, torrando: null },
     animais: [],
     cardumes: [],
     relogioCardume: 0,

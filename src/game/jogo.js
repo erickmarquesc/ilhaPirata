@@ -2,14 +2,14 @@ import { ARVORES_INICIAIS, CARDUMES_MAX, DISTANCIA_MIN_ARVORES, CARDUMES_PROFUND
 import { definirSemente, novaSemente } from './aleatorio.js';
 import { agenteEm, cancelar, liberarAlvo, novoAgente } from './agentes.js';
 import { TAREFAS_DOS_ANIMAIS, animalEm, atualizarAnimais } from './animais.js';
-import { TAREFAS_DAS_ARVORES, adulta, arvoreEm, atualizarArvores, gerarArvores, tarefaPlantar, tarefaSerrar, tempoCrescer } from './arvores.js';
+import { TAREFAS_DAS_ARVORES, adulta, arvoreEm, atualizarArvores, gerarArvores, motivoParaPlantar, tarefaPlantar, tarefaSerrar, tempoCrescer } from './arvores.js';
 import { atualizarCanhoes, dispararCanhoes } from './canhoes.js';
 import { atualizarChuva } from './chuva.js';
 import { atualizarCardumes, cardumeNoLugar, novoCardume } from './cardumes.js';
 import { TOM, atualizarEfeitos, textoFlutuante } from './efeitos.js';
 import { atualizarErupcao } from './erupcao.js';
 import { atualizarExploracao } from './exploracao.js';
-import { emOutraIlha, motivoNaoPlantar, podeConstruirEm } from './espaco.js';
+import { emOutraIlha, especieDoLugar, podeConstruirEm } from './espaco.js';
 import { estruturaEm } from './estruturas.js';
 import { gerarIlhas, ilhaPorId, ilhaPrincipal } from './ilha.js';
 import { TAREFAS_DOS_MONTES, atualizarMontes, gerarMonteDeObsidiana, gerarMontes, monteEm } from './montes.js';
@@ -73,8 +73,8 @@ function criarArquipelago() {
   gerarIlhas();
   gerarMonteDeObsidiana(ilhaDoVulcao()); // antes das árvores, que desviam dele
   criarMoca(ilhaPorId('concha')); // a choupana também vem antes das árvores
-  for (const [id, { arvores, margem, centro }] of Object.entries(ILHAS))
-    gerarArvores(arvores, ilhaPorId(id), { margem, centro, afastamento: DISTANCIA_MIN_ARVORES });
+  for (const [id, { arvores, margem, centro, afastamento = DISTANCIA_MIN_ARVORES, tipoArvore }] of Object.entries(ILHAS))
+    gerarArvores(arvores, ilhaPorId(id), { margem, centro, afastamento }, tipoArvore);
   mundo.cardumes = mundo.cardumes.filter(cardumeNoLugar); // os que ficaram em cima das ilhas novas somem (outros aparecem)
   iniciarVulcao();
 }
@@ -177,9 +177,11 @@ function avisarNoToque(p, msg) {
 
 // Toque com um modo ligado: o Jones vai até o lugar (ver definirModo em ui.js)
 const MODOS = {
+  // na grama, um pinheiro; na areia, um coqueiro
   plantar(p) {
-    const motivo = motivoNaoPlantar(p);
-    if (!motivo) iniciarTarefa(mundo.jogador, tarefaPlantar(p));
+    const especie = especieDoLugar(p);
+    const motivo = motivoParaPlantar(p, especie);
+    if (!motivo) iniciarTarefa(mundo.jogador, tarefaPlantar(p, especie));
     else avisarNoToque(p, motivo);
   },
   expandir(p) {

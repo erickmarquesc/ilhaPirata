@@ -1,7 +1,7 @@
 import { PEDACOS_POR_PRATO, TEMPO_FAVOR } from '../../game/config.js';
 import { CONSTRUCOES } from '../../game/construcoes.js';
 import { noNivelMaximo } from '../../game/estruturas.js';
-import { PRATOS, consumoDaFogueira, cozinhar, custoDoPrato, podeCozinhar } from '../../game/fogueira.js';
+import { PRATOS, consumoDaFogueira, cozinhar, custoDoPrato, podeCozinhar, pratosDoCardapio } from '../../game/fogueira.js';
 import { favorAtivo, oferecerEspeto } from '../../game/oferenda.js';
 import { useMundo } from '../../hooks/useMundo.js';
 import { Botao, Custo, Painel } from '../ui/index.js';
@@ -44,7 +44,7 @@ export default function PainelFogueira({ alvo: estrutura }) {
       ))}
       {!comida.conhece && <Painel.Texto>Faça o primeiro churrasco para a família conhecer a comida.</Painel.Texto>}
       <Painel.Acoes>
-        {Object.entries(PRATOS).map(([id, p]) => (
+        {pratosDoCardapio().map(id => [id, PRATOS[id]]).map(([id, p]) => (
           <Botao
             key={id}
             cor="obra"

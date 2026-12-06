@@ -20,10 +20,18 @@ import { atualizarInventario, definirModo } from './ui.js';
 // fica esperando ele acabar para Jones fazer o que pediu.
 // Se mais da metade da família está esperando outro prato, o do espeto torra
 // depois de alguns segundos e se perde, para ninguém ficar travado esperando.
+// conhecido: sem ele, o prato está sempre no cardápio; com ele, só depois que a família o conhece
 export const PRATOS = {
   churrasco: { nome: 'Churrasco', icone: '🍖', recurso: 'carne', pronto: 'Churrasco pronto!' },
   peixada: { nome: 'Peixada', icone: '🐟', recurso: 'peixe', pronto: 'Peixada pronta!' },
+  cocada: { nome: 'Cocada', icone: '🥥', recurso: 'coco', pronto: 'Cocada pronta!', conhecido: () => mundo.comida.conheceCoco },
 };
+// Os pratos que o Jones sabe fazer agora (o painel da fogueira mostra só estes)
+export function pratosDoCardapio() {
+  return Object.keys(PRATOS).filter(id => PRATOS[id].conhecido?.() ?? true);
+}
+// Chance de um pedido virar cocada, depois que a família conhece o coco
+const CHANCE_COCADA = 1 / 3;
 
 export function fogueira() {
   return estruturaDoTipo('fogueira');
@@ -101,7 +109,9 @@ function novoPedido(s) {
   const quem = escolher(candidatos);
   // só pede peixada se der para conseguir peixe (tem peixe ou já tem a jangada)
   const temPeixe = mundo.inventario.peixe > 0 || !!estruturaDoTipo('jangada');
-  const prato = temPeixe && sortear() < 0.5 ? 'peixada' : 'churrasco';
+  let prato = temPeixe && sortear() < 0.5 ? 'peixada' : 'churrasco';
+  // o sorteio da cocada só acontece com o coco conhecido: sem ele, os sorteios são os de antes
+  if (PRATOS.cocada.conhecido() && sortear() < CHANCE_COCADA) prato = 'cocada';
   const p = lugarDoPedido(s);
   cancelar(quem);
   iniciarTarefa(quem, { tipo: 'pedirComida', prato, x: p.x, y: p.y, raio: 4 });
@@ -183,7 +193,7 @@ export const TAREFAS_DA_FOGUEIRA = {
     concluir: (a, t) => concluirCozinhar(t),
   },
   pedirComida: {
-    rotulo: t => (t.prato === 'churrasco' ? 'Pedindo churrasco' : 'Pedindo peixada'),
+    rotulo: t => `Pedindo ${PRATOS[t.prato].nome.toLowerCase()}`,
     duracao: () => Infinity, // espera na fogueira até ter o prato que pediu
     valida: a => !!fogueira() && !!pedidoDe(a),
   },

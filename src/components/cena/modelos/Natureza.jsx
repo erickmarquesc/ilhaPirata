@@ -70,3 +70,62 @@ export const ArvoreDaChuva = forwardRef(function ArvoreDaChuva(_, copasRef) {
     </group>
   );
 });
+
+// ===================== Coqueiro =====================
+// Nasce na Ilha das Sementes e se planta na areia (plano 12, fase 4). Tronco fino em gomos, curvado
+// para um lado, folhas compridas em leque caindo para fora e três cocos embaixo da copa.
+// Feito para raio 16, com as folhas no ref (para trocar a cor), como o pinheiro.
+export const COR_COPA_COQUEIRO = { adulta: ['#3f8f2f', '#5aad3c'], nova: ['#8fd16a', '#a6de7e'], alvo: ['#5cb346', '#74c95a'] };
+
+const GOMOS = Array.from({ length: 6 }, (_, i) => {
+  const y = 2.6 + i * 4.6;
+  return { p: [0.018 * y * y, y, 0], inclinacao: -0.036 * y, largura: 1.7 - i * 0.12 };
+});
+const TOPO = [0.018 * 29 * 29 + 0.6, 29.5, 0];
+const FOLHAS = Array.from({ length: 7 }, (_, i) => ({ giro: (i / 7) * Math.PI * 2 + 0.3, queda: -1.75 - (i % 2) * 0.35 }));
+const COCOS = [
+  [1.6, -1.6, 0.6],
+  [-1, -1.8, 1.3],
+  [0.2, -1.9, -1.5],
+];
+
+export const Coqueiro = forwardRef(function Coqueiro(_, copasRef) {
+  const [escura, clara] = COR_COPA_COQUEIRO.adulta;
+  return (
+    <group>
+      {GOMOS.map((g, i) => (
+        <mesh
+          key={i}
+          geometry={GEO.tronco}
+          material={material(i % 2 ? '#9a7448' : '#86613a')}
+          position={g.p}
+          rotation={[0, 0, g.inclinacao]}
+          scale={[g.largura, 5, g.largura]}
+          castShadow
+        />
+      ))}
+      <group position={TOPO}>
+        {FOLHAS.map((f, i) => (
+          <group key={i} rotation={[0, f.giro, 0]}>
+            <group rotation={[0, 0, f.queda]}>
+              <mesh
+                ref={el => {
+                  if (copasRef) copasRef.current[i] = el;
+                }}
+                geometry={GEO.cone}
+                material={material(i % 2 ? clara : escura)}
+                position={[0, 8, 0]}
+                scale={[3, 16, 0.7]}
+                castShadow
+                receiveShadow
+              />
+            </group>
+          </group>
+        ))}
+        {COCOS.map((p, i) => (
+          <mesh key={i} geometry={GEO.bola} material={material('#6b4423')} position={p} scale={1.5} castShadow />
+        ))}
+      </group>
+    </group>
+  );
+});

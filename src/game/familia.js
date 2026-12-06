@@ -1,4 +1,5 @@
 import {
+  COQUEIRO,
   DISTANCIA_MIN_ARVORES,
   NOME_MAE,
   RESERVA_SEMENTES,
@@ -154,12 +155,12 @@ function arvoreMaisProxima(a) {
   }
   return melhor;
 }
-function acharLugarPlantio(a) {
+function acharLugarPlantio(a, especie) {
   for (let i = 0; i < 40; i++) {
     const ang = sortear() * Math.PI * 2,
       d = entre(40, 160);
     const p = { x: a.x + Math.cos(ang) * d, y: a.y + Math.sin(ang) * d };
-    if (!podePlantarEm(p)) continue;
+    if (!podePlantarEm(p, especie)) continue;
     // evita dois plantando no mesmo lugar
     if (mundo.agentes.some(o => o.tarefa && o.tarefa.tipo === 'plantar' && Math.hypot(o.tarefa.x - p.x, o.tarefa.y - p.y) < DISTANCIA_MIN_ARVORES))
       continue;
@@ -174,11 +175,13 @@ function passear(a) {
   if (podeFicar(p.x, p.y, a.raio, ilhaDe(a))) a.destino = p;
   a.espera = entre(1.5, 3);
 }
-function tentarPlantar(a) {
-  if (mundo.inventario.sementes <= RESERVA_SEMENTES) return false;
-  const p = acharLugarPlantio(a);
+// Quanto de cada muda a família deixa sobrando (não planta abaixo disso)
+const RESERVA = { pinheiro: () => mundo.inventario.sementes - RESERVA_SEMENTES, coqueiro: () => mundo.inventario.coco - COQUEIRO.reserva };
+function tentarPlantar(a, especie = 'pinheiro') {
+  if (RESERVA[especie]() <= 0) return false;
+  const p = acharLugarPlantio(a, especie);
   if (!p) return false;
-  iniciarTarefa(a, tarefaPlantar(p));
+  iniciarTarefa(a, tarefaPlantar(p, especie));
   return true;
 }
 function presaMaisProxima(a) {
@@ -221,8 +224,9 @@ function escolherTarefa(a) {
   if (faz(a, 'serra')) {
     // Depois de cortar uma árvore, planta uma semente
     if (a.plantarProximo) {
+      const especie = a.plantarProximo;
       a.plantarProximo = false;
-      if (tentarPlantar(a)) return;
+      if (tentarPlantar(a, especie)) return;
     }
     const t = !pausado('madeira') && arvoreMaisProxima(a);
     const serrar = t && tarefaSerrar(t);

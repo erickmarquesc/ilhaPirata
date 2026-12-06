@@ -1,6 +1,7 @@
-import { NOMES_ILHAS } from './config.js';
+import { COQUEIRO, NOMES_ILHAS } from './config.js';
 import { TOM, textoFlutuante } from './efeitos.js';
 import { dentroDoContorno, ilhaPrincipal } from './ilha.js';
+import { ganhar } from './inventario.js';
 import { mundo } from './mundo.js';
 import { abrirConquistaDaExploracao, atualizarInventario } from './ui.js';
 
@@ -11,7 +12,14 @@ import { abrirConquistaDaExploracao, atualizarInventario } from './ui.js';
 // Medido pelo contorno da ilha (e não por a.ilha): depois da ponte, quem anda na Concha é da principal.
 
 // O que se ganha na primeira visita de cada ilha: (ilha, quem) => void
-export const ACHADOS = {};
+export const ACHADOS = {
+  // Cocos caídos na praia: já dá para plantar o primeiro coqueiro, e a família passa a conhecer o coco
+  sementes(ilha, quem) {
+    ganhar('coco', COQUEIRO.achado);
+    mundo.comida.conheceCoco = true;
+    textoFlutuante(quem.x, quem.y - 40, `+${COQUEIRO.achado} 🥥 caídos na praia!`, TOM.exploracao);
+  },
+};
 
 export function ilhasDeFora() {
   return mundo.ilhas.filter(i => i !== ilhaPrincipal());
