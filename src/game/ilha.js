@@ -1,4 +1,4 @@
-import { ANEL_AREIA, FIM_DO_MAR, ILHAS, LIGACAO, MUNDO, ONDAS_ILHA, PEDRAS_DO_FOGO, RECUO_GRAMA, VULCAO } from './config.js';
+import { ANEL_AREIA, FIM_DO_MAR, ILHAS, LIGACAO, MUNDO, ONDAS_ILHA, PEDRAS_DO_FOGO, RECIFE, RECUO_GRAMA, VULCAO } from './config.js';
 import { entre, sortear } from './aleatorio.js';
 import { mundo } from './mundo.js';
 
@@ -152,6 +152,7 @@ function novaIlha(id, ang, extra = {}) {
     y: principal.y + Math.sin(ang) * distancia,
     raio,
     ondas: ONDAS_ILHA.map(o => ({ ...o, fase: sortear() * Math.PI * 2 })),
+    visitada: false, // alguém da família já pisou nela? (exploracao.js)
     ...extra,
   };
 }
@@ -160,14 +161,27 @@ function pedrasEmVolta(ilha, angParaPrincipal) {
   const { fora, espessura, largura, desvio } = PEDRAS_DO_FOGO;
   return { raio: ilha.raio + fora, espessura, largura, abertura: angParaPrincipal + entre(-desvio, desvio) };
 }
+// O recife da Ilhota do Tesouro: um anel fechado (sem abertura) que só a jangada passaCom+ cruza
+function recifeEmVolta(ilha) {
+  const { fora, espessura, passaCom } = RECIFE;
+  return { raio: ilha.raio + fora, espessura, largura: 0, abertura: 0, passaCom, recife: true };
+}
 export function gerarIlhas() {
   const angFogo = sortear() * Math.PI * 2;
   const fogo = novaIlha('fogo', angFogo);
   fogo.pedras = pedrasEmVolta(fogo, angFogo + Math.PI);
   fogo.vulcao = { raio: VULCAO.raio }; // o cone no meio da ilha
   const oposta = ILHAS.concha.oposta;
-  const concha = novaIlha('concha', angFogo + Math.PI + entre(-oposta, oposta));
+  const desvioConcha = entre(-oposta, oposta);
+  const concha = novaIlha('concha', angFogo + Math.PI + desvioConcha);
   mundo.ilhas.push(fogo, concha);
+  // Ilhotas (fase 4), depois das duas para não mudar os sorteios delas. A Concha fica a
+  // 90° + |desvio| de um lado do Fogo e a 90° - |desvio| do outro: o Tesouro vai para o mais longe.
+  const longe = desvioConcha >= 0 ? -1 : 1;
+  const tesouro = novaIlha('tesouro', angFogo + (longe * Math.PI) / 2);
+  tesouro.pedras = recifeEmVolta(tesouro);
+  const sementes = novaIlha('sementes', angFogo - (longe * Math.PI) / 2);
+  mundo.ilhas.push(sementes, tesouro);
 }
 
 // O cone do vulcão (no centro da ilha) em que o ponto encosta, com folga, ou null
@@ -187,17 +201,18 @@ function pontasDaAbertura(ilha) {
     return { x: ilha.x + Math.cos(ang) * p.raio, y: ilha.y + Math.sin(ang) * p.raio };
   });
 }
-// Um círculo de raio r encosta nas pedras de alguma ilha?
-export function nasPedras(x, y, r = 0) {
+// Um círculo de raio r encosta nas pedras de alguma ilha? Devolve essa ilha, ou null.
+// nivel: o da jangada; um recife (pedras.passaCom) não barra a jangada desse nível para cima.
+export function nasPedras(x, y, r = 0, nivel = 0) {
   for (const ilha of mundo.ilhas) {
     const p = ilha.pedras;
-    if (!p) continue;
+    if (!p || (p.passaCom && nivel >= p.passaCom)) continue;
     const d = Math.hypot(x - ilha.x, y - ilha.y);
     if (Math.abs(d - p.raio) >= p.espessura + r) continue;
-    if (diferencaAngular(anguloDe(ilha, x, y), p.abertura) > p.largura) return true;
-    if (pontasDaAbertura(ilha).some(q => Math.hypot(x - q.x, y - q.y) < p.espessura + r)) return true;
+    if (diferencaAngular(anguloDe(ilha, x, y), p.abertura) > p.largura) return ilha;
+    if (pontasDaAbertura(ilha).some(q => Math.hypot(x - q.x, y - q.y) < p.espessura + r)) return ilha;
   }
-  return false;
+  return null;
 }
 // O ponto está dentro do anel de pedras (ou em cima dele)? Usado para barrar o aterro
 export function dentroDasPedras(x, y, folga = 0) {
@@ -221,6 +236,10 @@ export function dentroDaIlha(x, y, margem = 0, extras = []) {
 export function naGrama(x, y) {
   return dentroDaIlha(x, y, RECUO_GRAMA + 6);
 }
+// Na faixa de areia da principal, entre a beira do mar e a grama (onde se planta o coqueiro)
+export function naAreia(x, y) {
+  return dentroDaIlha(x, y, 8) && !dentroDaIlha(x, y, RECUO_GRAMA - 4);
+}
 
 export function pontoAreia(ang, ilha = ilhaPrincipal()) {
   return pontoNaCosta(ilha, ang, ANEL_AREIA);
@@ -233,8 +252,9 @@ export function pontoTerraPerto(x, y, ilha = ilhaPrincipal()) {
 export function noMarProfundo(x, y, r = 0) {
   return !mundo.ilhas.some(i => dentroDe(i, x, y, -(FIM_DO_MAR - r)));
 }
-export function podeNavegar(x, y, r) {
+// nivel: o da jangada (passa por cima dos recifes desse nível para baixo)
+export function podeNavegar(x, y, r, nivel = 0) {
   if (x < r || y < r || x > MUNDO.w - r || y > MUNDO.h - r) return false;
   if (mundo.ilhas.some(i => distanciaDaCosta(i, x, y) < r * 0.4)) return false;
-  return !nasPedras(x, y, r);
+  return !nasPedras(x, y, r, nivel);
 }

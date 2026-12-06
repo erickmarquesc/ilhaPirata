@@ -2,7 +2,7 @@ import { ILHA, ONDAS_ILHA } from './config.js';
 
 // A ilha principal é sempre a primeira de mundo.ilhas. Só ela tem expansões (aterros).
 function novaIlhaPrincipal() {
-  return { id: 'principal', tipo: 'principal', x: ILHA.x, y: ILHA.y, raio: ILHA.raio, ondas: ONDAS_ILHA };
+  return { id: 'principal', tipo: 'principal', x: ILHA.x, y: ILHA.y, raio: ILHA.raio, ondas: ONDAS_ILHA, visitada: true };
 }
 
 // Ponteiro ainda sem posição: longe de tudo, para não destacar nada
@@ -14,7 +14,7 @@ const FORA_DA_TELA = { x: -999, y: -999 };
 export const mundo = {
   semente: 0, // semente dos sorteios desta partida (ver aleatorio.js)
   inventario: null,
-  ilhas: [novaIlhaPrincipal()], // { id, tipo, x, y, raio, ondas }; a primeira é a principal
+  ilhas: [novaIlhaPrincipal()], // { id, tipo, x, y, raio, ondas, visitada }; a primeira é a principal
   arvores: [],
   estruturas: [],
   expansoes: [], // pedaços de terra aterrados: { ang, alt, larg }
@@ -29,7 +29,7 @@ export const mundo = {
   vulcao: null, // relógio do vulcão da Ilha do Fogo: { fase: 'calmo' | 'fumegando' | 'erupcao', tempo } (ver vulcao.js)
   moca: null, // a moça da Concha: { fase, agente, filho, pedido, recusados } (ver moca.js)
   ferramentas: false, // ferramentas de obsidiana (pedido do Totem): serrar e coletar mais rápidos
-  comida: null, // fogueira: { conhece, servido: { prato, pedacos }, pedidos: [{ quem, prato }], espera, torrando }
+  comida: null, // fogueira: { conhece, conheceCoco, servido: { prato, pedacos }, pedidos: [{ quem, prato }], espera, torrando }
   animais: [],
   cardumes: [],
   relogioCardume: 0,
@@ -48,7 +48,7 @@ export const mundo = {
 export function limparMundo() {
   Object.assign(mundo, {
     semente: 0,
-    inventario: { madeira: 0, sementes: 0, carne: 0, peixe: 0, trigo: 0, sementesTrigo: 0, tijolo: 0, pedra: 0, obsidiana: 0 },
+    inventario: { madeira: 0, sementes: 0, carne: 0, peixe: 0, trigo: 0, sementesTrigo: 0, tijolo: 0, pedra: 0, obsidiana: 0, coco: 0 },
     ilhas: [novaIlhaPrincipal()],
     arvores: [],
     estruturas: [],
@@ -64,7 +64,7 @@ export function limparMundo() {
     moca: null,
     ferramentas: false,
     pausas: { carne: false, peixe: false, madeira: false, pedra: false, tijolo: false, trigo: false, obsidiana: false },
-    comida: { conhece: false, servido: null, pedidos: [], espera: 0, torrando: null },
+    comida: { conhece: false, conheceCoco: false, servido: null, pedidos: [], espera: 0, torrando: null },
     animais: [],
     cardumes: [],
     relogioCardume: 0,
@@ -81,7 +81,7 @@ export function limparMundo() {
       modo: { tipo: null, construcao: null },
       cartasAbertas: true, // cartas de construção (tecla C recolhe/mostra)
       painel: null, // { tipo, alvo }
-      conquista: null, // construção recém-concluída: { construcao } (modal)
+      conquista: null, // modal: { construcao } (recém-concluída) ou { exploracao: true } (todas as ilhas visitadas)
       piscar: {}, // recurso -> contador (cada ganho/gasto incrementa)
     },
   });

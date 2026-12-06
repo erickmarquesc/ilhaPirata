@@ -25,7 +25,7 @@ Cada módulo só importa da própria camada ou das camadas **abaixo**, nunca de 
 | 2. Geometria e efeitos | `efeitos`, `ilha`, `construcoes`, `espaco`, `movimento`, `agentes`, `dev` | Formas, espaço livre, andar, avisos na tela. |
 | 3. Regras de consulta | `chuva`, `pausas`, `estruturas`, `inventario`, `ui`, `cardumes`, `cabana`, `vulcao` | Perguntas sobre o estado ("está chovendo?", "cabe no estoque?") e estado da interface. |
 | 4. Motor de tarefas | `tarefas` | Inicia, executa e conclui tarefas. Não conhece nenhuma tarefa específica. |
-| 5. Domínio | `arvores`, `animais`, `trigo`, `montes`, `fogueira`, `jangada`, `viagens`, `erupcao`, `expansao`, `obras`, `oferenda`, `canhoes`, `familia`, `moca` | Cada assunto do jogo, com as **suas** tarefas. Podem importar uns aos outros, sem ciclo. |
+| 5. Domínio | `arvores`, `animais`, `trigo`, `montes`, `fogueira`, `jangada`, `viagens`, `erupcao`, `expansao`, `obras`, `oferenda`, `canhoes`, `familia`, `moca`, `exploracao` | Cada assunto do jogo, com as **suas** tarefas. Podem importar uns aos outros, sem ciclo. |
 | 6. Topo | `pedidos`, `jogo` | `jogo.js` é a **raiz de composição**: registra as tarefas, roda o loop e recebe a entrada. |
 
 Precisa de algo de uma camada de cima? Quase sempre é sinal de que a função está no lugar errado: mova a **consulta** para baixo, ou receba a **ação** como parâmetro.

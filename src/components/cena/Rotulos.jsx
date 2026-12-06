@@ -51,6 +51,23 @@ function balao(ctx, x, y, icone, msg) {
   ctx.font = '20px system-ui, sans-serif';
   ctx.fillText(icone, x, y - 19);
 }
+// "?" grande, balançando, em cima de uma ilha que ninguém da família visitou ainda
+function interrogacao(ctx, x, y) {
+  y += Math.sin(performance.now() / 400) * 4;
+  ctx.fillStyle = 'rgba(20,40,60,0.6)';
+  ctx.strokeStyle = '#a8f0ff';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(x, y, 17, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.font = 'bold 24px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText('?', x, y + 1);
+  ctx.textBaseline = 'alphabetic';
+}
 function barra(ctx, cx, y, larg, alt, prog, cor) {
   const x = cx - larg / 2;
   ctx.fillStyle = 'rgba(0,0,0,0.6)';
@@ -86,6 +103,13 @@ function desenhar(ctx, proj) {
     else rotulo(ctx, p.x, p.y, '⏳ volta em ' + Math.ceil(m.recarga) + 's', '#e8e8e8');
   }
 
+  // Ilhas ainda não exploradas (plano 12, fase 4)
+  for (const ilha of mundo.ilhas) {
+    if (ilha.visitada) continue;
+    const p = proj(ilha.x, ilha.vulcao ? ALTURA_DO_VULCAO + 40 : 70, ilha.y);
+    if (p) interrogacao(ctx, p.x, p.y);
+  }
+
   // Vulcão acordado: quanto falta (fumegando: para a erupção; em erupção: para acabar)
   const vulcao = ilhaDoVulcao();
   if (vulcao && vulcaoAcordado()) {
@@ -97,7 +121,7 @@ function desenhar(ctx, proj) {
   // Construções: nível e avisos da jangada
   for (const s of estruturas) {
     const base = proj(s.x, 0, s.area ? s.y + s.raio : s.y);
-    if (base) rotulo(ctx, base.x, base.y + 18, 'Nv ' + s.nivel, '#ffe9b0');
+    if (base && !CONSTRUCOES[s.tipo].semNivel) rotulo(ctx, base.x, base.y + 18, 'Nv ' + s.nivel, '#ffe9b0');
     if (s.tipo === 'fogueira' && mundo.comida.servido) {
       // prato no espeto: quantos pedaços ainda restam
       const { prato, pedacos } = mundo.comida.servido;

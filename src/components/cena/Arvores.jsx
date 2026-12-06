@@ -7,14 +7,20 @@ import { aoTocarEntidade } from './clique.js';
 import { sobMouse } from './Cursor.jsx';
 import { alturaDoChao, idDe, paraCena } from './coords.js';
 import { material } from './materiais.jsx';
-import { ArvoreDaChuva, COR_COPA, COR_COPA_CHUVA, Pinheiro } from './modelos/Natureza.jsx';
+import { ArvoreDaChuva, COR_COPA, COR_COPA_CHUVA, COR_COPA_COQUEIRO, Coqueiro, Pinheiro } from './modelos/Natureza.jsx';
+
+// Modelo e cores de cada tipo de árvore (TIPOS_DE_ARVORE em arvores.js)
+const MODELOS = {
+  pinheiro: { Modelo: Pinheiro, paleta: COR_COPA },
+  chuva: { Modelo: ArvoreDaChuva, paleta: COR_COPA_CHUVA },
+  coqueiro: { Modelo: Coqueiro, paleta: COR_COPA_COQUEIRO },
+};
 
 const Arvore = memo(function Arvore({ t }) {
   const grupo = useRef();
   const copas = useRef([]);
   const giro = useMemo(() => (idDe(t) * 2.399) % (Math.PI * 2), [t]);
-  const daChuva = t.tipo === 'chuva';
-  const paleta = daChuva ? COR_COPA_CHUVA : COR_COPA;
+  const { Modelo, paleta } = MODELOS[t.tipo] ?? MODELOS.pinheiro;
 
   useFrame(({ clock }) => {
     const c = crescimento(t);
@@ -43,7 +49,7 @@ const Arvore = memo(function Arvore({ t }) {
         if (sobMouse.arvore === t) sobMouse.arvore = null;
       }}
     >
-      {daChuva ? <ArvoreDaChuva ref={copas} /> : <Pinheiro ref={copas} />}
+      <Modelo ref={copas} />
     </group>
   );
 });

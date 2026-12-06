@@ -8,10 +8,14 @@ import { mundo, notificar } from './mundo.js';
 // Modos (plantar / construir / expandir), cartas de construção e painel de interação.
 // O React só lê mundo.ui; quem muda é sempre a engine, por estas funções.
 
+// Dá para plantar alguma coisa: uma semente de pinheiro ou um coco
+export function temMudas(inventario) {
+  return inventario.sementes > 0 || inventario.coco > 0;
+}
 export function definirModo(tipo, construcao = null) {
   const { ui, jogador, inventario } = mundo;
   if (tipo && jogador.embarcado) return; // navegando não planta nem constrói
-  if (tipo === 'plantar' && inventario.sementes <= 0) return;
+  if (tipo === 'plantar' && !temMudas(inventario)) return;
   if (tipo === 'expandir' && !temRecursos(CUSTO_EXPANSAO)) return;
   if (tipo === 'construir' && (!podePagarObra(CONSTRUCOES[construcao].custo) || !requisitosOk(construcao))) return;
   ui.modo = { tipo, construcao };
@@ -30,7 +34,7 @@ export function alternarCartas(abrir = !mundo.ui.cartasAbertas) {
   notificar();
 }
 
-// tipo: 'totem' | 'esposa' | 'nora' | 'moca' | 'filho' | 'animal' | 'monte' | 'campo' | 'jangada' | 'fogueira' | 'estrutura'
+// tipo: 'totem' | 'esposa' | 'nora' | 'moca' | 'filho' | 'animal' | 'monte' | 'campo' | 'jangada' | 'fogueira' | 'bau' | 'estrutura'
 export function abrirPainel(tipo, alvo = null) {
   mundo.ui.painel = { tipo, alvo };
   notificar();
@@ -42,6 +46,11 @@ export function fecharPainel() {
 // Aviso de construção concluída (modal). Enquanto aberto, o jogo fica pausado.
 export function abrirConquista(construcao) {
   mundo.ui.conquista = { construcao };
+  notificar();
+}
+// O mesmo modal, para o arquipélago todo explorado (plano 12, fase 4)
+export function abrirConquistaDaExploracao() {
+  mundo.ui.conquista = { exploracao: true };
   notificar();
 }
 export function fecharConquista() {
@@ -83,7 +92,7 @@ export function validarPainel() {
 // Chamado depois de qualquer mudança no inventário / família
 export function atualizarInventario() {
   const { modo } = mundo.ui;
-  if (modo.tipo === 'plantar' && mundo.inventario.sementes <= 0) definirModo(null);
+  if (modo.tipo === 'plantar' && !temMudas(mundo.inventario)) definirModo(null);
   if (modo.tipo === 'construir' && !podePagarObra(CONSTRUCOES[modo.construcao].custo)) definirModo(null);
   if (modo.tipo === 'expandir' && !temRecursos(CUSTO_EXPANSAO)) definirModo(null);
   notificar();

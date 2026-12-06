@@ -1,6 +1,6 @@
 import { CONSTRUCOES } from './construcoes.js';
 import { DISTANCIA_MIN_ARVORES, DISTANCIA_MIN_CONSTRUCAO, DISTANCIA_MIN_PLANTIO, FATOR_MIOLO, FATOR_PE } from './config.js';
-import { anguloDe, dentroDaIlha, dentroDe, ilhaEm, ilhaPrincipal, naGrama, pontoNaCosta, vulcaoEm } from './ilha.js';
+import { anguloDe, dentroDaIlha, dentroDe, ilhaEm, ilhaPrincipal, naAreia, naGrama, pontoNaCosta, vulcaoEm } from './ilha.js';
 import { mundo } from './mundo.js';
 
 // ===================== Regras de espaço =====================
@@ -20,7 +20,7 @@ export function mioloDe(s) {
 // ilha: onde quem está em pé tem de ficar (sem ela, a principal)
 export function podeFicar(x, y, raio, ilha = ilhaPrincipal()) {
   if (!dentroDe(ilha, x, y, raio)) return false;
-  for (const t of mundo.arvores) if (Math.hypot(t.x - x, t.y - y) < colisaoArvore(t, raio)) return false;
+  for (const t of mundo.arvores) if (!t.passavel && Math.hypot(t.x - x, t.y - y) < colisaoArvore(t, raio)) return false;
   for (const s of mundo.estruturas) if (!s.area && Math.hypot(s.x - x, s.y - y) < mioloDe(s) + pe(raio)) return false;
   for (const m of mundo.montes) if (Math.hypot(m.x - x, m.y - y) < m.raio * 0.8 + raio * 0.5) return false;
   return !vulcaoEm(x, y, pe(raio));
@@ -44,23 +44,29 @@ export function saidaDaBorda(x, y, raio) {
 // ===================== Plantar =====================
 // Devolve por que não dá para plantar no ponto, ou null se pode.
 // O jogador e a família não impedem: quem estiver em cima da muda sai andando.
+// especie: 'pinheiro' (semente, na grama) ou 'coqueiro' (coco, na areia)
 const RAIO_MUDA = 10;
 // Fora da principal (nas ilhas do arquipélago) não se planta nem se constrói
 export function emOutraIlha(p) {
   const ilha = ilhaEm(p.x, p.y);
   return !!ilha && ilha !== ilhaPrincipal();
 }
-export function motivoNaoPlantar(p) {
+// O que se planta no ponto: coqueiro na areia, pinheiro no resto
+export function especieDoLugar(p) {
+  return naAreia(p.x, p.y) ? 'coqueiro' : 'pinheiro';
+}
+export function motivoNaoPlantar(p, especie = 'pinheiro') {
   if (emOutraIlha(p)) return 'Só dá para plantar na ilha principal';
-  if (!naGrama(p.x, p.y)) return 'Só dá para plantar na grama';
+  if (especie === 'coqueiro' && !naAreia(p.x, p.y)) return 'Só dá para plantar coqueiro na areia';
+  if (especie === 'pinheiro' && !naGrama(p.x, p.y)) return 'Só dá para plantar na grama';
   if (mundo.arvores.some(t => Math.hypot(t.x - p.x, t.y - p.y) < DISTANCIA_MIN_ARVORES)) return 'Muito perto de outra árvore';
   const muda = { x: p.x, y: p.y, r: RAIO_MUDA };
   if (mundo.estruturas.some(s => folgaEntre(muda, formaDaEstrutura(s)) < DISTANCIA_MIN_PLANTIO)) return 'Muito perto de uma construção';
   if (mundo.montes.some(m => folgaEntre(muda, formaDoMonte(m)) < DISTANCIA_MIN_PLANTIO)) return 'Muito perto do monte';
   return null;
 }
-export function podePlantarEm(p) {
-  return !motivoNaoPlantar(p);
+export function podePlantarEm(p, especie = 'pinheiro') {
+  return !motivoNaoPlantar(p, especie);
 }
 
 // ===================== Construir =====================

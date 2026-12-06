@@ -172,6 +172,7 @@ export const ICONES = {
   tijolo: '🧱',
   pedra: '🪨',
   obsidiana: '🌑',
+  coco: '🥥',
 };
 // Nome curto de cada recurso, para listas de custo e dicas
 export const NOMES_RECURSOS = {
@@ -184,12 +185,13 @@ export const NOMES_RECURSOS = {
   tijolo: 'Tijolo',
   pedra: 'Pedra',
   obsidiana: 'Obsidiana',
+  coco: 'Coco',
 };
 
 export const DICAS = {
   normal:
     'Toque no mapa para andar. Setas / WASD movem a câmera; tocar no chão ou Espaço volta para o Jones. Toque em árvores, construções, família ou animais.',
-  plantar: 'Toque num lugar da grama para plantar. P ou Esc para sair.',
+  plantar: 'Toque na grama para plantar um pinheiro (🌱) ou na areia para plantar um coqueiro (🥥). P ou Esc para sair.',
   construir: 'Toque num lugar da ilha para construir. Esc para cancelar.',
   expandir: 'Toque no mar, perto da praia, para aterrar um pedaço de terra. X ou Esc para sair.',
   navegando: 'Navegando: toque no mar para ir até lá. Pare em cima de um cardume para pescar. Perto da praia, E desembarca.',
@@ -206,6 +208,11 @@ export const ILHAS = {
   fogo: { distancia: 700, raio: 85, arvores: 3, margem: 28, centro: 30, cardumes: true },
   // ligavel: os aterros da principal podem chegar até ela (ver LIGACAO)
   concha: { distancia: 1300, raio: 110, arvores: 6, margem: 30, centro: 20, oposta: Math.PI / 3, ligavel: true },
+  // Ilhotas de exploração (fase 4): de lado, a ~90° do Fogo. O Tesouro vai para o lado mais
+  // longe da Concha (e do caminho da ponte de terra); as Sementes, para o outro.
+  //   tipoArvore: o tipo das árvores que nascem nela | afastamento: entre duas delas (sem ele, DISTANCIA_MIN_ARVORES)
+  sementes: { distancia: 640, raio: 75, arvores: 6, tipoArvore: 'coqueiro', margem: 18, centro: 0, afastamento: 30 },
+  tesouro: { distancia: 700, raio: 48, arvores: 0, margem: 16, centro: 0 },
 };
 // Ponte de terra até uma ilha ligável: liga quando um ponto fica a "folga" para dentro das duas
 // costas (largura para passar a pé). amostras: ângulos testados na costa da principal.
@@ -215,8 +222,17 @@ export const LIGACAO = { folga: 24, amostras: 720, entrada: 0.6, passo: 70 };
 // principal, com um desvio sorteado). Barra a jangada e o aterro.
 //   fora: distância da costa média ao anel | largura: meia abertura (rad) | desvio: até quanto a abertura gira
 export const PEDRAS_DO_FOGO = { fora: 70, espessura: 12, largura: 0.42, desvio: 0.5 };
+// Recife de coral em volta da Ilhota do Tesouro: um anel sem abertura. A jangada de troncos
+// (níveis 1 e 2) não passa; do bote de tábuas (passaCom) para cima, passa por cima dele.
+export const RECIFE = { fora: 70, espessura: 10, passaCom: 3 };
+// Coqueiro (fase 4): nasce na Ilha das Sementes e se planta na areia, com um coco.
+//   crescer/serrar: segundos | madeira e cocos: o que dá cortado | achado: cocos caídos na praia
+//   (primeira visita à ilha) | reserva: a família não replanta se isso deixar menos cocos que isso
+// Baú da Ilhota do Tesouro (fase 4): só o Jones abre, uma vez só. tempo: segundos abrindo
+export const TESOURO = { tempo: 4, recompensa: { madeira: 150, pedra: 40, tijolo: 40, obsidiana: 20 } };
+export const COQUEIRO = { crescer: 80, serrar: 4, madeira: 10, cocos: 3, achado: 6, reserva: 2 };
 // Nomes que aparecem no jogo (os ids do código continuam descritivos)
-export const NOMES_ILHAS = { fogo: 'Ilha do Fogo', concha: 'Ilha da Concha' };
+export const NOMES_ILHAS = { fogo: 'Ilha do Fogo', concha: 'Ilha da Concha', sementes: 'Ilha das Sementes', tesouro: 'Ilhota do Tesouro' };
 
 // Nomes da família
 export const NOME_PAI = 'Jones';

@@ -2,13 +2,24 @@ import { ARVORES_INICIAIS, CARDUMES_MAX, DISTANCIA_MIN_ARVORES, CARDUMES_PROFUND
 import { definirSemente, novaSemente } from './aleatorio.js';
 import { agenteEm, cancelar, liberarAlvo, novoAgente } from './agentes.js';
 import { TAREFAS_DOS_ANIMAIS, animalEm, atualizarAnimais } from './animais.js';
-import { TAREFAS_DAS_ARVORES, adulta, arvoreEm, atualizarArvores, gerarArvores, tarefaPlantar, tarefaSerrar, tempoCrescer } from './arvores.js';
+import {
+  TAREFAS_DAS_ARVORES,
+  adulta,
+  arvoreEm,
+  atualizarArvores,
+  gerarArvores,
+  motivoParaPlantar,
+  tarefaPlantar,
+  tarefaSerrar,
+  tempoCrescer,
+} from './arvores.js';
 import { atualizarCanhoes, dispararCanhoes } from './canhoes.js';
 import { atualizarChuva } from './chuva.js';
 import { atualizarCardumes, cardumeNoLugar, novoCardume } from './cardumes.js';
 import { TOM, atualizarEfeitos, textoFlutuante } from './efeitos.js';
 import { atualizarErupcao } from './erupcao.js';
-import { emOutraIlha, motivoNaoPlantar, podeConstruirEm } from './espaco.js';
+import { TAREFAS_DA_EXPLORACAO, atualizarExploracao, criarBau } from './exploracao.js';
+import { emOutraIlha, especieDoLugar, podeConstruirEm } from './espaco.js';
 import { estruturaEm } from './estruturas.js';
 import { gerarIlhas, ilhaPorId, ilhaPrincipal } from './ilha.js';
 import { TAREFAS_DOS_MONTES, atualizarMontes, gerarMonteDeObsidiana, gerarMontes, monteEm } from './montes.js';
@@ -49,6 +60,7 @@ registrarTarefas(
   TAREFAS_DA_EXPANSAO,
   TAREFAS_DAS_OBRAS,
   TAREFAS_DA_FAMILIA,
+  TAREFAS_DA_EXPLORACAO,
 );
 
 // ===================== Início =====================
@@ -72,8 +84,9 @@ function criarArquipelago() {
   gerarIlhas();
   gerarMonteDeObsidiana(ilhaDoVulcao()); // antes das árvores, que desviam dele
   criarMoca(ilhaPorId('concha')); // a choupana também vem antes das árvores
-  for (const [id, { arvores, margem, centro }] of Object.entries(ILHAS))
-    gerarArvores(arvores, ilhaPorId(id), { margem, centro, afastamento: DISTANCIA_MIN_ARVORES });
+  criarBau(ilhaPorId('tesouro'));
+  for (const [id, { arvores, margem, centro, afastamento = DISTANCIA_MIN_ARVORES, tipoArvore }] of Object.entries(ILHAS))
+    gerarArvores(arvores, ilhaPorId(id), { margem, centro, afastamento }, tipoArvore);
   mundo.cardumes = mundo.cardumes.filter(cardumeNoLugar); // os que ficaram em cima das ilhas novas somem (outros aparecem)
   iniciarVulcao();
 }
@@ -116,6 +129,7 @@ export function atualizar(dt) {
   atualizarCanteiros(dt);
   atualizarMontes(dt);
   atualizarErupcao(dt);
+  atualizarExploracao();
   atualizarPedidosDeComida(dt);
   atualizarFavor(dt);
   atualizarCanhoes(dt);
@@ -125,7 +139,7 @@ export function atualizar(dt) {
 // A interface é atualizada 4x por segundo (contadores, painéis)
 const INTERVALO_UI = 0.25;
 export function passo(dt) {
-  if (!mundo.ui.conquista) atualizar(dt); // pausado enquanto o aviso de construção está aberto
+  if (!mundo.ui.conquista) atualizar(dt); // pausado enquanto o aviso de conquista está aberto
   mundo.relogioUI += dt;
   if (mundo.relogioUI > INTERVALO_UI) {
     mundo.relogioUI = 0;
@@ -175,9 +189,11 @@ function avisarNoToque(p, msg) {
 
 // Toque com um modo ligado: o Jones vai até o lugar (ver definirModo em ui.js)
 const MODOS = {
+  // na grama, um pinheiro; na areia, um coqueiro
   plantar(p) {
-    const motivo = motivoNaoPlantar(p);
-    if (!motivo) iniciarTarefa(mundo.jogador, tarefaPlantar(p));
+    const especie = especieDoLugar(p);
+    const motivo = motivoParaPlantar(p, especie);
+    if (!motivo) iniciarTarefa(mundo.jogador, tarefaPlantar(p, especie));
     else avisarNoToque(p, motivo);
   },
   expandir(p) {
@@ -196,7 +212,7 @@ const MODOS = {
 };
 
 // O que o toque em cada coisa do mundo faz, em ordem de prioridade (quem está na frente primeiro)
-const PAINEL_DA_CONSTRUCAO = { totem: 'totem', jangada: 'jangada', fogueira: 'fogueira' }; // as outras: 'estrutura'
+const PAINEL_DA_CONSTRUCAO = { totem: 'totem', jangada: 'jangada', fogueira: 'fogueira', bau: 'bau' }; // as outras: 'estrutura'
 function tocarConstrucao(s, p) {
   if (s.tipo === 'campoTrigo')
     clicarCampo(s, p); // no campo, o toque é no canteiro

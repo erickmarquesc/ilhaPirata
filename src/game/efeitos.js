@@ -22,6 +22,8 @@ export const TOM = {
   monte: '#f0d8c0',
   lava: '#ffa060', // o vulcão: fumaça, erupção e obsidiana nova
   moca: '#ffb8a8', // a moça da Ilha da Concha: a ponte, os pedidos e o casamento
+  exploracao: '#a8f0ff', // ilha descoberta pela primeira vez
+  tesouro: '#ffd75e', // o baú da Ilhota do Tesouro
 };
 
 export function textoFlutuante(x, y, msg, cor = TOM.padrao) {

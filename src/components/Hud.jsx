@@ -1,6 +1,6 @@
 import { CUSTO_EXPANSAO } from '../game/config.js';
 import { temRecursos } from '../game/inventario.js';
-import { alternarExpandir, alternarPlantar } from '../game/ui.js';
+import { alternarExpandir, alternarPlantar, temMudas } from '../game/ui.js';
 import { useMundo } from '../hooks/useMundo.js';
 import { FamiliaDoJogo } from './ArvoreFamilia.jsx';
 import CartasConstrucao from './CartasConstrucao.jsx';
@@ -40,7 +40,7 @@ function BotaoPlantar() {
     <Flamula
       cor="verde"
       ativo={plantando}
-      disabled={inventario.sementes <= 0}
+      disabled={!temMudas(inventario)}
       onClick={alternarPlantar}
       icone="🌱"
       rotulo={plantando ? 'Plantando' : 'Plantar'}
@@ -77,7 +77,7 @@ Hud.BotaoExpandir = BotaoExpandir;
 
 // HUD padrão do jogo, montado com as peças acima
 export function HudPadrao() {
-  const { animais } = useMundo();
+  const { animais, comida } = useMundo();
   return (
     <Hud>
       <Hud.Topo>
@@ -92,6 +92,7 @@ export function HudPadrao() {
               <Inventario.Item recurso="carne" icone="🍖" rotulo="Carne" />
               <Inventario.Item recurso="peixe" icone="🐟" rotulo="Peixe" />
               <Inventario.Item recurso="trigo" icone="🌾" rotulo="Trigo" />
+              {comida.conheceCoco && <Inventario.Item recurso="coco" icone="🥥" rotulo="Coco" />}
               <Inventario.Item recurso="sementesTrigo" icone="🌾" rotulo="Sem. de trigo" />
               <Inventario.Item icone="🐾" rotulo="Animais" valor={animais.length} />
             </Inventario.Grade>

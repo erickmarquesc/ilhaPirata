@@ -132,12 +132,38 @@ export function jogadorAleatorio(aleatorio) {
 // ===== Ponte de terra =====
 const MAX_ATERROS = 12;
 
+// O aterro não enterra a jangada: se ela estiver na praia, no rumo da ponte, o jogador a levaria
+// para outro lugar. Aqui ela vai para a praia do outro lado da ilha (com a praia e a água de onde é
+// empurrada, como em novaEstrutura de obras.js).
+function tirarJangadaDoCaminho(ang) {
+  const jangada = estruturaDoTipo('jangada'),
+    principal = ilhaPrincipal();
+  if (!jangada) return;
+  const dif = anguloDe(principal, jangada.x, jangada.y) - ang;
+  if (Math.abs(Math.atan2(Math.sin(dif), Math.cos(dif))) > 0.6) return;
+  mundo.estruturas = mundo.estruturas.filter(s => s !== jangada);
+  for (let i = 0; i < 40; i++) {
+    const outro = ang + Math.PI + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.1;
+    const p = pontoNaCosta(principal, outro, 26);
+    if (!podeConstruirEm('jangada', p)) continue;
+    const agua = pontoNaCosta(principal, outro, -(jangada.raio + 14));
+    Object.assign(jangada, { x: p.x, y: p.y, praia: { ...p }, agua: { x: agua.x, y: agua.y }, empurrar: Math.min(jangada.empurrar ?? 1, 1) });
+    if (jangada.empurrar >= 1) Object.assign(jangada, agua);
+    break;
+  }
+  mundo.estruturas.push(jangada);
+}
+
 // O Jones aterra em linha reta, da principal para a Concha, até as ilhas se ligarem.
-// Devolve quantos aterros foram feitos.
+// Devolve quantos aterros foram feitos. A pesca e a mineração ficam pausadas enquanto isso, como o
+// jogador faria: senão os filhos podem pôr a jangada na água bem onde o aterro vai.
 export function aterrarAteAConcha() {
   const concha = ilhaPorId('concha'),
     principal = ilhaPrincipal();
   const ang = anguloDe(principal, concha.x, concha.y);
+  tirarJangadaDoCaminho(ang);
+  const pausas = { ...mundo.pausas };
+  Object.assign(mundo.pausas, { peixe: true, obsidiana: true });
   let aterros = 0;
   while (!concha.ligadaA && aterros < MAX_ATERROS) {
     const p = pontoNaCosta(principal, ang, -80);
@@ -152,6 +178,7 @@ export function aterrarAteAConcha() {
     expect(mundo.expansoes.length).toBe(antes + 1);
     aterros++;
   }
+  Object.assign(mundo.pausas, pausas);
   return aterros;
 }
 
@@ -159,7 +186,10 @@ export function aterrarAteAConcha() {
 // A reforma da choupana fica pronta direto. Devolve o marido.
 export function casarAMoca() {
   aterrarAteAConcha();
-  passo(DT); // ela escolhe o filho
+  // a primeira visita: o Jones vai até ela, a pé, pela ponte
+  if (mundo.moca.fase === 'sozinha')
+    Object.assign(mundo.jogador, lugarLivrePerto(mundo.moca.agente.x, mundo.moca.agente.y, mundo.jogador.raio, ilhaPrincipal()));
+  for (let i = 0; i < 10 && mundo.moca.fase !== 'pedidos'; i++) passo(DT); // a visita, a ponte e ela escolhe o filho
   for (const p of PEDIDOS_DA_MOCA) {
     Object.assign(mundo.inventario, p.custo);
     entregarPedido();
