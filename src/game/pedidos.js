@@ -17,6 +17,13 @@ function mandarChuva(totem) {
   textoFlutuante(totem.x, totem.y - 90, 'Os deuses mandaram chuva! 🌧️', TOM.chuva);
 }
 
+// Ferramentas de obsidiana: serrar e coletar ficam mais rápidos para sempre (ver ritmoDasFerramentas)
+function entregarFerramentas(totem) {
+  mundo.ferramentas = true;
+  luzDivina(totem.x, totem.y);
+  textoFlutuante(totem.x, totem.y - 90, 'Ferramentas de obsidiana! Serrar e coletar ficaram mais rápidos ⛏️', TOM.deuses);
+}
+
 export const PEDIDOS = {
   esposa: {
     nome: 'Uma esposa',
@@ -41,6 +48,14 @@ export const PEDIDOS = {
     disponivel: () => !chovendo(),
     motivo: 'Já está chovendo',
     realizar: mandarChuva,
+  },
+  ferramentas: {
+    nome: 'Ferramentas',
+    icone: '⛏️',
+    custo: { obsidiana: 100 },
+    disponivel: () => !mundo.ferramentas,
+    motivo: 'Vocês já têm as ferramentas de obsidiana',
+    realizar: entregarFerramentas,
   },
 };
 

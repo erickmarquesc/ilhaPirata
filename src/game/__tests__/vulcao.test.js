@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { MONTES, OBSIDIANA_POR_MINEIRO, VULCAO } from '../config.js';
+import { MONTES, OBSIDIANA_POR_MINEIRO, TEMPO_COLETAR, VULCAO } from '../config.js';
+import { TAREFAS_DAS_ARVORES, tarefaSerrar, tempoSerrar } from '../arvores.js';
+import { CONSTRUCOES } from '../construcoes.js';
+import { linhaDoNivel } from '../estruturas.js';
+import { TAREFAS_DOS_MONTES, tarefaColetar } from '../montes.js';
+import { PEDIDOS, podeRealizarPedido, realizarPedido } from '../pedidos.js';
 import { novoAgente } from '../agentes.js';
 import { lugarLivrePerto } from '../espaco.js';
 import { dentroDe, ilhaDe, ilhaPorId, ilhaPrincipal, pontoNaCosta } from '../ilha.js';
@@ -8,7 +13,7 @@ import { criarMundo, passo } from '../jogo.js';
 import { mundo } from '../mundo.js';
 import { escolherViagem } from '../viagens.js';
 import { emErupcao } from '../vulcao.js';
-import { DT } from './ajudantes.js';
+import { DT, colocarConstrucao } from './ajudantes.js';
 
 // ===================== Ilha do Fogo: obsidiana, vulcão e mineração (plano 12, fase 2) =====================
 const SEMENTE = 42;
@@ -209,4 +214,35 @@ describe('muitas viagens', () => {
     expect(mundo.inventario.obsidiana).toBeGreaterThan(0);
     expect(filhos.every(f => f.ilha === 'principal' || f.embarcado)).toBe(true);
   }, 60000);
+});
+
+describe('ferramentas de obsidiana', () => {
+  it('o pedido cobra 100 obsidiana, some do Totem e deixa serrar e coletar 25% mais rápidos', () => {
+    const principal = ilhaPrincipal();
+    colocarConstrucao('totem', principal.x, principal.y);
+    const arvore = mundo.arvores.find(t => t.ilha === 'principal');
+    const serrar = () => TAREFAS_DAS_ARVORES.serrar.duracao(mundo.jogador, tarefaSerrar(arvore));
+    const coletar = tipo => TAREFAS_DOS_MONTES.coletar.duracao(mundo.jogador, tarefaColetar(mundo.montes.find(m => m.tipo === tipo)));
+    expect(serrar()).toBe(tempoSerrar(arvore));
+    expect(coletar('obsidiana')).toBe(TEMPO_COLETAR);
+
+    mundo.inventario.obsidiana = 99;
+    expect(podeRealizarPedido('ferramentas')).toBe(false);
+    mundo.inventario.obsidiana = 100;
+    expect(podeRealizarPedido('ferramentas')).toBe(true);
+    realizarPedido('ferramentas');
+    expect(mundo.inventario.obsidiana).toBe(0);
+    expect(mundo.ferramentas).toBe(true);
+    expect(PEDIDOS.ferramentas.disponivel()).toBe(false);
+
+    expect(serrar()).toBeCloseTo(tempoSerrar(arvore) / 1.25);
+    for (const tipo of ['barro', 'pedra', 'obsidiana']) expect(coletar(tipo)).toBeCloseTo(TEMPO_COLETAR / 1.25);
+  });
+
+  it('jangada 4 e 5, moinho 4 e 5 e abrigos 5 pedem obsidiana; a jangada 2 e 3 não', () => {
+    const obsidiana = (id, nivel) => linhaDoNivel(CONSTRUCOES[id], nivel).custo.obsidiana ?? 0;
+    expect([1, 2, 3, 4, 5].map(n => obsidiana('jangada', n))).toEqual([0, 0, 0, 40, 80]);
+    expect([1, 2, 3, 4, 5].map(n => obsidiana('moinho', n))).toEqual([0, 0, 0, 30, 60]);
+    for (const abrigo of ['galinheiro', 'curral', 'pasto']) expect(obsidiana(abrigo, 5)).toBe(20);
+  });
 });

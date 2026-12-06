@@ -28,7 +28,7 @@ const NIVEIS_ABRIGO = [
   { custo: { madeira: 190, carne: 20, pedra: 5 }, limite: 15, tempo: 40 },
   { custo: { madeira: 210, carne: 20, pedra: 15 }, limite: 20, tempo: 60 },
   { custo: { madeira: 250, carne: 30, pedra: 25 }, limite: 30, tempo: 80, filhos: 1 },
-  { custo: { madeira: 300, carne: 80, pedra: 40, tijolo: 25 }, limite: 50, tempo: 100, filhos: 2 },
+  { custo: { madeira: 300, carne: 80, pedra: 40, tijolo: 25, obsidiana: 20 }, limite: 50, tempo: 100, filhos: 2 },
 ];
 
 // Moinho: aumenta o estoque (+150 por nível). Toda obra pede 3 filhos adultos.
@@ -36,17 +36,17 @@ const NIVEIS_MOINHO = [
   { custo: { madeira: 200, pedra: 40 }, tempo: 30, filhos: 3 },
   { custo: { madeira: 250, pedra: 60, tijolo: 40 }, tempo: 45, filhos: 3 },
   { custo: { madeira: 300, pedra: 90, tijolo: 70 }, tempo: 60, filhos: 3 },
-  { custo: { madeira: 350, pedra: 120, tijolo: 100, trigo: 30 }, tempo: 75, filhos: 3 },
-  { custo: { madeira: 400, pedra: 150, tijolo: 130, trigo: 60 }, tempo: 90, filhos: 3 },
+  { custo: { madeira: 350, pedra: 120, tijolo: 100, trigo: 30, obsidiana: 30 }, tempo: 75, filhos: 3 },
+  { custo: { madeira: 400, pedra: 150, tijolo: 130, trigo: 60, obsidiana: 60 }, tempo: 90, filhos: 3 },
 ];
 
-// Jangada → barco pirata no nível 5
+// Jangada → barco pirata no nível 5. A obsidiana só entra no 4 e no 5: a jangada 2 já chega ao vulcão.
 const NIVEIS_JANGADA = [
   { custo: { madeira: 600 }, tempo: 60, filhos: 1 },
   { custo: { madeira: 400, pedra: 40, tijolo: 40, peixe: 30 }, tempo: 75, filhos: 1 },
   { custo: { madeira: 450, pedra: 80, tijolo: 60, carne: 40 }, tempo: 90, filhos: 1 },
-  { custo: { madeira: 500, pedra: 100, tijolo: 100, trigo: 40 }, tempo: 105, filhos: 2 },
-  { custo: { madeira: 600, pedra: 120, tijolo: 150, trigo: 60, peixe: 50 }, tempo: 120, filhos: 2 },
+  { custo: { madeira: 500, pedra: 100, tijolo: 100, trigo: 40, obsidiana: 40 }, tempo: 105, filhos: 2 },
+  { custo: { madeira: 600, pedra: 120, tijolo: 150, trigo: 60, peixe: 50, obsidiana: 80 }, tempo: 120, filhos: 2 },
 ];
 
 const NIVEIS_CABANA = [
@@ -112,7 +112,7 @@ export const CONSTRUCOES = {
       'Ela é empurrada para o mar assim que fica pronta',
       'Perto dela, aperte E: embarque com um filho adulto e toque no mar para navegar',
       'Pare em cima de um cardume para pescar 🐟',
-      'Dois filhos adultos também saem sozinhos para pescar',
+      'Dois filhos adultos também saem sozinhos para pescar e, do nível 2 em diante, para minerar obsidiana 🌑 no vulcão',
     ],
     dica: 'A jangada só pode ser construída na areia, perto do mar. Esc para cancelar.',
     vaiParaAgua: true, // depois de pronta é empurrada para o mar
