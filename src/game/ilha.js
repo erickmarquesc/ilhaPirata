@@ -152,6 +152,7 @@ function novaIlha(id, ang, extra = {}) {
     y: principal.y + Math.sin(ang) * distancia,
     raio,
     ondas: ONDAS_ILHA.map(o => ({ ...o, fase: sortear() * Math.PI * 2 })),
+    visitada: false, // alguém da família já pisou nela? (exploracao.js)
     ...extra,
   };
 }

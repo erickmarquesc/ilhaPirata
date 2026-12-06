@@ -8,6 +8,7 @@ import { atualizarChuva } from './chuva.js';
 import { atualizarCardumes, cardumeNoLugar, novoCardume } from './cardumes.js';
 import { TOM, atualizarEfeitos, textoFlutuante } from './efeitos.js';
 import { atualizarErupcao } from './erupcao.js';
+import { atualizarExploracao } from './exploracao.js';
 import { emOutraIlha, motivoNaoPlantar, podeConstruirEm } from './espaco.js';
 import { estruturaEm } from './estruturas.js';
 import { gerarIlhas, ilhaPorId, ilhaPrincipal } from './ilha.js';
@@ -116,6 +117,7 @@ export function atualizar(dt) {
   atualizarCanteiros(dt);
   atualizarMontes(dt);
   atualizarErupcao(dt);
+  atualizarExploracao();
   atualizarPedidosDeComida(dt);
   atualizarFavor(dt);
   atualizarCanhoes(dt);
@@ -125,7 +127,7 @@ export function atualizar(dt) {
 // A interface é atualizada 4x por segundo (contadores, painéis)
 const INTERVALO_UI = 0.25;
 export function passo(dt) {
-  if (!mundo.ui.conquista) atualizar(dt); // pausado enquanto o aviso de construção está aberto
+  if (!mundo.ui.conquista) atualizar(dt); // pausado enquanto o aviso de conquista está aberto
   mundo.relogioUI += dt;
   if (mundo.relogioUI > INTERVALO_UI) {
     mundo.relogioUI = 0;

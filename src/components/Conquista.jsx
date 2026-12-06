@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { NOMES_ILHAS } from '../game/config.js';
 import { CONSTRUCOES } from '../game/construcoes.js';
 import { fecharConquista } from '../game/ui.js';
 import { useMundo } from '../hooks/useMundo.js';
@@ -241,16 +242,30 @@ const TABUA_ESCURA =
   'rounded-lg border-2 border-[#3b2210] bg-[linear-gradient(180deg,#8a4f26,#5c3016)] shadow-[inset_0_1px_0_rgb(255_210_160/0.35),inset_0_-2px_0_rgb(0_0_0/0.3),0_2px_0_rgb(59_34_16/0.8)]';
 const TEXTO_CREME = 'text-[#ffe6b8] [font-family:var(--font-jogo)] [text-shadow:0_2px_0_#3b2210]';
 
+// A mesma placa, quando todas as ilhas do arquipélago foram visitadas (plano 12, fase 4)
+const EXPLORACAO = {
+  titulo: 'EXPLORADO!',
+  rotulo: 'Você conquistou:',
+  icone: '🗺️',
+  nome: 'Explorador do arquipélago',
+  descricao: 'A família já pisou em todas as ilhas em volta da sua.',
+  tituloUso: 'As ilhas descobertas',
+  uso: Object.values(NOMES_ILHAS),
+};
+
 export default function Conquista() {
   const { ui } = useMundo();
   const id = ui.conquista?.construcao;
-  const imagem = useMiniatura(id ?? 'totem', 1);
+  const exploracao = !!ui.conquista?.exploracao;
+  const miniatura = useMiniatura(id ?? 'totem', 1);
   const ok = useRef();
+  const aberta = !!id || exploracao;
   useEffect(() => {
-    if (id) ok.current?.focus({ preventScroll: true });
-  }, [id]);
-  if (!id) return null;
-  const c = CONSTRUCOES[id];
+    if (aberta) ok.current?.focus({ preventScroll: true });
+  }, [aberta]);
+  if (!aberta) return null;
+  const c = exploracao ? EXPLORACAO : CONSTRUCOES[id];
+  const imagem = exploracao ? null : miniatura;
 
   return (
     <div
@@ -277,7 +292,7 @@ export default function Conquista() {
                 <Corda className="-top-1 right-[16%]" />
                 <div className="conquista-placa absolute top-0 left-1/2 z-10 flex h-[44px] w-[62%] -translate-x-1/2 items-center justify-center rounded-[10px] border-[3px] border-[#3b2210]">
                   <h2 id="conquista-titulo" className={`m-0 text-[21px] leading-none font-normal tracking-wide ${TEXTO_CREME}`}>
-                    CONSTRUÍDO!
+                    {c.titulo ?? 'CONSTRUÍDO!'}
                   </h2>
                 </div>
                 <BotaoRedondo className="left-[2px] cursor-default" tabIndex={-1} aria-hidden>
@@ -297,7 +312,7 @@ export default function Conquista() {
                 )}
               </div>
 
-              <p className={`m-0 mt-2.5 text-[14px] ${TEXTO_CREME}`}>Você construiu:</p>
+              <p className={`m-0 mt-2.5 text-[14px] ${TEXTO_CREME}`}>{c.rotulo ?? 'Você construiu:'}</p>
               <p className="texto-ouro m-0 text-[24px] leading-tight">{c.nome}</p>
               <p className="m-0 mt-1 text-[13px] leading-snug font-semibold text-[#3b1e08] [text-shadow:0_1px_0_rgb(255_220_170/0.5)]">
                 {c.descricao}
@@ -305,7 +320,7 @@ export default function Conquista() {
 
               {c.uso?.length > 0 && (
                 <>
-                  <p className={`m-0 mt-2.5 text-[14px] ${TEXTO_CREME}`}>O que você pode fazer</p>
+                  <p className={`m-0 mt-2.5 text-[14px] ${TEXTO_CREME}`}>{c.tituloUso ?? 'O que você pode fazer'}</p>
                   <ul className="m-0 mt-1 flex list-none flex-col gap-1.5 p-0 text-left">
                     {c.uso.map(u => (
                       <li key={u} className={`flex gap-1.5 px-2.5 py-1.5 text-[12.5px] leading-snug text-[#ffe6b8] ${TABUA_ESCURA}`}>

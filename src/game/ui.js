@@ -44,6 +44,11 @@ export function abrirConquista(construcao) {
   mundo.ui.conquista = { construcao };
   notificar();
 }
+// O mesmo modal, para o arquipélago todo explorado (plano 12, fase 4)
+export function abrirConquistaDaExploracao() {
+  mundo.ui.conquista = { exploracao: true };
+  notificar();
+}
 export function fecharConquista() {
   mundo.ui.conquista = null;
   notificar();
