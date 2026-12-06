@@ -46,6 +46,28 @@ export function podeFicar(x, y, raio, ilha = ilhaPrincipal()) {
   for (const i of mundo.ilhas) if (i.vulcao && encosta(i, x, y, colisaoVulcao(i, raio))) return false;
   return true;
 }
+// Modo dev: os círculos de colisão, como podeFicar os vê. Cada obstáculo vem sem o pé
+// de quem anda, e quem anda vem com o círculo do pé: dois círculos que se tocam são uma
+// colisão. Os obstáculos são medidos para uma pessoa adulta (o monte depende do raio de quem anda).
+// tipo: 'borda' | 'miolo' | 'arvore' | 'monte' | 'vulcao' | 'pe'
+const RAIO_ADULTO = 10;
+export function circulosDeColisao() {
+  const peAdulto = pe(RAIO_ADULTO);
+  const obstaculo = (o, colisao, tipo) => ({ x: o.x, y: o.y, r: colisao(o, RAIO_ADULTO) - peAdulto, tipo });
+  const circulos = [];
+  for (const s of mundo.estruturas) {
+    if (!bloqueia(s)) continue;
+    circulos.push({ x: s.x, y: s.y, r: s.raio, tipo: 'borda' }, obstaculo(s, colisaoConstrucao, 'miolo'));
+  }
+  for (const t of mundo.arvores) if (bloqueia(t)) circulos.push(obstaculo(t, colisaoArvore, 'arvore'));
+  for (const m of mundo.montes) circulos.push(obstaculo(m, colisaoMonte, 'monte'));
+  for (const i of mundo.ilhas) if (i.vulcao) circulos.push(obstaculo(i, colisaoVulcao, 'vulcao'));
+  // quem está dentro da cabana ou embarcado não anda no chão
+  for (const a of [...mundo.agentes, ...mundo.animais]) {
+    if (!a.dentro && !a.embarcado) circulos.push({ x: a.x, y: a.y, r: pe(a.raio), tipo: 'pe' });
+  }
+  return circulos;
+}
 // Borda macia: quanto e para onde sair das bordas das construções (entre o miolo e o raio cheio).
 // Devolve a soma das saídas (cada uma do tamanho de quanto entrou) ou null fora de todas.
 export function saidaDaBorda(x, y, raio) {
