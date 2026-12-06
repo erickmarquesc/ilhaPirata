@@ -4,9 +4,9 @@
 
 ## Problema
 
-A cena 3D põe o centro da ilha principal na origem. A conversão "mundo do jogo (x, y) → cena (X, altura, Z)" já existe em [coords.js](../../src/components/cena/coords.js) (`paraCena` e `doMundo`), mas 12 componentes refazem a conta na mão, com `x - ILHA.x` e `y - ILHA.y`. A fase 1b do plano 12 anotou isso e deixou para depois.
+A cena 3D põe o centro da ilha principal na origem. A conversão "mundo do jogo (x, y) → cena (X, altura, Z)" já existe em [coords.js](../../src/components/cena/coords.js) (`paraCena` e `doMundo`), mas 11 componentes refazem a conta na mão, com `x - ILHA.x` e `y - ILHA.y`. A fase 1b do plano 12 anotou isso e deixou para depois.
 
-O risco é o de sempre com conta copiada: se a origem da cena mudar (por exemplo, para o centro do arquipélago), é preciso achar 12 arquivos, e o que escapar fica no lugar errado sem erro nenhum.
+O risco é o de sempre com conta copiada: se a origem da cena mudar (por exemplo, para o centro do arquipélago), é preciso achar 11 arquivos, e o que escapar fica no lugar errado sem erro nenhum.
 
 Há um motivo para eles não usarem `paraCena`: a maioria das contas roda **a cada quadro** (`useFrame`), e `paraCena` devolve um array novo a cada chamada. Num laço por agente, por quadro, isso é lixo para o coletor de memória.
 
