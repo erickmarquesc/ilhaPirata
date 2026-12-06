@@ -17,7 +17,7 @@ import { cabanaDaFamilia, entrarNaCabana, sairDaCabana, tarefaNaPorta } from './
 import { TOM, luzDivina, textoFlutuante } from './efeitos.js';
 import { lugarLivrePerto, podeFicar, podePlantarEm } from './espaco.js';
 import { estruturaDoTipo } from './estruturas.js';
-import { ilhaDe } from './ilha.js';
+import { ilhaDe, ilhaPrincipal } from './ilha.js';
 import { cabeNoEstoque } from './inventario.js';
 import { monteLivreParaColetar, tarefaColetar } from './montes.js';
 import { mundo } from './mundo.js';
@@ -275,10 +275,16 @@ function cicloDaEsposa(a, dt) {
 }
 
 // Chuva: ninguém trabalha, a família toda corre para a cabana e só sai quando parar.
-// Sem cabana, cada um para onde está e espera a chuva passar.
+// Sem cabana, ou em outra ilha (a cabana fica na principal), cada um para onde está e espera
+// a chuva passar; quem estava voltando para a jangada continua.
 function abrigarDaChuva(a, dt) {
   const cabana = cabanaDaFamilia();
-  if (!cabana) {
+  const longe = a.ilha !== ilhaPrincipal().id;
+  if (longe && a.tarefa?.tipo === 'embarcar') {
+    executar(a, dt);
+    return;
+  }
+  if (!cabana || longe) {
     if (a.tarefa || a.destino) cancelar(a);
     a.semTrabalho = true;
     return;

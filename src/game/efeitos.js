@@ -20,6 +20,7 @@ export const TOM = {
   broto: '#9ff0e0',
   derrubada: '#e0c090',
   monte: '#f0d8c0',
+  lava: '#ffa060', // o vulcão: fumaça, erupção e obsidiana nova
 };
 
 export function textoFlutuante(x, y, msg, cor = TOM.padrao) {

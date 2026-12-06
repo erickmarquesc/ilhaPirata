@@ -7,16 +7,18 @@ import { atualizarCanhoes, dispararCanhoes } from './canhoes.js';
 import { atualizarChuva } from './chuva.js';
 import { atualizarCardumes, cardumeNoLugar, novoCardume } from './cardumes.js';
 import { TOM, atualizarEfeitos, textoFlutuante } from './efeitos.js';
+import { atualizarErupcao } from './erupcao.js';
 import { emOutraIlha, motivoNaoPlantar, podeConstruirEm } from './espaco.js';
 import { estruturaEm } from './estruturas.js';
 import { gerarIlhas, ilhaPorId, ilhaPrincipal } from './ilha.js';
-import { TAREFAS_DOS_MONTES, atualizarMontes, gerarMontes, monteEm } from './montes.js';
+import { TAREFAS_DOS_MONTES, atualizarMontes, gerarMonteDeObsidiana, gerarMontes, monteEm } from './montes.js';
 import { TAREFAS_DA_EXPANSAO, expansaoPara, motivoNaoAterrar, tarefaAterrar } from './expansao.js';
 import { TAREFAS_DA_FAMILIA, atualizarFamiliar } from './familia.js';
 import { TAREFAS_DA_FOGUEIRA, atualizarPedidosDeComida } from './fogueira.js';
 import { TAREFAS_DA_JANGADA, alternarEmbarque, atualizarEstruturas, navegar } from './jangada.js';
 import { atualizarFavor } from './oferenda.js';
 import { atualizarViagem } from './viagens.js';
+import { iniciarVulcao, ilhaDoVulcao } from './vulcao.js';
 import { limparMundo, mundo, notificar } from './mundo.js';
 import { TAREFAS_DAS_OBRAS, construirEm } from './obras.js';
 import { executar, iniciarTarefa, registrarTarefas } from './tarefas.js';
@@ -67,9 +69,11 @@ export function criarMundo(semente = novaSemente()) {
 // Depois de tudo da ilha principal, para não mudar os sorteios dela
 function criarArquipelago() {
   gerarIlhas();
+  gerarMonteDeObsidiana(ilhaDoVulcao()); // antes das árvores, que desviam dele
   for (const [id, { arvores, margem, centro }] of Object.entries(ILHAS))
     gerarArvores(arvores, ilhaPorId(id), { margem, centro, afastamento: DISTANCIA_MIN_ARVORES });
   mundo.cardumes = mundo.cardumes.filter(cardumeNoLugar); // os que ficaram em cima das ilhas novas somem (outros aparecem)
+  iniciarVulcao();
 }
 
 // ===================== Câmera =====================
@@ -106,6 +110,7 @@ export function atualizar(dt) {
   atualizarCardumes(dt);
   atualizarCanteiros(dt);
   atualizarMontes(dt);
+  atualizarErupcao(dt);
   atualizarPedidosDeComida(dt);
   atualizarFavor(dt);
   atualizarCanhoes(dt);

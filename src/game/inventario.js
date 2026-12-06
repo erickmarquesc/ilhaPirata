@@ -1,4 +1,4 @@
-import { ESTOQUE_BASE, ESTOQUE_POR_NIVEL_MOINHO } from './config.js';
+import { ESTOQUE_BASE, ESTOQUE_POR_NIVEL_MOINHO, RITMO_FERRAMENTAS } from './config.js';
 import { devAtivo } from './dev.js';
 import { estruturaDoTipo } from './estruturas.js';
 import { mundo } from './mundo.js';
@@ -45,4 +45,10 @@ export function espacoNoEstoque() {
 }
 export function cabeNoEstoque(qtd) {
   return qtd <= espacoNoEstoque();
+}
+
+// ===================== Ferramentas =====================
+// Com as ferramentas de obsidiana (pedido do Totem), serrar e coletar ficam mais rápidos
+export function ritmoDasFerramentas() {
+  return mundo.ferramentas ? RITMO_FERRAMENTAS : 1;
 }

@@ -9,6 +9,7 @@ import { cabeNoEstoque, ganhar } from './inventario.js';
 import { mundo } from './mundo.js';
 import { iniciarTarefa } from './tarefas.js';
 import { atualizarInventario, definirModo } from './ui.js';
+import { interditada } from './vulcao.js';
 
 // ===================== Jangada: tripulação, navegação e pesca =====================
 // As viagens que os filhos fazem sozinhos ficam em viagens.js.
@@ -36,7 +37,7 @@ function pertoDaPraia(est, ilha) {
 export function podeDesembarcar(est) {
   if (!est) return false;
   const ilha = ilhaDaJangada(est);
-  return pertoDaPraia(est, ilha) && !!terraLivrePerto(est.x, est.y, 0, ilha);
+  return pertoDaPraia(est, ilha) && !interditada(ilha) && !!terraLivrePerto(est.x, est.y, 0, ilha);
 }
 export function estaNoMar(est) {
   return !ilhaEm(est.x, est.y);
@@ -81,9 +82,12 @@ export function embarcar(a, est) {
   if (est.tripulacao.length === 2) textoFlutuante(est.x, est.y - 60, 'Zarpando! ⛵', TOM.mar);
   if (a === mundo.jogador) definirModo(null);
 }
-export function desembarcarTodos(est) {
+// Quem está a bordo desce na praia; a jangada continua reservada (a expedição dos filhos
+// desce para minerar e volta, ver viagens.js). Devolve quem desceu.
+export function desembarcarTripulacao(est) {
   const ilha = ilhaDaJangada(est);
-  est.tripulacao.forEach((m, i) => {
+  const desceram = est.tripulacao;
+  desceram.forEach((m, i) => {
     const p = terraLivrePerto(est.x, est.y, i * 0.06, ilha) || terraLivrePerto(est.x, est.y, 0, ilha) || pontoTerraPerto(est.x, est.y, ilha);
     m.embarcado = null;
     cancelar(m);
@@ -92,8 +96,12 @@ export function desembarcarTodos(est) {
     m.y = p.y;
     m.espera = 1;
   });
-  for (const a of vindoEmbarcar(est)) cancelar(a);
   est.tripulacao = [];
+  return desceram;
+}
+export function desembarcarTodos(est) {
+  desembarcarTripulacao(est);
+  for (const a of vindoEmbarcar(est)) cancelar(a);
   est.reservadaPor = null;
   est.viagem = null;
   est.pesca = 0;

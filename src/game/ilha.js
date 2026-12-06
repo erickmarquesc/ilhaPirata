@@ -1,4 +1,4 @@
-import { ANEL_AREIA, FIM_DO_MAR, ILHAS, MUNDO, ONDAS_ILHA, PEDRAS_DO_FOGO, RECUO_GRAMA } from './config.js';
+import { ANEL_AREIA, FIM_DO_MAR, ILHAS, MUNDO, ONDAS_ILHA, PEDRAS_DO_FOGO, RECUO_GRAMA, VULCAO } from './config.js';
 import { entre, sortear } from './aleatorio.js';
 import { mundo } from './mundo.js';
 
@@ -92,9 +92,15 @@ export function gerarIlhas() {
   const angFogo = sortear() * Math.PI * 2;
   const fogo = novaIlha('fogo', angFogo);
   fogo.pedras = pedrasEmVolta(fogo, angFogo + Math.PI);
+  fogo.vulcao = { raio: VULCAO.raio }; // o cone no meio da ilha
   const oposta = ILHAS.concha.oposta;
   const concha = novaIlha('concha', angFogo + Math.PI + entre(-oposta, oposta));
   mundo.ilhas.push(fogo, concha);
+}
+
+// O cone do vulcão (no centro da ilha) em que o ponto encosta, com folga, ou null
+export function vulcaoEm(x, y, folga = 0) {
+  return mundo.ilhas.find(i => i.vulcao && Math.hypot(x - i.x, y - i.y) < i.vulcao.raio + folga) ?? null;
 }
 
 // ----- Pedras -----

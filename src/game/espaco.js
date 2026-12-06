@@ -1,6 +1,6 @@
 import { CONSTRUCOES } from './construcoes.js';
 import { DISTANCIA_MIN_ARVORES, DISTANCIA_MIN_CONSTRUCAO, DISTANCIA_MIN_PLANTIO, FATOR_MIOLO, FATOR_PE } from './config.js';
-import { anguloDe, dentroDaIlha, dentroDe, ilhaEm, ilhaPrincipal, naGrama, pontoNaCosta } from './ilha.js';
+import { anguloDe, dentroDaIlha, dentroDe, ilhaEm, ilhaPrincipal, naGrama, pontoNaCosta, vulcaoEm } from './ilha.js';
 import { mundo } from './mundo.js';
 
 // ===================== Regras de espaço =====================
@@ -23,7 +23,7 @@ export function podeFicar(x, y, raio, ilha = ilhaPrincipal()) {
   for (const t of mundo.arvores) if (Math.hypot(t.x - x, t.y - y) < colisaoArvore(t, raio)) return false;
   for (const s of mundo.estruturas) if (!s.area && Math.hypot(s.x - x, s.y - y) < mioloDe(s) + pe(raio)) return false;
   for (const m of mundo.montes) if (Math.hypot(m.x - x, m.y - y) < m.raio * 0.8 + raio * 0.5) return false;
-  return true;
+  return !vulcaoEm(x, y, pe(raio));
 }
 // Borda macia: quanto e para onde sair das bordas das construções (entre o miolo e o raio cheio).
 // Devolve a soma das saídas (cada uma do tamanho de quanto entrou) ou null fora de todas.

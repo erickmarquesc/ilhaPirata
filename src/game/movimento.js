@@ -18,6 +18,7 @@ function custoSegmento(a, b) {
   let custo = Math.hypot(b.x - a.x, b.y - a.y) * 1.3;
   for (const t of mundo.arvores) if (distPontoSegmento(t.x, t.y, a, b) < 26) custo += 60;
   for (const s of mundo.estruturas) if (!s.area && distPontoSegmento(s.x, s.y, a, b) < mioloDe(s) + 8) custo += 400;
+  for (const i of mundo.ilhas) if (i.vulcao && distPontoSegmento(i.x, i.y, a, b) < i.vulcao.raio + 8) custo += 400;
   return custo;
 }
 function planejarRota(a, alvo) {
