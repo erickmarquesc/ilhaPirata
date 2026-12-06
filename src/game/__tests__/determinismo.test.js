@@ -5,7 +5,7 @@ import { partida } from './ajudantes.js';
 
 // ===================== Determinismo =====================
 // Ilha povoada com o jogador aleatório por 2 minutos: a mesma semente tem que
-// terminar com o mesmo mundo, e outra semente, com um mundo diferente.
+// terminar com o mesmo mundo. Que outra semente gera outro mundo, o ilhas.test.js confere.
 const DURACAO = 2 * 60;
 
 afterEach(() => {
@@ -22,9 +22,5 @@ describe('determinismo', () => {
 
   it('a mesma semente termina com o mesmo mundo', () => {
     expect(partida(42, DURACAO)).toEqual(partida(42, DURACAO));
-  }, 60000);
-
-  it('outra semente termina com um mundo diferente', () => {
-    expect(partida(42, DURACAO)).not.toEqual(partida(43, DURACAO));
   }, 60000);
 });
