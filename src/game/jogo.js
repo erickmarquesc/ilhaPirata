@@ -16,6 +16,7 @@ import {
 import { atualizarCanhoes, dispararCanhoes } from './canhoes.js';
 import { atualizarChuva } from './chuva.js';
 import { atualizarCardumes, cardumeNoLugar, novoCardume } from './cardumes.js';
+import { alternarColisao } from './dev.js';
 import { TOM, atualizarEfeitos, textoFlutuante } from './efeitos.js';
 import { atualizarErupcao } from './erupcao.js';
 import { TAREFAS_DA_EXPLORACAO, atualizarExploracao, criarBau } from './exploracao.js';
@@ -155,6 +156,7 @@ const ATALHOS = {
   c: () => alternarCartas(),
   x: alternarExpandir,
   e: alternarEmbarque,
+  k: alternarColisao, // modo dev: círculos de colisão (sem o dev ligado, não faz nada)
   escape: cancelarTudo,
   // no barco pirata, Espaço atira; em terra, a câmera volta para o Jones
   ' ': () => {

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ILHA } from '../config.js';
+import { mostrandoColisao } from '../dev.js';
 import { clicar, criarMundo, teclaPressionada, teclaSolta } from '../jogo.js';
 import { mundo } from '../mundo.js';
 import { colocarConstrucao } from './ajudantes.js';
@@ -53,6 +54,33 @@ describe('atalhos do teclado', () => {
     expect(mundo.ui.cartasAbertas).toBe(true);
     teclaPressionada('Enter');
     expect(mundo.ui.conquista).toBe(null);
+  });
+});
+
+describe('modo dev: círculos de colisão', () => {
+  beforeEach(() => {
+    mundo.dev = false;
+    mundo.devColisao = false;
+  });
+
+  it('K só liga com o modo dev ligado', () => {
+    teclaPressionada('k');
+    expect(mundo.devColisao).toBe(false);
+    mundo.dev = true;
+    teclaPressionada('K');
+    expect(mostrandoColisao()).toBe(true);
+    teclaPressionada('k');
+    expect(mostrandoColisao()).toBe(false);
+  });
+
+  it('desligar o modo dev apaga os círculos, e religar traz de volta', () => {
+    mundo.dev = true;
+    teclaPressionada('k');
+    mundo.dev = false;
+    expect(mostrandoColisao()).toBe(false);
+    mundo.dev = true;
+    expect(mostrandoColisao()).toBe(true);
+    mundo.dev = false;
   });
 });
 
