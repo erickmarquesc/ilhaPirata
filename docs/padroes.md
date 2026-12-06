@@ -68,13 +68,21 @@ Crie tarefas sempre pela fábrica, nunca com o objeto escrito à mão em outro a
 - Comentário explica o **porquê** e a regra do jogo, não o que a linha faz.
 - Formatação é do Prettier (`npm run format`); não se discute no PR.
 
-## 7. Testes
+## 7. Interface: hooks e funções
+
+- **Hook** (`useAlgo`, em [src/hooks/](../src/hooks/)) quando a lógica usa estado ou efeito do React: `useState`, `useEffect` com limpeza, `useMemo`. Exemplos: `useMundo`, `useTeclado`, `useZoomPorGesto`, `useGeometria`.
+- **Função comum** quando é só conta, principalmente dentro do `useFrame` (roda a cada quadro, onde hook não pode ser chamado). Exemplos: `posicionarNaCena` ([coords.js](../src/components/cena/coords.js)), `rumoDoAnimal`.
+- **Geometria criada num componente usa `useGeometria`**: ela descarta a anterior (`dispose()`). `useMemo` direto com `new THREE.*Geometry` vaza memória de vídeo. Geometria e material fixos ficam no topo do arquivo, compartilhados.
+- **Dado do mundo como dependência**: a engine muda os arrays no próprio objeto, então use `useMemoPorChave(calcular, chave)` com uma chave que muda junto (ex.: `mundo.expansoes.length`), não `eslint-disable` solto.
+- Posição na cena sempre por `posicionarNaCena`/`paraCena`, nunca `x - ILHA.x` à mão.
+
+## 8. Testes
 
 - `npm test` roda tudo no Node.
 - **Retrato** ([retrato.test.js](../src/game/__tests__/retrato.test.js)): grava como o mundo termina depois de 3 minutos de partida, com 3 sementes. **Uma refatoração não pode mudar o retrato.** Se uma mudança de regra mudar, confira o diff, atualize com `npx vitest run -u` e explique no PR o que mudou e por quê.
 - Regra nova do jogo vem com teste de unidade da regra.
 
-## 8. Processo
+## 9. Processo
 
 1. **Plano primeiro**: toda mudança maior começa em `docs/planos/NN-nome.md` (problema, levantamento, solução, decisões, teste). Depois de pronto, o plano ganha a seção "Como ficou".
 2. Um branch por plano, commits pequenos que passam sozinhos, PR com merge commit.

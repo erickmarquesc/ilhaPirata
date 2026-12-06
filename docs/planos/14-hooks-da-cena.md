@@ -1,6 +1,6 @@
 # Plano 14 — Hooks e funções da cena: geometria sem vazamento, zoom à parte e menos repetição
 
-> **Status:** em andamento (2026-12-06). Depois do [plano 13](13-engine-em-camadas.md). Vem **antes** da fase 1 do [plano 12](12-arquipelago-vulcao-e-noras.md), que vai usar o `useGeometria` no Terreno de várias ilhas.
+> **Status:** implementado em 2026-12-06, no branch `hooks-da-cena`. Depois do [plano 13](13-engine-em-camadas.md). Vem **antes** da fase 1 do [plano 12](12-arquipelago-vulcao-e-noras.md), que vai usar o `useGeometria` no Terreno de várias ilhas.
 
 ## Problema
 
@@ -66,3 +66,19 @@ Nova seção em [docs/padroes.md](../padroes.md): quando é hook, quando é fun�
 - `npm run lint`: 0 erros e 3 `eslint-disable` a menos.
 - `npm run build`.
 - No navegador: zoom com a roda, câmera seguindo o Jones, terreno depois de aterrar, animais virando para o lado certo.
+
+## Como ficou
+
+| | Antes | Depois |
+|---|---|---|
+| Buffers WebGL vivos depois de 8 aterros (início: 123) | 310 (+22 por aterro) | **134, estável** (um degrau só, quando muda a quantidade de rochas e tufos) |
+| `eslint-disable` no Terreno | 3 | 0 (1 no `useMemoPorChave`, explicado) |
+| Linhas de zoom dentro da `Camera.jsx` | ~50 | 1 (`useZoomPorGesto`) |
+| `x - ILHA.x` à mão na cena (fora do `coords.js`) | 17 | 6: todos os `obj.position.set` viraram `posicionarNaCena`; sobram contas que não posicionam um objeto (vetor da câmera, centro da chuva, `project` dos Rótulos, listas do Terreno) e o anel de peixes do Mar, que tem deslocamento |
+
+Commits: o plano, `useGeometria` + Terreno, `useZoomPorGesto` + Camera, `posicionarNaCena` + `rumoDoAnimal`, e este fechamento com a seção 7 do [padroes.md](../padroes.md).
+
+**Como foi medido.** `npm run dev` aberto num Chromium sem tela (o `chrome-headless-shell` do cache do Playwright, com `playwright-core` numa pasta temporária, fora do projeto). Um script conta os buffers WebGL vivos (`createBuffer` − `deleteBuffer`) e, pela página, importa os módulos da engine (`/src/game/*.js`, a mesma instância que o jogo usa no Vite) para aterrar 8 vezes. No mesmo navegador: screenshots depois de aterrar e de dar zoom com a roda, e nenhum erro no console. Faltavam bibliotecas do sistema para o Chromium (`libnspr4`, `libnss3`, `libasound2`): foram baixadas com `apt-get download` para a pasta temporária, sem instalar nada no sistema.
+
+- A engine só ganhou `rumoDoAnimal` (a mesma conta): 440 testes, retrato igual.
+- A pinça com dois dedos não foi testada (o Chromium sem tela não simula toque); o código dela só mudou de arquivo.
