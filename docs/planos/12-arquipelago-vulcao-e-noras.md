@@ -1,6 +1,6 @@
 # Plano 12 — Arquipélago: Ilha do Fogo (obsidiana) e Ilha da Concha (a Coral, a nora e os netos)
 
-> **Status:** fases 1a, 1b, 2 e 3 prontas (2026-12-06), cada uma com o seu "Como ficou". A fase 4 foi detalhada em 2026-12-06 (decisões 11 a 14). As decisões estão no fim; o texto abaixo é o plano como foi aprovado (ver "O que mudou nesta revisão").
+> **Status:** fases 1a, 1b, 2, 3 e 4 prontas (2026-12-06), cada uma com o seu "Como ficou". As decisões estão no fim (a fase 4 trouxe as decisões 11 a 14); o texto abaixo é o plano como foi aprovado (ver "O que mudou nesta revisão").
 
 ## Ideia
 
@@ -340,6 +340,17 @@ O motor de tarefas não muda.
 - **Cocada**: só é pedida depois que o coco é conhecido; sem coco, os sorteios dos pedidos são os de antes.
 - **Baú**: abre uma vez só; com o estoque cheio não começa; o tesouro entra inteiro.
 - A simulação longa (`simulacao.test.js`) com coqueiros na principal não trava.
+
+**Como ficou (2026-12-06):** pronta. São 6 commits: o recife e as ilhotas (muda o retrato), explorar (não muda), os tipos de árvore numa tabela (não muda), o coqueiro e o coco (muda), o baú (muda) e este texto.
+- **Ilhotas.** **Diferente do plano:** o Tesouro ficou a **700** do centro, não a 780. A 780, entre o mar da principal e o da ilhota sobrava uma faixa de mar profundo, e a jangada 3 parava nela. As Sementes ficaram com raio **75** (não 60), para caberem os 6 coqueiros. O lado de cada uma sai do desvio da Concha (sem sorteio novo): o Tesouro vai para o lado mais longe dela.
+- **Recife.** É o anel de pedras com `largura: 0`, `passaCom: 3` e `recife: true`. `nasPedras(x, y, r, nivel)` devolve a ilha (ou null), e `podeNavegar` recebe o nível da jangada. O desvio pela abertura (`passagemPelasPedras`) ignora o recife. Na cena, corais coloridos baixos, quase à flor d'água.
+- **Explorar** ([exploracao.js](../../src/game/exploracao.js)). `ilha.visitada`; a principal nasce visitada. A visita é medida pelo **contorno** da ilha (`dentroDoContorno`), não por `a.ilha`, para valer também na Concha depois da ponte. A moça não conta. `ACHADOS` guarda o que cada ilha dá na primeira visita (só as Sementes têm). O modal [Conquista.jsx](../../src/components/Conquista.jsx) aceita `{ exploracao: true }` (`abrirConquistaDaExploracao` no [ui.js](../../src/game/ui.js)), com o título "EXPLORADO!" e a lista das ilhas.
+- **Coqueiro.** `TIPOS_DE_ARVORE` em [arvores.js](../../src/game/arvores.js) (`crescer`, `serrar`, `madeira`, `sementes`, `cocos`, `passavel`). A árvore guarda `passavel: true` (só o coqueiro), e `podeFicar` pula essas. `motivoParaPlantar(p, especie)` junta a falta da muda ("Sem cocos", "Sem sementes") com as regras do lugar (`motivoNaoPlantar`). `especieDoLugar(p)` escolhe pela areia (`naAreia` em [ilha.js](../../src/game/ilha.js)). `a.plantarProximo` virou a espécie (`'pinheiro'` ou `'coqueiro'`). Valores: `COQUEIRO` no [config.js](../../src/game/config.js) (80 s para crescer, 4 s para serrar, 10 🪵 + 3 🥥, achado de 6, reserva de 2).
+- **Cocada.** `PRATOS.cocada` com `conhecido()`, e `pratosDoCardapio()` para o painel da fogueira. O coco é conhecido na primeira visita às Sementes (`comida.conheceCoco`), e o 🥥 só aparece no inventário a partir daí. O rótulo "Pedindo ..." passou a valer para qualquer prato.
+- **Baú.** Entrou no catálogo com `semCarta`, `semNivel` (sem o "Nv" na cena) e `nivelMaximo: 1`. `motivoNaoAbrirBau()` dá o motivo do botão desligado no [PainelBau.jsx](../../src/components/paineis/PainelBau.jsx). Modelo em [Bau.jsx](../../src/components/cena/modelos/Bau.jsx).
+- **Ajudantes dos testes.** `casarAMoca` e `aterrarAteAConcha` dependiam do acaso, e a sequência nova de sorteios mostrou isso: numa semente a jangada estava construída na praia, no rumo da ponte (o aterro não enterra a jangada), e noutra ninguém passava perto da Coral. Agora o ajudante leva a jangada para o outro lado da ilha, pausa a pesca e a mineração enquanto aterra e leva o Jones até a Coral.
+- **Testes.** [ilhas.test.js](../../src/game/__tests__/ilhas.test.js) (cinco ilhas sem encostar, contando os anéis; Sementes sem mar profundo; Tesouro só com o recife aberto; a jangada 2 para no recife e a 3 desembarca; o aterro não chega ao recife); [exploracao.test.js](../../src/game/__tests__/exploracao.test.js); [coqueiro.test.js](../../src/game/__tests__/coqueiro.test.js) (inclui contornar a ilha a pé com coqueiros na areia toda); [bau.test.js](../../src/game/__tests__/bau.test.js).
+- **Não verificado:** os modelos novos (coqueiro, baú, recife e o "?") só passaram pelo build. Não deu para ver no navegador daqui: falta uma biblioteca do sistema para o Chromium headless. A simulação longa não planta coqueiros (o jogador aleatório não tem cocos), então coqueiros na principal ao longo de uma partida inteira não foram simulados.
 
 ---
 

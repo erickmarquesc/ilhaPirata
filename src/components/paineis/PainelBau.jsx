@@ -19,7 +19,9 @@ export default function PainelBau() {
         <Painel.Fechar />
       </Painel.Cabecalho>
       <Painel.Texto>
-        {aberto ? 'O baú está aberto e vazio. Só sobrou a lembrança.' : 'Um baú velho, meio enterrado na areia. Alguém deixou isso aqui há muito tempo.'}
+        {aberto
+          ? 'O baú está aberto e vazio. Só sobrou a lembrança.'
+          : 'Um baú velho, meio enterrado na areia. Alguém deixou isso aqui há muito tempo.'}
       </Painel.Texto>
       {!aberto && (
         <Painel.Acoes>

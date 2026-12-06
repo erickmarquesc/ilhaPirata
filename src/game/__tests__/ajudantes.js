@@ -187,7 +187,8 @@ export function aterrarAteAConcha() {
 export function casarAMoca() {
   aterrarAteAConcha();
   // a primeira visita: o Jones vai até ela, a pé, pela ponte
-  if (mundo.moca.fase === 'sozinha') Object.assign(mundo.jogador, lugarLivrePerto(mundo.moca.agente.x, mundo.moca.agente.y, mundo.jogador.raio, ilhaPrincipal()));
+  if (mundo.moca.fase === 'sozinha')
+    Object.assign(mundo.jogador, lugarLivrePerto(mundo.moca.agente.x, mundo.moca.agente.y, mundo.jogador.raio, ilhaPrincipal()));
   for (let i = 0; i < 10 && mundo.moca.fase !== 'pedidos'; i++) passo(DT); // a visita, a ponte e ela escolhe o filho
   for (const p of PEDIDOS_DA_MOCA) {
     Object.assign(mundo.inventario, p.custo);

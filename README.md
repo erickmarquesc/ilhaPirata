@@ -41,10 +41,11 @@ src/
 │   ├── viagens.js        # viagens dos filhos adultos na jangada: pesca e mineração de obsidiana (alternam)
 │   ├── vulcao.js         # relógio do vulcão da Ilha do Fogo (calmo → fumegando → erupção)
 │   ├── erupcao.js        # o que a erupção faz: tira o Jones do Fogo e enche o monte de obsidiana
+│   ├── exploracao.js     # ilhas descobertas (o "?"), achados da primeira visita, conquista e o baú do tesouro
 │   ├── cardumes.js       # cardumes do mar e cardumes grandes do mar profundo
-│   ├── arvores.js        # pinheiros e árvores da chuva (2× tempo e 2× recursos)
+│   ├── arvores.js        # tipos de árvore: pinheiro, árvore da chuva (2× tempo e 2× recursos) e coqueiro (areia, dá coco)
 │   ├── animais.js, trigo.js
-│   ├── fogueira.js       # churrasco/peixada e pedidos de comida da família
+│   ├── fogueira.js       # churrasco/peixada/cocada e pedidos de comida da família
 │   ├── chuva.js          # chuva pedida no totem: plantas crescem 3× mais rápido, família na cabana, brotam árvores da chuva
 │   ├── oferenda.js       # oferecer o espeto aos deuses (fogueira) e trocar recursos (totem)
 │   ├── pausas.js         # pausar/retomar a produção da família por recurso

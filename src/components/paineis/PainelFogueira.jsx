@@ -44,23 +44,25 @@ export default function PainelFogueira({ alvo: estrutura }) {
       ))}
       {!comida.conhece && <Painel.Texto>Faça o primeiro churrasco para a família conhecer a comida.</Painel.Texto>}
       <Painel.Acoes>
-        {pratosDoCardapio().map(id => [id, PRATOS[id]]).map(([id, p]) => (
-          <Botao
-            key={id}
-            cor="obra"
-            ativo={cozinhando === id || (!servido && querem(id) > 0)}
-            disabled={!podeCozinhar(id)}
-            onClick={() => cozinhar(id)}
-          >
-            <Botao.Nome>
-              {p.icone} {cozinhando === id ? 'Cozinhando...' : p.nome}
-            </Botao.Nome>
-            <Botao.Detalhe>
-              <Custo custo={custoDoPrato(id, estrutura.nivel)} />
-            </Botao.Detalhe>
-            {servido && <Botao.Detalhe falta>Espere o {PRATOS[servido.prato].nome.toLowerCase()} acabar</Botao.Detalhe>}
-          </Botao>
-        ))}
+        {pratosDoCardapio()
+          .map(id => [id, PRATOS[id]])
+          .map(([id, p]) => (
+            <Botao
+              key={id}
+              cor="obra"
+              ativo={cozinhando === id || (!servido && querem(id) > 0)}
+              disabled={!podeCozinhar(id)}
+              onClick={() => cozinhar(id)}
+            >
+              <Botao.Nome>
+                {p.icone} {cozinhando === id ? 'Cozinhando...' : p.nome}
+              </Botao.Nome>
+              <Botao.Detalhe>
+                <Custo custo={custoDoPrato(id, estrutura.nivel)} />
+              </Botao.Detalhe>
+              {servido && <Botao.Detalhe falta>Espere o {PRATOS[servido.prato].nome.toLowerCase()} acabar</Botao.Detalhe>}
+            </Botao>
+          ))}
         {servido && (
           <Botao cor="amor" disabled={favorAtivo()} onClick={oferecerEspeto}>
             <Botao.Nome>🙏 Oferecer aos deuses</Botao.Nome>

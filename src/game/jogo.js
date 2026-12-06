@@ -2,7 +2,17 @@ import { ARVORES_INICIAIS, CARDUMES_MAX, DISTANCIA_MIN_ARVORES, CARDUMES_PROFUND
 import { definirSemente, novaSemente } from './aleatorio.js';
 import { agenteEm, cancelar, liberarAlvo, novoAgente } from './agentes.js';
 import { TAREFAS_DOS_ANIMAIS, animalEm, atualizarAnimais } from './animais.js';
-import { TAREFAS_DAS_ARVORES, adulta, arvoreEm, atualizarArvores, gerarArvores, motivoParaPlantar, tarefaPlantar, tarefaSerrar, tempoCrescer } from './arvores.js';
+import {
+  TAREFAS_DAS_ARVORES,
+  adulta,
+  arvoreEm,
+  atualizarArvores,
+  gerarArvores,
+  motivoParaPlantar,
+  tarefaPlantar,
+  tarefaSerrar,
+  tempoCrescer,
+} from './arvores.js';
 import { atualizarCanhoes, dispararCanhoes } from './canhoes.js';
 import { atualizarChuva } from './chuva.js';
 import { atualizarCardumes, cardumeNoLugar, novoCardume } from './cardumes.js';
