@@ -1,6 +1,12 @@
 // ===================== Configuração =====================
 export const MUNDO = { w: 1600, h: 1600 };
 export const ILHA = { x: 800, y: 800, raio: 330 };
+// Contorno da costa: ondas somadas ao raio (freq. em voltas, amp. em fração do raio)
+export const ONDAS_ILHA = [
+  { freq: 3, amp: 0.08, fase: 0.7 },
+  { freq: 5, amp: 0.05, fase: 2.1 },
+  { freq: 7, amp: 0.03, fase: 4.0 },
+];
 export const VELOCIDADE = 180;
 export const TEMPO_SERRAR = 5;
 export const TEMPO_PLANTAR = 2;

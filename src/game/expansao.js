@@ -1,16 +1,18 @@
-import { ALCANCE_EXPANSAO, CUSTO_EXPANSAO, ILHA, LARGURA_EXPANSAO, MUNDO, TEMPO_ATERRAR } from './config.js';
+import { ALCANCE_EXPANSAO, CUSTO_EXPANSAO, LARGURA_EXPANSAO, MUNDO, TEMPO_ATERRAR } from './config.js';
 import { TOM, textoFlutuante } from './efeitos.js';
 import { cardumeNoLugar } from './cardumes.js';
-import { dentroDaIlha, pontoTerraPerto, raioIlha } from './ilha.js';
+import { dentroDaIlha, ilhaPrincipal, pontoTerraPerto, raioIlha } from './ilha.js';
 import { gastarRecursos, temRecursos } from './inventario.js';
 import { mundo } from './mundo.js';
 
 // ===================== Expansão da ilha =====================
 // Tocar no mar perto da costa aterra um pedaço de terra ali.
 // Devolve a expansão que seria feita no ponto p, ou null se não der.
+// Só a ilha principal recebe aterros.
 export function expansaoPara(p) {
-  const dx = p.x - ILHA.x,
-    dy = p.y - ILHA.y;
+  const ilha = ilhaPrincipal();
+  const dx = p.x - ilha.x,
+    dy = p.y - ilha.y;
   const ang = Math.atan2(dy, dx),
     dist = Math.hypot(dx, dy);
   const costa = raioIlha(ang);
@@ -18,8 +20,8 @@ export function expansaoPara(p) {
   const nova = { ang, alt: dist - costa + 30, larg: LARGURA_EXPANSAO };
   // a costa nova não pode sair do mapa
   const r = raioIlha(ang, [nova]);
-  const px = ILHA.x + Math.cos(ang) * r,
-    py = ILHA.y + Math.sin(ang) * r;
+  const px = ilha.x + Math.cos(ang) * r,
+    py = ilha.y + Math.sin(ang) * r;
   if (px < 30 || py < 30 || px > MUNDO.w - 30 || py > MUNDO.h - 30) return null;
   // não pode enterrar a jangada que está no mar
   for (const s of mundo.estruturas) {

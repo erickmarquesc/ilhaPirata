@@ -1,5 +1,5 @@
-import { EMPURRAO_BORDA, ILHA, TEMPO_TRAVADO } from './config.js';
-import { dentroDaIlha, pontoAreia } from './ilha.js';
+import { EMPURRAO_BORDA, TEMPO_TRAVADO } from './config.js';
+import { anguloDe, dentroDe, ilhaDe, pontoAreia } from './ilha.js';
 import { mundo } from './mundo.js';
 import { mioloDe, podeFicar, saidaDaBorda } from './espaco.js';
 
@@ -25,13 +25,14 @@ function planejarRota(a, alvo) {
   if (direto < 70) return [{ x: alvo.x, y: alvo.y }];
   const custoReto = custoSegmento(a, alvo);
   if (custoReto <= direto * 1.15) return [{ x: alvo.x, y: alvo.y }]; // caminho livre: vai reto
-  // Caminho pela areia: desce até a praia, contorna e sobe até o alvo
-  const angA = Math.atan2(a.y - ILHA.y, a.x - ILHA.x),
-    angB = Math.atan2(alvo.y - ILHA.y, alvo.x - ILHA.x);
+  // Caminho pela areia da ilha do agente: desce até a praia, contorna e sobe até o alvo
+  const ilha = ilhaDe(a);
+  const angA = anguloDe(ilha, a.x, a.y),
+    angB = anguloDe(ilha, alvo.x, alvo.y);
   const dif = Math.atan2(Math.sin(angB - angA), Math.cos(angB - angA));
   const passos = Math.max(1, Math.ceil(Math.abs(dif) / 0.2));
   const rota = [];
-  for (let i = 0; i <= passos; i++) rota.push(pontoAreia(angA + (dif * i) / passos));
+  for (let i = 0; i <= passos; i++) rota.push(pontoAreia(angA + (dif * i) / passos, ilha));
   rota.push({ x: alvo.x, y: alvo.y });
   let custoAreia = custoSegmento(a, rota[0]) + custoSegmento(rota[rota.length - 2], alvo);
   for (let i = 1; i < rota.length - 1; i++) custoAreia += Math.hypot(rota[i].x - rota[i - 1].x, rota[i].y - rota[i - 1].y);
@@ -81,8 +82,9 @@ export function mover(a, dx, dy, dt, velocidade = a.velocidade) {
   a.ancora.t += dt;
   if (a.fantasma > 0) a.fantasma -= dt;
   // Se estiver preso dentro de algo (ex.: plantaram em cima), deixa sair
-  const preso = a.fantasma > 0 || !podeFicar(a.x, a.y, a.raio);
-  const ok = (x, y) => podeFicar(x, y, a.raio) || (preso && dentroDaIlha(x, y, a.raio));
+  const ilha = ilhaDe(a);
+  const preso = a.fantasma > 0 || !podeFicar(a.x, a.y, a.raio, ilha);
+  const ok = (x, y) => podeFicar(x, y, a.raio, ilha) || (preso && dentroDe(ilha, x, y, a.raio));
   // Contornando um obstáculo: mantém o desvio por um instante para não ficar indo e voltando
   if (a.desvio && a.desvio.t > 0) {
     a.desvio.t -= dt;

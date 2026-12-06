@@ -1,7 +1,7 @@
-import { ILHA, MONTES, QTD_POR_MONTE, TEMPO_COLETAR, TEMPO_RECARGA_MONTE } from './config.js';
+import { MONTES, QTD_POR_MONTE, TEMPO_COLETAR, TEMPO_RECARGA_MONTE } from './config.js';
 import { entre, sortear } from './aleatorio.js';
 import { TOM, textoFlutuante } from './efeitos.js';
-import { dentroDaIlha } from './ilha.js';
+import { dentroDe, ilhaPrincipal } from './ilha.js';
 import { ganhar } from './inventario.js';
 import { mundo } from './mundo.js';
 import { pausado } from './pausas.js';
@@ -9,15 +9,15 @@ import { pausado } from './pausas.js';
 // ===================== Montes de barro e de pedra =====================
 // Cada monte tem 500 unidades. Um filho adulto por vez coleta 1 unidade a cada ação.
 // Quando zera, o monte fica esgotado por 60s e depois volta a ter 500.
-export function gerarMontes() {
+export function gerarMontes(ilha = ilhaPrincipal()) {
   for (const tipo of Object.keys(MONTES)) {
     const { raio } = MONTES[tipo];
     for (let i = 0; i < 300; i++) {
       const a = sortear() * Math.PI * 2,
-        d = ILHA.raio * entre(0.35, 0.65);
-      const x = ILHA.x + Math.cos(a) * d,
-        y = ILHA.y + Math.sin(a) * d;
-      if (!dentroDaIlha(x, y, 80)) continue;
+        d = ilha.raio * entre(0.35, 0.65);
+      const x = ilha.x + Math.cos(a) * d,
+        y = ilha.y + Math.sin(a) * d;
+      if (!dentroDe(ilha, x, y, 80)) continue;
       if (mundo.montes.some(m => Math.hypot(m.x - x, m.y - y) < 160)) continue;
       mundo.montes.push({ tipo, x, y, raio, restante: QTD_POR_MONTE, recarga: 0 });
       // tira as árvores que ficariam em cima do monte

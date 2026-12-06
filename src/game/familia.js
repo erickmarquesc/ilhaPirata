@@ -17,6 +17,7 @@ import { cabanaDaFamilia, entrarNaCabana, sairDaCabana, tarefaNaPorta } from './
 import { TOM, luzDivina, textoFlutuante } from './efeitos.js';
 import { lugarLivrePerto, podeFicar, podePlantarEm } from './espaco.js';
 import { estruturaDoTipo } from './estruturas.js';
+import { ilhaDe } from './ilha.js';
 import { cabeNoEstoque } from './inventario.js';
 import { tentarViagemDePesca } from './jangada.js';
 import { monteLivreParaColetar, tarefaColetar } from './montes.js';
@@ -71,8 +72,9 @@ function virarAdolescente(f) {
 }
 function nascerCrianca(mae) {
   mundo.contadorFilhos++;
-  const pos = lugarLivrePerto(mae.x, mae.y, 24);
+  const pos = lugarLivrePerto(mae.x, mae.y, 24, ilhaDe(mae));
   const c = novoAgente('crianca', pos.x, pos.y, {
+    ilha: mae.ilha,
     raio: 7,
     velocidade: 100,
     nome: nomeDoFilho(mundo.contadorFilhos),
@@ -141,7 +143,7 @@ function passear(a) {
   const ang = sortear() * Math.PI * 2,
     d = entre(30, 80);
   const p = { x: a.x + Math.cos(ang) * d, y: a.y + Math.sin(ang) * d };
-  if (podeFicar(p.x, p.y, a.raio)) a.destino = p;
+  if (podeFicar(p.x, p.y, a.raio, ilhaDe(a))) a.destino = p;
   a.espera = entre(1.5, 3);
 }
 function tentarPlantar(a) {

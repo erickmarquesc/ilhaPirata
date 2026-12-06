@@ -1,4 +1,4 @@
-import { ILHA, SEMENTES_TRIGO_INICIAIS } from './config.js';
+import { SEMENTES_TRIGO_INICIAIS } from './config.js';
 import { CONSTRUCOES } from './construcoes.js';
 import { cancelar } from './agentes.js';
 import { removerArvores } from './arvores.js';
@@ -15,7 +15,7 @@ import {
   requisitosOk,
   tempoDoNivel,
 } from './estruturas.js';
-import { raioIlha, pontoTerraPerto } from './ilha.js';
+import { anguloDe, ilhaPrincipal, pontoTerraPerto, raioIlha } from './ilha.js';
 import { estaNoMar, prepararJangada } from './jangada.js';
 import { ganhar, pagarObra, podePagarObra } from './inventario.js';
 import { mundo } from './mundo.js';
@@ -120,10 +120,11 @@ function novaEstrutura(id, p) {
   }
   if (c.vaiParaAgua) {
     // direção: do centro da ilha para fora, até sair da areia
-    const ang = Math.atan2(p.y - ILHA.y, p.x - ILHA.x);
+    const ilha = ilhaPrincipal(); // só se constrói na principal
+    const ang = anguloDe(ilha, p.x, p.y);
     const dist = raioIlha(ang) + c.raio + 14;
     est.praia = { x: p.x, y: p.y };
-    est.agua = { x: ILHA.x + Math.cos(ang) * dist, y: ILHA.y + Math.sin(ang) * dist };
+    est.agua = { x: ilha.x + Math.cos(ang) * dist, y: ilha.y + Math.sin(ang) * dist };
     est.empurrar = 0;
   }
   return est;

@@ -55,6 +55,15 @@ Refatoração pura. **O retrato do mundo ([retrato.test.js](../../src/game/__tes
 
 **Pronto quando:** retrato igual, `npm run lint` sem erro e todos os testes passando.
 
+**Como ficou (2026-12-06):** pronta, retrato igual nas 3 sementes.
+- `mundo.ilhas` nasce em `limparMundo` com a principal (`{ id: 'principal', tipo, x, y, raio, ondas }`), feita da `ILHA` e de `ONDAS_ILHA` (as ondas da costa saíram de `ilha.js` para o [config.js](../../src/game/config.js)). A principal é sempre `mundo.ilhas[0]`.
+- [ilha.js](../../src/game/ilha.js): `ilhaPrincipal()`, `ilhaPorId(id)`, `ilhaDe(a)` (a ilha do agente, ou a principal), `raioDe`, `dentroDe`, `ilhaEm`, `pontoNaCosta(ilha, ang, recuo)` e `anguloDe(ilha, x, y)`. As expansões só entram no raio da principal. `noMarProfundo` e `podeNavegar` continuam só com a principal: mudam na 1b.
+- `podeFicar`, `lugarLivrePerto` e `terraLivrePerto` recebem a ilha por último, com a principal de padrão. `mover` e `planejarRota` usam `ilhaDe(a)`.
+- `a.ilha` em todo agente e animal; a criança nasce na ilha da mãe e o filhote na da mãe dele.
+- `gerarArvores(qtd, ilha)` e `gerarMontes(ilha)` já recebem a ilha, para a 1b gerar as árvores das ilhas novas.
+- Os componentes não mudaram: continuam com a `ILHA` como origem da cena.
+- Teste novo: [ilha.test.js](../../src/game/__tests__/ilha.test.js), com uma segunda ilha de teste.
+
 ## Fase 1b — Mundo com várias ilhas
 
 ### 1. Mapa e ilhas

@@ -4,14 +4,13 @@ import {
   FIM_DO_MAR,
   FIM_DO_RASO,
   FOLGA_CARDUME_RASO,
-  ILHA,
   MUNDO,
   PESCA_NO_MAR,
   PESCA_NO_PROFUNDO,
   TEMPO_NOVO_CARDUME,
 } from './config.js';
 import { entre, sortear } from './aleatorio.js';
-import { dentroDaIlha, raioIlha } from './ilha.js';
+import { dentroDaIlha, ilhaPrincipal, raioIlha } from './ilha.js';
 import { mundo } from './mundo.js';
 
 // ===================== Cardumes =====================
@@ -49,7 +48,8 @@ function lugarNoMar(raio) {
   const min = raioIlha(ang) + FIM_DO_RASO + folga,
     max = raioIlha(ang) + FIM_DO_MAR - folga;
   const d = entre(min, max);
-  return { x: ILHA.x + Math.cos(ang) * d, y: ILHA.y + Math.sin(ang) * d };
+  const { x, y } = ilhaPrincipal();
+  return { x: x + Math.cos(ang) * d, y: y + Math.sin(ang) * d };
 }
 // O mar profundo vai até a borda do mapa: sorteia qualquer ponto e confere
 function lugarNoProfundo(raio) {

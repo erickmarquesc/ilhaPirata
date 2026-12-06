@@ -1,6 +1,6 @@
 import { CONSTRUCOES } from './construcoes.js';
-import { DISTANCIA_MIN_ARVORES, DISTANCIA_MIN_CONSTRUCAO, DISTANCIA_MIN_PLANTIO, FATOR_MIOLO, FATOR_PE, ILHA } from './config.js';
-import { dentroDaIlha, naGrama, raioIlha } from './ilha.js';
+import { DISTANCIA_MIN_ARVORES, DISTANCIA_MIN_CONSTRUCAO, DISTANCIA_MIN_PLANTIO, FATOR_MIOLO, FATOR_PE } from './config.js';
+import { anguloDe, dentroDaIlha, dentroDe, ilhaPrincipal, naGrama, pontoNaCosta } from './ilha.js';
 import { mundo } from './mundo.js';
 
 // ===================== Regras de espaço =====================
@@ -17,8 +17,9 @@ export function mioloDe(s) {
   return CONSTRUCOES[s.tipo]?.miolo ?? s.raio * FATOR_MIOLO;
 }
 
-export function podeFicar(x, y, raio) {
-  if (!dentroDaIlha(x, y, raio)) return false;
+// ilha: onde quem está em pé tem de ficar (sem ela, a principal)
+export function podeFicar(x, y, raio, ilha = ilhaPrincipal()) {
+  if (!dentroDe(ilha, x, y, raio)) return false;
   for (const t of mundo.arvores) if (Math.hypot(t.x - x, t.y - y) < colisaoArvore(t, raio)) return false;
   for (const s of mundo.estruturas) if (!s.area && Math.hypot(s.x - x, s.y - y) < mioloDe(s) + pe(raio)) return false;
   for (const m of mundo.montes) if (Math.hypot(m.x - x, m.y - y) < m.raio * 0.8 + raio * 0.5) return false;
@@ -119,25 +120,23 @@ export function arvoresAfetadas(id, p) {
       : Math.hypot(t.x - p.x, t.y - p.y) < c.raio + t.raio * 0.8,
   );
 }
-export function lugarLivrePerto(x, y, dist) {
+export function lugarLivrePerto(x, y, dist, ilha = ilhaPrincipal()) {
   for (let i = 0; i < 24; i++) {
     const ang = (i / 24) * Math.PI * 2;
     const px = x + Math.cos(ang) * dist,
       py = y + Math.sin(ang) * dist;
-    if (podeFicar(px, py, 10)) return { x: px, y: py };
+    if (podeFicar(px, py, 10, ilha)) return { x: px, y: py };
   }
   return { x, y: y + dist };
 }
 
 // Ponto livre em terra, perto da costa na direção de (x, y) (para quem desembarca)
-export function terraLivrePerto(x, y, deslocamento = 0) {
-  const ang0 = Math.atan2(y - ILHA.y, x - ILHA.x) + deslocamento;
+export function terraLivrePerto(x, y, deslocamento = 0, ilha = ilhaPrincipal()) {
+  const ang0 = anguloDe(ilha, x, y) + deslocamento;
   for (const off of [0, 0.04, -0.04, 0.08, -0.08, 0.14, -0.14, 0.2, -0.2]) {
     for (const recuo of [14, 24, 36]) {
-      const ang = ang0 + off,
-        r = raioIlha(ang) - recuo;
-      const p = { x: ILHA.x + Math.cos(ang) * r, y: ILHA.y + Math.sin(ang) * r };
-      if (podeFicar(p.x, p.y, 10)) return p;
+      const p = pontoNaCosta(ilha, ang0 + off, recuo);
+      if (podeFicar(p.x, p.y, 10, ilha)) return p;
     }
   }
   return null;
