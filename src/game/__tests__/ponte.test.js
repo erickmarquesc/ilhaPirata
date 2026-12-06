@@ -25,7 +25,7 @@ describe('ponte de terra', () => {
       expect(dentroDe(ilhaPrincipal(), concha.x, concha.y)).toBe(true);
       expect(ilhaEm(concha.x, concha.y)).toBe(ilhaPrincipal());
       expect(arvoresDaConcha.every(t => t.ilha === 'principal')).toBe(true);
-    }, 60000);
+    });
   }
 
   it('antes da ponte, ninguém chega à Concha a pé', () => {
@@ -56,6 +56,6 @@ describe('ponte de terra', () => {
       const la = pontoNaCosta(concha, anguloDe(concha, principal.x, principal.y) + Math.PI, 40);
       expect(chegou(la, 40)).toBe(true);
       expect(chegou({ x: principal.x + 20, y: principal.y + 20 }, 40)).toBe(true);
-    }, 60000);
+    });
   }
 });

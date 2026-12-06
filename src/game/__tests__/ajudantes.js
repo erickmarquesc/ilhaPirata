@@ -4,6 +4,7 @@ import { CUSTO_EXPANSAO, ILHA, MUNDO, NOME_MAE } from '../config.js';
 import { construirEm } from '../obras.js';
 import { TAREFAS_DA_EXPANSAO, expansaoPara, tarefaAterrar } from '../expansao.js';
 import { novoAgente } from '../agentes.js';
+import { prepararJangada } from '../jangada.js';
 import { CONSTRUCOES } from '../construcoes.js';
 import { lugarLivrePerto, podeConstruirEm } from '../espaco.js';
 import { estruturaDoTipo } from '../estruturas.js';
@@ -142,6 +143,33 @@ export function jogadorAleatorio(aleatorio) {
   };
 }
 
+// ===== Viagens de jangada (plano 12, fase 2) =====
+// Jangada na água, na frente da costa indicada
+export function jangadaEm(ilha, ang, nivel = 2) {
+  const p = pontoNaCosta(ilha, ang, -30);
+  const est = { tipo: 'jangada', x: p.x, y: p.y, raio: 22, nivel, empurrar: 1 };
+  prepararJangada(est);
+  mundo.estruturas.push(est);
+  return est;
+}
+export function filhoAdulto(ilha, perto) {
+  const pos = lugarLivrePerto(perto.x, perto.y, 30, ilha);
+  const f = novoAgente('adulto', pos.x, pos.y, { ilha: ilha.id, raio: 10, velocidade: 160, nome: 'Filho', espera: 0.5 });
+  mundo.agentes.push(f);
+  return f;
+}
+// Ilha principal com a jangada virada para o Fogo e dois filhos adultos ao lado dela.
+// Barro e pedra pausados: senão a obrigação dos adultos (os montes) vem antes das viagens.
+export function prontoParaViajar({ nivel = 2 } = {}) {
+  const principal = ilhaPrincipal(),
+    fogo = ilhaPorId('fogo');
+  const est = jangadaEm(principal, anguloDe(principal, fogo.x, fogo.y), nivel);
+  const praia = pontoNaCosta(principal, anguloDe(principal, fogo.x, fogo.y), 30);
+  const filhos = [filhoAdulto(principal, praia), filhoAdulto(principal, praia)];
+  Object.assign(mundo.pausas, { pedra: true, tijolo: true, carne: true, madeira: true });
+  return { est, filhos };
+}
+
 // ===== Ponte de terra =====
 const MAX_ATERROS = 12;
 
@@ -208,7 +236,7 @@ export function casarAMoca({ reformada = true } = {}) {
 
 // ===== Retrato do mundo =====
 // Resumo comparável do estado (posições arredondadas). Usado no teste de determinismo
-// e no teste de caracterização (retrato.test.js), que não pode mudar numa refatoração.
+// e no teste de caracterização (retrato.lento.test.js), que não pode mudar numa refatoração.
 const r = v => Math.round(v * 100) / 100;
 const lugar = o => [r(o.x), r(o.y)];
 

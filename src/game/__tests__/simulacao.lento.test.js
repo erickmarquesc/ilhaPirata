@@ -58,7 +58,7 @@ describe('simulação de 5 minutos', () => {
     simular(1);
   }, 60000);
 
-  // A ilha povoada sem a ponte é o cenário do retrato (retrato.test.js); aqui ela vem com a ponte
+  // A ilha povoada sem a ponte é o cenário do retrato (retrato.lento.test.js); aqui ela vem com a ponte
   // Plano 12, fase 3: a Concha ligada pela ponte, a nora grávida e o filho casado chamando para
   // namorar de tempos em tempos (os netos nascem e crescem durante a partida)
   it.each(SEMENTES)(

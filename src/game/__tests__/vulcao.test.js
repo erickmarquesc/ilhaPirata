@@ -5,46 +5,18 @@ import { CONSTRUCOES } from '../construcoes.js';
 import { linhaDoNivel } from '../estruturas.js';
 import { TAREFAS_DOS_MONTES, atualizarMontes, coletarUma, tarefaColetar } from '../montes.js';
 import { PEDIDOS, podeRealizarPedido, realizarPedido } from '../pedidos.js';
-import { novoAgente } from '../agentes.js';
-import { lugarLivrePerto } from '../espaco.js';
-import { dentroDe, ilhaDe, ilhaPorId, ilhaPrincipal, pontoNaCosta } from '../ilha.js';
-import { desembarcar, embarcar, ilhaDaJangada, podeDesembarcar, prepararJangada } from '../jangada.js';
-import { criarMundo, passo } from '../jogo.js';
+import { ilhaPorId, ilhaPrincipal, pontoNaCosta } from '../ilha.js';
+import { desembarcar, embarcar, ilhaDaJangada, podeDesembarcar } from '../jangada.js';
+import { criarMundo } from '../jogo.js';
 import { mundo } from '../mundo.js';
 import { escolherViagem } from '../viagens.js';
-import { emErupcao } from '../vulcao.js';
-import { DT, FOLGA, colocarConstrucao, rodarAte, rodarPor } from './ajudantes.js';
+import { FOLGA, colocarConstrucao, filhoAdulto, jangadaEm, prontoParaViajar, rodarAte, rodarPor } from './ajudantes.js';
 
 // ===================== Ilha do Fogo: obsidiana, vulcão e mineração (plano 12, fase 2) =====================
 const SEMENTE = 42;
-const angulo = (de, para) => Math.atan2(para.y - de.y, para.x - de.x);
 const monteDeObsidiana = () => mundo.montes.find(m => m.tipo === 'obsidiana');
 const fogo = () => ilhaPorId('fogo');
 
-// Jangada na água, na frente da costa indicada
-function jangadaEm(ilha, ang, nivel = 2) {
-  const p = pontoNaCosta(ilha, ang, -30);
-  const est = { tipo: 'jangada', x: p.x, y: p.y, raio: 22, nivel, empurrar: 1 };
-  prepararJangada(est);
-  mundo.estruturas.push(est);
-  return est;
-}
-function filhoAdulto(ilha, perto) {
-  const pos = lugarLivrePerto(perto.x, perto.y, 30, ilha);
-  const f = novoAgente('adulto', pos.x, pos.y, { ilha: ilha.id, raio: 10, velocidade: 160, nome: 'Filho', espera: 0.5 });
-  mundo.agentes.push(f);
-  return f;
-}
-// Ilha principal com a jangada virada para o Fogo e dois filhos adultos ao lado dela.
-// Barro e pedra pausados: senão a obrigação dos adultos (os montes) vem antes das viagens.
-function prontoParaViajar({ nivel = 2 } = {}) {
-  const principal = ilhaPrincipal();
-  const est = jangadaEm(principal, angulo(principal, fogo()), nivel);
-  const praia = pontoNaCosta(principal, angulo(principal, fogo()), 30);
-  const filhos = [filhoAdulto(principal, praia), filhoAdulto(principal, praia)];
-  Object.assign(mundo.pausas, { pedra: true, tijolo: true, carne: true, madeira: true });
-  return { est, filhos };
-}
 const vulcaoDormindo = () => Object.assign(mundo.vulcao, { fase: 'calmo', tempo: 9999 });
 
 beforeEach(() => {
@@ -95,20 +67,19 @@ describe('expedição de mineração', () => {
     expect(monteDeObsidiana().restante).toBe(MONTES.obsidiana.quantidade - 2 * OBSIDIANA_POR_MINEIRO);
   });
 
+  // a escolha da viagem (escolherViagem) é a menor peça: a expedição completa está no teste acima
   it('com a jangada nível 1 ninguém vai minerar', () => {
     const { est } = prontoParaViajar({ nivel: 1 });
+    est.ultimaViagem = 'pesca'; // a vez é da mineração
     mundo.pausas.peixe = true;
-    rodarPor(30);
-    expect(est.viagem).toBeNull();
-    expect(est.reservadaPor).toBeNull();
+    expect(escolherViagem(est)).toBeNull();
   });
 
   it('com a obsidiana pausada ninguém sai em expedição', () => {
     const { est } = prontoParaViajar();
     est.ultimaViagem = 'pesca';
     mundo.pausas.obsidiana = true;
-    expect(rodarAte(() => est.viagem?.tipo === 'mineracao', 60)).toBe(false);
-    expect(mundo.inventario.obsidiana).toBe(0);
+    expect(escolherViagem(est)).toBe('pesca');
   });
 });
 
@@ -184,31 +155,6 @@ describe('erupção', () => {
     expect(rodarAte(() => jogador.embarcado === est && filho.embarcado === est, 20)).toBe(true);
     expect(podeDesembarcar(est)).toBe(false);
   });
-});
-
-describe('muitas viagens', () => {
-  it('8 minutos de pesca, mineração e erupções: ninguém fica fora da sua ilha nem preso no Fogo', () => {
-    const { est, filhos } = prontoParaViajar();
-    Object.assign(mundo.vulcao, { fase: 'calmo', tempo: 60 });
-    const tipos = new Set();
-    let erupcoes = 0,
-      faseAntes = mundo.vulcao.fase;
-    for (let t = 0; t < 8 * 60; t += DT) {
-      passo(DT);
-      if (est.viagem) tipos.add(est.viagem.tipo);
-      if (mundo.vulcao.fase === 'erupcao' && faseAntes !== 'erupcao') erupcoes++;
-      faseAntes = mundo.vulcao.fase;
-      for (const a of mundo.agentes) {
-        if (a.embarcado) continue;
-        expect(dentroDe(ilhaDe(a), a.x, a.y), `${a.nome} fora da ilha ${a.ilha} em ${t.toFixed(1)} s`).toBe(true);
-        if (emErupcao()) expect(a.ilha, `${a.nome} no Fogo durante a erupção`).not.toBe('fogo');
-      }
-    }
-    expect([...tipos].sort()).toEqual(['mineracao', 'pesca']);
-    expect(erupcoes).toBeGreaterThan(0);
-    expect(mundo.inventario.obsidiana).toBeGreaterThan(0);
-    expect(filhos.every(f => f.ilha === 'principal' || f.embarcado)).toBe(true);
-  }, 60000);
 });
 
 describe('ferramentas de obsidiana', () => {

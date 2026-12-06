@@ -161,7 +161,7 @@ export default Carta;                           // ← 5. só o pai é exportado
 ## 8. Testes
 
 - `npm test` roda os testes de **unidade** (`*.test.js`), para o dia a dia. `npm run test:tudo` roda também os de **integração** (`*.lento.test.js`), e é o que o CI usa. `npm run test:cobertura` mede a cobertura da engine, só para consulta (não barra o CI).
-- **Retrato** ([retrato.test.js](../src/game/__tests__/retrato.test.js)): grava como o mundo termina depois de 3 minutos de partida, com 3 sementes. **Uma refatoração não pode mudar o retrato.** Se uma mudança de regra mudar, confira o diff, atualize com `npx vitest run -u` e explique no PR o que mudou e por quê.
+- **Retrato** ([retrato.lento.test.js](../src/game/__tests__/retrato.lento.test.js)): grava como o mundo termina depois de 3 minutos de partida, com 3 sementes. **Uma refatoração não pode mudar o retrato.** Se uma mudança de regra mudar, confira o diff, atualize com `npm run test:tudo -- -u` e explique no PR o que mudou e por quê.
 - Regra nova do jogo vem com teste de unidade da regra.
 
 Como escrever um teste (plano 16):
