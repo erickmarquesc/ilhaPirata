@@ -3,6 +3,7 @@
 Jogo de sobrevivência numa ilha, em 3D low-poly, feito com **Vite + React + Tailwind CSS +
 React Three Fiber (three.js)**.
 📖 **Documentação:** [docs/fluxograma.html](docs/fluxograma.html) — fluxograma de recursos, personagens, fluxos e tempos do jogo (abra no navegador).
+📐 **Padrões do código:** [docs/padroes.md](docs/padroes.md) — camadas da engine, tarefas, avisos, nomes, testes e processo.
 
 ```bash
 npm install
