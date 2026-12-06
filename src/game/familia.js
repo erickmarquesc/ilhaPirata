@@ -19,13 +19,13 @@ import { lugarLivrePerto, podeFicar, podePlantarEm } from './espaco.js';
 import { estruturaDoTipo } from './estruturas.js';
 import { ilhaDe } from './ilha.js';
 import { cabeNoEstoque } from './inventario.js';
-import { tentarViagemDePesca } from './jangada.js';
 import { monteLivreParaColetar, tarefaColetar } from './montes.js';
 import { mundo } from './mundo.js';
 import { algumaPausa, pausado } from './pausas.js';
 import { executar, iniciarTarefa, rendimentoDe, rotuloDaTarefa } from './tarefas.js';
 import { cuidarDoCampo } from './trigo.js';
 import { atualizarInventario } from './ui.js';
+import { tentarViagem } from './viagens.js';
 
 // ===================== Família =====================
 // Para namorar (e ter filhos) o casal precisa da cabana pronta
@@ -180,7 +180,7 @@ function escolherTarefa(a) {
     }
   }
   // Filhos adultos: com outro irmão adulto, pegam a jangada para pescar
-  if (a.tipo === 'adulto' && tentarViagemDePesca(a)) return;
+  if (a.tipo === 'adulto' && tentarViagem(a)) return;
   // Adolescente e adulto caçam (a criança só planta)
   if ((a.tipo === 'adolescente' || a.tipo === 'adulto') && !pausado('carne')) {
     const presa = presaMaisProxima(a);

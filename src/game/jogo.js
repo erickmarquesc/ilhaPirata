@@ -16,6 +16,7 @@ import { TAREFAS_DA_FAMILIA, atualizarFamiliar } from './familia.js';
 import { TAREFAS_DA_FOGUEIRA, atualizarPedidosDeComida } from './fogueira.js';
 import { TAREFAS_DA_JANGADA, alternarEmbarque, atualizarEstruturas, navegar } from './jangada.js';
 import { atualizarFavor } from './oferenda.js';
+import { atualizarViagem } from './viagens.js';
 import { limparMundo, mundo, notificar } from './mundo.js';
 import { TAREFAS_DAS_OBRAS, construirEm } from './obras.js';
 import { executar, iniciarTarefa, registrarTarefas } from './tarefas.js';
@@ -94,7 +95,7 @@ export function centralizarCamera() {
 export function atualizar(dt) {
   atualizarChuva(dt);
   atualizarArvores(dt);
-  atualizarEstruturas(dt);
+  atualizarEstruturas(dt, atualizarViagem);
 
   const { jogador } = mundo;
   if (jogador.embarcado) navegar(dt);

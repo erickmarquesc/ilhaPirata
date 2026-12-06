@@ -1,18 +1,17 @@
-import { DESCANSO_VIAGEM, NIVEL_MAR_PROFUNDO, PEIXES_POR_PESCA, PESCAS_POR_VIAGEM, TEMPO_EMPURRAR, VELOCIDADE_JANGADA } from './config.js';
+import { NIVEL_MAR_PROFUNDO, TEMPO_EMPURRAR, VELOCIDADE_JANGADA } from './config.js';
 import { cancelar } from './agentes.js';
-import { chovendo } from './chuva.js';
-import { cardumeMaisProximo, cardumeSob, pescaDe, removerCardume } from './cardumes.js';
+import { cardumeSob, pescaDe, removerCardume } from './cardumes.js';
 import { TOM, textoFlutuante } from './efeitos.js';
 import { emObra, estruturaDoTipo } from './estruturas.js';
 import { terraLivrePerto } from './espaco.js';
-import { anguloDe, frenteDaAbertura, ilhaEm, ilhaMaisPerto, ilhaPrincipal, noMarProfundo, podeNavegar, pontoTerraPerto } from './ilha.js';
+import { anguloDe, frenteDaAbertura, ilhaEm, ilhaMaisPerto, noMarProfundo, podeNavegar, pontoTerraPerto } from './ilha.js';
 import { cabeNoEstoque, ganhar } from './inventario.js';
 import { mundo } from './mundo.js';
-import { pausado } from './pausas.js';
 import { iniciarTarefa } from './tarefas.js';
 import { atualizarInventario, definirModo } from './ui.js';
 
 // ===================== Jangada: tripulação, navegação e pesca =====================
+// As viagens que os filhos fazem sozinhos ficam em viagens.js.
 // A jangada só navega com DOIS adultos: o pai + um filho adulto, ou dois filhos adultos.
 // est.tripulacao: quem está a bordo | est.reservadaPor: 'jogador' ou 'filhos'
 export function jangadaNaAgua(est) {
@@ -59,13 +58,13 @@ export function adultosLivres(est, excluir = []) {
 function vindoEmbarcar(est) {
   return mundo.agentes.filter(a => a.tarefa && a.tarefa.tipo === 'embarcar' && a.tarefa.estrutura === est);
 }
-function mandarEmbarcar(a, est) {
+export function mandarEmbarcar(a, est) {
   cancelar(a);
   const p = pontoTerraPerto(est.x, est.y, ilhaDaJangada(est));
   iniciarTarefa(a, { tipo: 'embarcar', estrutura: est, x: p.x, y: p.y, raio: 4 });
 }
 // Garante que alguém está a caminho para completar os dois adultos
-function chamarTripulante(est) {
+export function chamarTripulante(est) {
   if (est.tripulacao.length + vindoEmbarcar(est).length >= 2) return true;
   const livres = adultosLivres(est);
   if (!livres.length) return false;
@@ -82,7 +81,7 @@ export function embarcar(a, est) {
   if (est.tripulacao.length === 2) textoFlutuante(est.x, est.y - 60, 'Zarpando! ⛵', TOM.mar);
   if (a === mundo.jogador) definirModo(null);
 }
-function desembarcarTodos(est) {
+export function desembarcarTodos(est) {
   const ilha = ilhaDaJangada(est);
   est.tripulacao.forEach((m, i) => {
     const p = terraLivrePerto(est.x, est.y, i * 0.06, ilha) || terraLivrePerto(est.x, est.y, 0, ilha) || pontoTerraPerto(est.x, est.y, ilha);
@@ -126,22 +125,6 @@ export function alternarEmbarque() {
     const j = estruturaDoTipo('jangada');
     if (j) irEmbarcar(j);
   }
-}
-
-// ----- Filhos adultos saem sozinhos para pescar -----
-export function tentarViagemDePesca(a) {
-  const est = estruturaDoTipo('jangada');
-  if (!est || !jangadaLivre(est) || est.descansoViagem > 0 || pausado('peixe') || chovendo()) return false;
-  if (!mundo.cardumes.some(c => c.peixes > 0)) return false;
-  if (!cabeNoEstoque(PEIXES_POR_PESCA)) return false; // estoque cheio: nem saem
-  if (a.ilha !== ilhaDaJangada(est).id) return false; // a jangada está em outra ilha
-  const outros = adultosLivres(est, [a]);
-  if (!outros.length) return false; // precisa de dois adultos
-  est.reservadaPor = 'filhos';
-  est.viagem = null;
-  mandarEmbarcar(a, est);
-  mandarEmbarcar(outros[0], est);
-  return true;
 }
 
 // ----- Movimento no mar -----
@@ -233,31 +216,6 @@ export function navegar(dt) {
 }
 
 // ----- Atualização da jangada (a cada quadro) -----
-function viagemDosFilhos(est, dt) {
-  if (!est.viagem) est.viagem = { fase: 'ir', pescas: 0 };
-  const v = est.viagem;
-  if (v.pescas >= PESCAS_POR_VIAGEM || !cabeNoEstoque(PEIXES_POR_PESCA) || pausado('peixe') || chovendo()) v.fase = 'voltar';
-  if (v.fase === 'ir') {
-    const alvo = cardumeMaisProximo(est, podeIrAoMarProfundo(est));
-    if (!alvo) v.fase = 'voltar';
-    else if (Math.hypot(alvo.x - est.x, alvo.y - est.y) < 8)
-      v.fase = 'pescar'; // chega no meio do cardume
-    else rumoPara(est, alvo, dt);
-  } else if (v.fase === 'pescar') {
-    if (!cardumeSob(est)) v.fase = 'ir';
-  } else if (v.fase === 'voltar') {
-    // a viagem sempre volta para casa, a ilha principal
-    const casa = ilhaPrincipal();
-    if (ilhaDaJangada(est) === casa && podeDesembarcar(est)) {
-      textoFlutuante(est.x, est.y - 60, 'Os filhos voltaram da pesca!', TOM.mar);
-      desembarcarTodos(est);
-      est.descansoViagem = DESCANSO_VIAGEM;
-    } else {
-      rumoPara(est, pontoTerraPerto(est.x, est.y, casa), dt);
-    }
-  }
-}
-
 function pescar(est, dt) {
   // Pesca: dois adultos a bordo, jangada parada em cima de um cardume
   // (cardume do mar profundo: mais peixe por pesca e mais rápido, ver pescaDe)
@@ -281,7 +239,7 @@ function pescar(est, dt) {
   atualizarInventario();
 }
 
-function atualizarJangada(est, dt) {
+function atualizarJangada(est, dt, pilotarViagem) {
   const { jogador } = mundo;
   prepararJangada(est);
   if (est.descansoViagem > 0) est.descansoViagem -= dt;
@@ -290,12 +248,8 @@ function atualizarJangada(est, dt) {
   if (est.reservadaPor === 'jogador' && !jogador.embarcado && !(jogador.tarefa && jogador.tarefa.estrutura === est)) {
     desembarcarTodos(est);
   }
-  if (est.reservadaPor === 'filhos' && est.tripulacao.length < 2 && !chamarTripulante(est)) {
-    desembarcarTodos(est);
-  }
-
-  // Viagem automática dos filhos
-  if (est.reservadaPor === 'filhos' && est.tripulacao.length === 2) viagemDosFilhos(est, dt);
+  // Viagem automática dos filhos: quem pilota é viagens.js (recebido do jogo.js, ver atualizarEstruturas)
+  if (est.reservadaPor === 'filhos') pilotarViagem(est, dt);
 
   pescar(est, dt);
   est.moveu = false;
@@ -330,10 +284,12 @@ function atualizarRumo(est) {
   }
 }
 
-export function atualizarEstruturas(dt) {
+// pilotarViagem(est, dt): a viagem dos filhos (viagens.js). Chega por parâmetro porque as viagens
+// ficam acima da jangada nas camadas, e precisa rodar aqui, entre as reservas e a pesca.
+export function atualizarEstruturas(dt, pilotarViagem = () => {}) {
   for (const est of mundo.estruturas) {
     if (est.tipo === 'jangada') atualizarRumo(est);
-    if (est.tipo === 'jangada' && jangadaNaAgua(est)) atualizarJangada(est, dt);
+    if (est.tipo === 'jangada' && jangadaNaAgua(est)) atualizarJangada(est, dt, pilotarViagem);
     if (est.empurrar !== undefined && est.empurrar < 1) empurrarParaAgua(est, dt);
   }
 }
