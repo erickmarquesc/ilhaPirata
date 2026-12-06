@@ -1,5 +1,4 @@
 import { CONSTRUCOES } from './construcoes.js';
-import { gastarRecursos, temRecursos } from './inventario.js';
 import { mundo, notificar } from './mundo.js';
 
 // ===================== Modo dev (só no npm run dev) =====================
@@ -15,14 +14,6 @@ export function alternarDev() {
   if (!import.meta.env.DEV) return;
   mundo.dev = !mundo.dev;
   notificar();
-}
-
-// Custo de obra: no modo dev, sempre dá para pagar e não gasta nada
-export function podePagarObra(custo) {
-  return devAtivo() || temRecursos(custo);
-}
-export function pagarObra(custo) {
-  if (!devAtivo()) gastarRecursos(custo);
 }
 
 // Troca o nível de uma construção já construída (sem obra nem custo)

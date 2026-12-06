@@ -13,7 +13,7 @@ import { capacidadeDoEstoque, totalNoEstoque } from '../inventario.js';
 import { clicar, criarMundo, passo, teclaPressionada } from '../jogo.js';
 import { mundo } from '../mundo.js';
 import { oferecerEspeto, podeOferecer } from '../oferenda.js';
-import { PEDIDOS } from '../pedidos.js';
+import { PEDIDOS, realizarPedido } from '../pedidos.js';
 import { fecharConquista } from '../ui.js';
 
 // ===================== Ajudantes dos testes =====================
@@ -61,7 +61,7 @@ function construirPeloJogo(id, aleatorio) {
 }
 function pedir(id, custo) {
   Object.assign(mundo.inventario, custo);
-  PEDIDOS[id].realizar(id);
+  realizarPedido(id);
 }
 // Filho já crescido, como nascerCrianca + virarAdolescente/virarAdulto (familia.js)
 const FASES = { crianca: { raio: 7, velocidade: 100 }, adolescente: { raio: 9, velocidade: 140 }, adulto: { raio: 10, velocidade: 160 } };
@@ -96,7 +96,7 @@ export function jogadorAleatorio(aleatorio) {
       if (PEDIDOS.chuva.disponivel()) {
         mundo.inventario.madeira = Math.max(mundo.inventario.madeira, 20);
         mundo.inventario.sementes = Math.max(mundo.inventario.sementes, 2);
-        if (totalNoEstoque() <= capacidadeDoEstoque()) PEDIDOS.chuva.realizar('chuva');
+        if (totalNoEstoque() <= capacidadeDoEstoque()) realizarPedido('chuva');
       }
     }
     if (t < proxima) return;

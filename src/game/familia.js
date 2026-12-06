@@ -17,15 +17,14 @@ import { cabanaDaFamilia, entrarNaCabana, sairDaCabana, tarefaNaPorta } from './
 import { textoFlutuante, luzDivina } from './efeitos.js';
 import { lugarLivrePerto, podeFicar, podePlantarEm } from './espaco.js';
 import { estruturaDoTipo } from './estruturas.js';
-import { cabeNoEstoque, gastarRecursos, temRecursos } from './inventario.js';
+import { cabeNoEstoque } from './inventario.js';
 import { tentarViagemDePesca } from './jangada.js';
 import { monteLivreParaColetar, tarefaColetar } from './montes.js';
 import { mundo } from './mundo.js';
-import { PEDIDOS } from './pedidos.js';
 import { algumaPausa, pausado } from './pausas.js';
 import { executar, iniciarTarefa, rendimentoDe, rotuloDaTarefa } from './tarefas.js';
 import { cuidarDoCampo } from './trigo.js';
-import { atualizarInventario, fecharPainel } from './ui.js';
+import { atualizarInventario } from './ui.js';
 
 // ===================== Família =====================
 // Para namorar (e ter filhos) o casal precisa da cabana pronta
@@ -41,11 +40,8 @@ export function namorar() {
   iniciarTarefa(jogador, tarefaNaPorta('namorar', cabanaDaFamilia()));
 }
 
-export function pedirEsposa(id) {
-  const p = PEDIDOS[id];
-  const totem = estruturaDoTipo('totem');
-  if (!totem || !p.disponivel() || !temRecursos(p.custo)) return;
-  gastarRecursos(p.custo);
+// Pedido do Totem da Vida (ver pedidos.js): a esposa aparece perto do totem
+export function chegadaDaEsposa(totem) {
   const pos = lugarLivrePerto(totem.x, totem.y, 38);
   mundo.esposa = novoAgente('esposa', pos.x, pos.y, {
     nome: NOME_MAE,
@@ -59,8 +55,6 @@ export function pedirEsposa(id) {
   mundo.agentes.push(mundo.esposa);
   luzDivina(pos.x, pos.y);
   textoFlutuante(totem.x, totem.y - 90, 'Os deuses atenderam!', '#fff3b0');
-  atualizarInventario();
-  fecharPainel();
 }
 
 function virarAdulto(f) {

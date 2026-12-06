@@ -2,7 +2,7 @@ import { ILHA, SEMENTES_TRIGO_INICIAIS } from './config.js';
 import { CONSTRUCOES } from './construcoes.js';
 import { cancelar } from './agentes.js';
 import { removerArvores } from './arvores.js';
-import { devAtivo, pagarObra, podePagarObra } from './dev.js';
+import { devAtivo } from './dev.js';
 import { textoFlutuante } from './efeitos.js';
 import { arvoresAfetadas, podeConstruirEm } from './espaco.js';
 import {
@@ -17,7 +17,7 @@ import {
 } from './estruturas.js';
 import { raioIlha, pontoTerraPerto } from './ilha.js';
 import { estaNoMar, prepararJangada } from './jangada.js';
-import { ganhar } from './inventario.js';
+import { ganhar, pagarObra, podePagarObra } from './inventario.js';
 import { mundo } from './mundo.js';
 import { iniciarTarefa } from './tarefas.js';
 import { criarCanteiros } from './trigo.js';

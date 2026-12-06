@@ -1,6 +1,6 @@
 import { CONSTRUCOES } from './construcoes.js';
-import { DISTANCIA_MIN_ARVORES, DISTANCIA_MIN_CONSTRUCAO, DISTANCIA_MIN_PLANTIO, FATOR_MIOLO, FATOR_PE } from './config.js';
-import { dentroDaIlha, naGrama } from './ilha.js';
+import { DISTANCIA_MIN_ARVORES, DISTANCIA_MIN_CONSTRUCAO, DISTANCIA_MIN_PLANTIO, FATOR_MIOLO, FATOR_PE, ILHA } from './config.js';
+import { dentroDaIlha, naGrama, raioIlha } from './ilha.js';
 import { mundo } from './mundo.js';
 
 // ===================== Regras de espaço =====================
@@ -127,4 +127,18 @@ export function lugarLivrePerto(x, y, dist) {
     if (podeFicar(px, py, 10)) return { x: px, y: py };
   }
   return { x, y: y + dist };
+}
+
+// Ponto livre em terra, perto da costa na direção de (x, y) (para quem desembarca)
+export function terraLivrePerto(x, y, deslocamento = 0) {
+  const ang0 = Math.atan2(y - ILHA.y, x - ILHA.x) + deslocamento;
+  for (const off of [0, 0.04, -0.04, 0.08, -0.08, 0.14, -0.14, 0.2, -0.2]) {
+    for (const recuo of [14, 24, 36]) {
+      const ang = ang0 + off,
+        r = raioIlha(ang) - recuo;
+      const p = { x: ILHA.x + Math.cos(ang) * r, y: ILHA.y + Math.sin(ang) * r };
+      if (podeFicar(p.x, p.y, 10)) return p;
+    }
+  }
+  return null;
 }

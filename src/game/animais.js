@@ -3,13 +3,12 @@ import { entre, escolher, sortear } from './aleatorio.js';
 import { cancelar, liberarAlvo } from './agentes.js';
 import { luzDivina, textoFlutuante } from './efeitos.js';
 import { lugarLivrePerto, podeFicar } from './espaco.js';
-import { abrigoDe, carneDe, estruturaDoTipo, limiteEspecie } from './estruturas.js';
-import { ganhar, gastarRecursos, temRecursos } from './inventario.js';
+import { abrigoDe, carneDe, limiteEspecie } from './estruturas.js';
+import { ganhar } from './inventario.js';
 import { mover } from './movimento.js';
 import { mundo } from './mundo.js';
-import { PEDIDOS } from './pedidos.js';
 import { iniciarTarefa } from './tarefas.js';
-import { atualizarInventario, fecharPainel } from './ui.js';
+import { atualizarInventario } from './ui.js';
 
 // ===================== Animais =====================
 // reprodutor: animal enviado pelos deuses (o casal). Não pode ser caçado.
@@ -57,13 +56,9 @@ export function especiesIncompletas() {
   });
 }
 
-export function pedirAnimal(id) {
-  const p = PEDIDOS[id];
-  const totem = estruturaDoTipo('totem');
-  const opcoes = especiesIncompletas();
-  if (!totem || !opcoes.length || !temRecursos(p.custo)) return;
-  gastarRecursos(p.custo);
-  const especie = escolher(opcoes);
+// Pedido do Totem da Vida (ver pedidos.js): vem o animal que falta num casal
+export function enviarAnimal(totem) {
+  const especie = escolher(especiesIncompletas());
   const c = casal(especie);
   // Nunca duas fêmeas ou dois machos: vem o sexo que falta
   const sexo = c.f ? 'm' : c.m ? 'f' : escolher(['f', 'm']);
@@ -72,8 +67,6 @@ export function pedirAnimal(id) {
   mundo.animais.push(an);
   luzDivina(pos.x, pos.y);
   textoFlutuante(totem.x, totem.y - 90, `Os deuses enviaram ${sexo === 'f' ? 'uma' : 'um'} ${nomeAnimal(an).toLowerCase()}!`, '#fff3b0');
-  atualizarInventario();
-  fecharPainel();
 }
 
 export function animalEm(p) {

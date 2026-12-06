@@ -1,4 +1,5 @@
 import { ESTOQUE_BASE, ESTOQUE_POR_NIVEL_MOINHO } from './config.js';
+import { devAtivo } from './dev.js';
 import { estruturaDoTipo } from './estruturas.js';
 import { mundo } from './mundo.js';
 
@@ -11,6 +12,13 @@ export function gastarRecursos(custo) {
     mundo.inventario[r] -= q;
     piscar(r);
   }
+}
+// Custo de obra: no modo dev, sempre dá para pagar e não gasta nada
+export function podePagarObra(custo) {
+  return devAtivo() || temRecursos(custo);
+}
+export function pagarObra(custo) {
+  if (!devAtivo()) gastarRecursos(custo);
 }
 // Ganhos nunca passam da capacidade do estoque (as tarefas já checam antes, com cabeNoEstoque)
 export function ganhar(recurso, qtd) {

@@ -1,4 +1,5 @@
 import {
+  ARVORES_POR_CHUVA,
   FATOR_ARVORE_CHUVA,
   ILHA,
   MADEIRA_POR_ARVORE,
@@ -11,8 +12,8 @@ import {
 import { entre, sortear } from './aleatorio.js';
 import { ritmoDasPlantas } from './chuva.js';
 import { textoFlutuante } from './efeitos.js';
-import { motivoNaoPlantar } from './espaco.js';
-import { dentroDaIlha } from './ilha.js';
+import { motivoNaoPlantar, podePlantarEm } from './espaco.js';
+import { dentroDaIlha, raioIlha } from './ilha.js';
 import { ganhar } from './inventario.js';
 import { mundo } from './mundo.js';
 
@@ -56,6 +57,20 @@ export function gerarArvores(qtd) {
     if (Math.hypot(x - ILHA.x, y - ILHA.y) < 60) continue;
     if (arvores.some(t => Math.hypot(t.x - x, t.y - y) < 70)) continue;
     arvores.push(novaArvore(x, y, true));
+  }
+}
+
+// Mudas de árvore da chuva em lugares sorteados da grama
+export function brotarArvoresDaChuva() {
+  let brotaram = 0;
+  for (let i = 0; i < 400 && brotaram < ARVORES_POR_CHUVA; i++) {
+    const ang = sortear() * Math.PI * 2,
+      d = Math.sqrt(sortear()) * raioIlha(ang);
+    const p = { x: ILHA.x + Math.cos(ang) * d, y: ILHA.y + Math.sin(ang) * d };
+    if (!podePlantarEm(p)) continue;
+    mundo.arvores.push(novaArvore(p.x, p.y, false, 'chuva'));
+    textoFlutuante(p.x, p.y - 20, '🌱', '#9ff0e0');
+    brotaram++;
   }
 }
 
