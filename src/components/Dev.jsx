@@ -1,11 +1,12 @@
 import { CONSTRUCOES } from '../game/construcoes.js';
-import { alternarDev, definirNivel, definirNivelDeTodas } from '../game/dev.js';
+import { alternarColisao, alternarDev, definirNivel, definirNivelDeTodas, mostrandoColisao } from '../game/dev.js';
 import { estruturaDoTipo, nivelMaximo } from '../game/estruturas.js';
 import { useMundo } from '../hooks/useMundo.js';
 import { Painel } from './ui/index.js';
 
 // Botão "dev" no canto inferior direito (só no npm run dev, ver game/dev.js).
-// Ligado: obras liberadas, sem custo e na hora, e o painel troca o nível das construções.
+// Ligado: obras liberadas, sem custo e na hora; o painel troca o nível das construções
+// e mostra os círculos de colisão no chão.
 function BotaoNivel({ ativo, desabilitado, onClick, children }) {
   return (
     <button
@@ -34,6 +35,28 @@ function Niveis({ atual, onEscolher, desabilitado = false }) {
   );
 }
 
+// Liga e desliga os círculos de colisão (também pela tecla K)
+function LinhaColisao() {
+  const ligado = mostrandoColisao();
+  return (
+    <div className="mt-2 flex items-center justify-between gap-2 border-b border-white/20 pb-2 text-[13px]">
+      <span title="Vermelho bloqueia, amarelo só empurra, branco é o pé de quem anda">
+        Colisão <span className="font-mono opacity-60">(K)</span>
+      </span>
+      <button
+        type="button"
+        onClick={alternarColisao}
+        className={[
+          'cursor-pointer rounded border px-2 py-0.5 text-xs',
+          ligado ? 'border-obra bg-obra font-semibold text-[#1b1b1b]' : 'border-white/40 bg-transparent text-white',
+        ].join(' ')}
+      >
+        {ligado ? 'ligada' : 'desligada'}
+      </button>
+    </div>
+  );
+}
+
 function PainelDev({ semente }) {
   return (
     <Painel className="mb-2 w-[290px]">
@@ -44,6 +67,7 @@ function PainelDev({ semente }) {
       <div className="mt-1 text-[13px]" title="Abra com ?semente=… para repetir este mapa">
         Semente: <span className="font-mono select-all">{semente}</span>
       </div>
+      <LinhaColisao />
       <div className="mt-2 flex items-center justify-between gap-2 border-b border-white/20 pb-2 text-[13px]">
         <span className="font-semibold">Todas</span>
         <Niveis atual={null} onEscolher={definirNivelDeTodas} />
