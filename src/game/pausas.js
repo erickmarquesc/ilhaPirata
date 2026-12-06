@@ -12,6 +12,7 @@ export const PAUSAVEIS = {
   pedra: { nome: 'Coleta de pedra', icone: '🪨' },
   tijolo: { nome: 'Coleta de barro', icone: '🧱' },
   trigo: { nome: 'Colheita de trigo', icone: '🌾' },
+  obsidiana: { nome: 'Mineração de obsidiana', icone: '🌑' },
 };
 
 export function pausado(recurso) {

@@ -17,15 +17,15 @@ import { cabanaDaFamilia, entrarNaCabana, sairDaCabana, tarefaNaPorta } from './
 import { TOM, luzDivina, textoFlutuante } from './efeitos.js';
 import { lugarLivrePerto, podeFicar, podePlantarEm } from './espaco.js';
 import { estruturaDoTipo } from './estruturas.js';
-import { ilhaDe } from './ilha.js';
+import { ilhaDe, ilhaPrincipal } from './ilha.js';
 import { cabeNoEstoque } from './inventario.js';
-import { tentarViagemDePesca } from './jangada.js';
 import { monteLivreParaColetar, tarefaColetar } from './montes.js';
 import { mundo } from './mundo.js';
 import { algumaPausa, pausado } from './pausas.js';
 import { executar, iniciarTarefa, rendimentoDe, rotuloDaTarefa } from './tarefas.js';
 import { cuidarDoCampo } from './trigo.js';
 import { atualizarInventario } from './ui.js';
+import { tentarViagem } from './viagens.js';
 
 // ===================== Família =====================
 // Para namorar (e ter filhos) o casal precisa da cabana pronta
@@ -180,7 +180,7 @@ function escolherTarefa(a) {
     }
   }
   // Filhos adultos: com outro irmão adulto, pegam a jangada para pescar
-  if (a.tipo === 'adulto' && tentarViagemDePesca(a)) return;
+  if (a.tipo === 'adulto' && tentarViagem(a)) return;
   // Adolescente e adulto caçam (a criança só planta)
   if ((a.tipo === 'adolescente' || a.tipo === 'adulto') && !pausado('carne')) {
     const presa = presaMaisProxima(a);
@@ -275,10 +275,16 @@ function cicloDaEsposa(a, dt) {
 }
 
 // Chuva: ninguém trabalha, a família toda corre para a cabana e só sai quando parar.
-// Sem cabana, cada um para onde está e espera a chuva passar.
+// Sem cabana, ou em outra ilha (a cabana fica na principal), cada um para onde está e espera
+// a chuva passar; quem estava voltando para a jangada continua.
 function abrigarDaChuva(a, dt) {
   const cabana = cabanaDaFamilia();
-  if (!cabana) {
+  const longe = a.ilha !== ilhaPrincipal().id;
+  if (longe && a.tarefa?.tipo === 'embarcar') {
+    executar(a, dt);
+    return;
+  }
+  if (!cabana || longe) {
     if (a.tarefa || a.destino) cancelar(a);
     a.semTrabalho = true;
     return;

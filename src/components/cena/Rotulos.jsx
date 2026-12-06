@@ -8,7 +8,9 @@ import { PRATOS } from '../../game/fogueira.js';
 import { filhosParaNivel, filhosQuePodemAjudar, nivelAlvoDaObra } from '../../game/estruturas.js';
 import { mundo } from '../../game/mundo.js';
 import { ajudantesTrabalhando, precisaAjuda } from '../../game/obras.js';
+import { emErupcao, ilhaDoVulcao, vulcaoAcordado } from '../../game/vulcao.js';
 import { escalaDoMonte } from './Montes.jsx';
+import { ALTURA_DO_VULCAO } from './modelos/Vulcao.jsx';
 
 // Desenha num canvas 2D por cima da cena: rótulos, barras de progresso e textos flutuantes.
 // Cada item tem uma posição no mundo (x, altura, y) que é projetada na tela a cada quadro.
@@ -79,7 +81,16 @@ function desenhar(ctx, proj) {
     const p = proj(m.x, 22 * escalaDoMonte(m) + 4, m.y);
     if (!p) continue;
     if (m.restante > 0) rotulo(ctx, p.x, p.y, ICONES[MONTES[m.tipo].recurso] + ' ' + m.restante, '#f0d8c0');
+    else if (MONTES[m.tipo].recarrega === false) rotulo(ctx, p.x, p.y, '🌋 espera a erupção', '#e8e8e8');
     else rotulo(ctx, p.x, p.y, '⏳ volta em ' + Math.ceil(m.recarga) + 's', '#e8e8e8');
+  }
+
+  // Vulcão acordado: quanto falta (fumegando: para a erupção; em erupção: para acabar)
+  const vulcao = ilhaDoVulcao();
+  if (vulcao && vulcaoAcordado()) {
+    const topo = proj(vulcao.x, ALTURA_DO_VULCAO + 10, vulcao.y);
+    const msg = emErupcao() ? `🌋 Erupção! ${Math.ceil(mundo.vulcao.tempo)}s` : `💨 Erupção em ${Math.ceil(mundo.vulcao.tempo)}s`;
+    if (topo) rotulo(ctx, topo.x, topo.y, msg, '#ffb080');
   }
 
   // Construções: nível e avisos da jangada

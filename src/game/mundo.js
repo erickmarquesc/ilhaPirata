@@ -18,14 +18,16 @@ export const mundo = {
   arvores: [],
   estruturas: [],
   expansoes: [], // pedaços de terra aterrados: { ang, alt, larg }
-  montes: [], // montes de barro e pedra: { tipo, x, y, raio, restante, recarga }
+  montes: [], // montes de barro, pedra e obsidiana: { tipo, x, y, raio, ilha, restante, recarga }
   agentes: [],
   jogador: null,
   esposa: null,
   contadorFilhos: 0,
-  pausas: null, // produção da família pausada pelo jogador: { carne, peixe, madeira, pedra, tijolo, trigo }
+  pausas: null, // produção da família pausada pelo jogador: { carne, peixe, madeira, pedra, tijolo, trigo, obsidiana }
   favor: 0, // favor dos deuses: segundos que faltam (oferenda na fogueira; enquanto isso a troca no totem é 1 → 1)
   chuva: 0, // segundos de chuva que faltam (pedida no totem, ver chuva.js)
+  vulcao: null, // relógio do vulcão da Ilha do Fogo: { fase: 'calmo' | 'fumegando' | 'erupcao', tempo } (ver vulcao.js)
+  ferramentas: false, // ferramentas de obsidiana (pedido do Totem): serrar e coletar mais rápidos
   comida: null, // fogueira: { conhece, servido: { prato, pedacos }, pedidos: [{ quem, prato }], espera, torrando }
   animais: [],
   cardumes: [],
@@ -45,7 +47,7 @@ export const mundo = {
 export function limparMundo() {
   Object.assign(mundo, {
     semente: 0,
-    inventario: { madeira: 0, sementes: 0, carne: 0, peixe: 0, trigo: 0, sementesTrigo: 0, tijolo: 0, pedra: 0 },
+    inventario: { madeira: 0, sementes: 0, carne: 0, peixe: 0, trigo: 0, sementesTrigo: 0, tijolo: 0, pedra: 0, obsidiana: 0 },
     ilhas: [novaIlhaPrincipal()],
     arvores: [],
     estruturas: [],
@@ -57,7 +59,9 @@ export function limparMundo() {
     contadorFilhos: 0,
     favor: 0,
     chuva: 0,
-    pausas: { carne: false, peixe: false, madeira: false, pedra: false, tijolo: false, trigo: false },
+    vulcao: null,
+    ferramentas: false,
+    pausas: { carne: false, peixe: false, madeira: false, pedra: false, tijolo: false, trigo: false, obsidiana: false },
     comida: { conhece: false, servido: null, pedidos: [], espera: 0, torrando: null },
     animais: [],
     cardumes: [],

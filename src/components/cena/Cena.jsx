@@ -13,6 +13,7 @@ import Previas from './Previas.jsx';
 import Rotulos from './Rotulos.jsx';
 import { Animais, Pessoas } from './Seres.jsx';
 import Terreno from './Terreno.jsx';
+import Vulcao from './Vulcao.jsx';
 
 // Avança o jogo a cada quadro (antes de qualquer outra coisa ler o mundo)
 function Loop() {
@@ -35,6 +36,7 @@ export default function Cena() {
         <Cardumes />
         <Arvores />
         <Montes />
+        <Vulcao />
         <Estruturas />
         <Pessoas />
         <Animais />

@@ -16,6 +16,8 @@ const DEITAR = [Math.PI / 2, 0, 0];
 
 // Cores do mar, da costa para fora. O mar profundo (só jangada nível 4+) é um pouco mais escuro.
 const COR_MAR = { raso: '#3d9ad6', mar: '#2a7fc4', profundo: '#2068a6' };
+// Chão de cada ilha pelo tipo: a Ilha do Fogo tem areia escura e cinza vulcânica no lugar da grama
+const COR_CHAO = { padrao: { areia: '#ecd193', grama: '#78c454' }, fogo: { areia: '#a89a86', grama: '#6e665c' } };
 const TRANSICAO_MAR = 14; // faixa de cor intermediária entre o mar e o profundo
 
 function extrudar(forma, profundidade) {
@@ -108,6 +110,7 @@ function geometriasDaIlha(ilha) {
 // são descartadas, senão cada aterro deixaria uma cópia da ilha na memória da placa de vídeo.
 function TerrenoDaIlha({ ilha, versao }) {
   const geo = useMemo(() => geometriasDaIlha(ilha), [ilha, versao]); // eslint-disable-line react-hooks/exhaustive-deps
+  const chao = COR_CHAO[ilha.tipo] ?? COR_CHAO.padrao;
   useEffect(() => () => Object.values(geo).forEach(g => g.dispose()), [geo]);
   return (
     <group position={paraCena(ilha.x, ilha.y)}>
@@ -115,8 +118,8 @@ function TerrenoDaIlha({ ilha, versao }) {
       <mesh geometry={geo.mar} material={material(COR_MAR.mar, false, true)} rotation={DEITAR} position={[0, -0.05, 0]} receiveShadow />
       <mesh geometry={geo.raso} material={material(COR_MAR.raso, false, true)} rotation={DEITAR} position={[0, 0.05, 0]} receiveShadow />
       <mesh geometry={geo.espuma} material={material('#f4fbff', false, true)} rotation={DEITAR} position={[0, 0.3, 0]} />
-      <mesh geometry={geo.areia} material={material('#ecd193')} rotation={DEITAR} position={[0, ALTURA.areia, 0]} receiveShadow />
-      <mesh geometry={geo.grama} material={material('#78c454')} rotation={DEITAR} position={[0, ALTURA.grama, 0]} receiveShadow />
+      <mesh geometry={geo.areia} material={material(chao.areia)} rotation={DEITAR} position={[0, ALTURA.areia, 0]} receiveShadow />
+      <mesh geometry={geo.grama} material={material(chao.grama)} rotation={DEITAR} position={[0, ALTURA.grama, 0]} receiveShadow />
       {ilha.pedras && <AnelDePedras ilha={ilha} />}
     </group>
   );

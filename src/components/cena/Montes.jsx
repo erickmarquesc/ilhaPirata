@@ -1,4 +1,4 @@
-import { QTD_POR_MONTE } from '../../game/config.js';
+import { quantidadeDoMonte } from '../../game/montes.js';
 import { useMundo } from '../../hooks/useMundo.js';
 import { aoTocarEntidade } from './clique.js';
 import { alturaDoChao, idDe, paraCena } from './coords.js';
@@ -6,7 +6,7 @@ import { MODELOS_MONTE } from './modelos/Montes.jsx';
 
 // O monte encolhe conforme é coletado; esgotado, fica um restinho até se recompor
 export function escalaDoMonte(m) {
-  const fator = m.restante > 0 ? 0.45 + (0.55 * m.restante) / QTD_POR_MONTE : 0.25;
+  const fator = m.restante > 0 ? 0.45 + (0.55 * m.restante) / quantidadeDoMonte(m) : 0.25;
   return (fator * m.raio) / 20;
 }
 

@@ -59,7 +59,8 @@ function Conteudo({ jangada }) {
   }
   if (!jangadaNaAgua(jangada)) return <Painel.Texto>Sendo empurrada para a água...</Painel.Texto>;
   if (jangada.reservadaPor === 'filhos') {
-    return <Painel.Texto>Os filhos adultos estão usando a jangada para pescar.</Painel.Texto>;
+    const motivo = jangada.viagem?.tipo === 'mineracao' ? 'minerar obsidiana no vulcão' : 'pescar';
+    return <Painel.Texto>Os filhos adultos estão usando a jangada para {motivo}.</Painel.Texto>;
   }
   if (jogador.ilha !== ilhaDaJangada(jangada).id) return <Painel.Texto>A jangada está em outra ilha.</Painel.Texto>;
   const temFilho = adultosLivres(jangada).length > 0;

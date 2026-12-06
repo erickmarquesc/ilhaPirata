@@ -23,7 +23,7 @@ export default function PainelTotem({ alvo }) {
           <span className="texto-ouro text-[13px]">Nível {alvo?.nivel ?? 1}</span> · Faça uma oferenda e peça algo aos deuses.
         </p>
         <Secao titulo="Pedidos">
-          <div className="flex gap-2 pt-2">
+          <div className="grid grid-cols-2 gap-2 pt-2">
             {Object.entries(PEDIDOS).map(([id, p]) => (
               <CartaPedido key={id} id={id} pedido={p} />
             ))}

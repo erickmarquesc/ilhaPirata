@@ -13,7 +13,7 @@ import { ritmoDasPlantas } from './chuva.js';
 import { TOM, textoFlutuante } from './efeitos.js';
 import { motivoNaoPlantar, podePlantarEm } from './espaco.js';
 import { dentroDe, ilhaPrincipal, raioIlha } from './ilha.js';
-import { ganhar } from './inventario.js';
+import { ganhar, ritmoDasFerramentas } from './inventario.js';
 import { mundo } from './mundo.js';
 
 // ===================== Árvores =====================
@@ -47,6 +47,7 @@ export function crescimento(t) {
 // Pinheiros adultos sorteados na ilha. margem: distância mínima da costa; centro: raio livre em
 // volta do meio da ilha; afastamento: entre duas árvores (na principal, mais espaçadas)
 const MARGENS_PRINCIPAL = { margem: 70, centro: 60, afastamento: 70 };
+const FOLGA_MONTE = 32; // a copa inteira fora do monte (os montes da principal vêm depois das árvores)
 export function gerarArvores(qtd, ilha = ilhaPrincipal(), { margem, centro, afastamento } = MARGENS_PRINCIPAL) {
   const { arvores } = mundo;
   let plantadas = 0,
@@ -60,6 +61,7 @@ export function gerarArvores(qtd, ilha = ilhaPrincipal(), { margem, centro, afas
     if (!dentroDe(ilha, x, y, margem)) continue;
     if (Math.hypot(x - ilha.x, y - ilha.y) < centro) continue;
     if (arvores.some(t => Math.hypot(t.x - x, t.y - y) < afastamento)) continue;
+    if (mundo.montes.some(m => Math.hypot(m.x - x, m.y - y) < m.raio + FOLGA_MONTE)) continue;
     arvores.push(novaArvore(x, y, true, 'pinheiro', ilha.id));
     plantadas++;
   }
@@ -110,7 +112,7 @@ export function tarefaPlantar(p) {
 export const TAREFAS_DAS_ARVORES = {
   serrar: {
     rotulo: 'Cortando árvore',
-    duracao: (a, t) => tempoSerrar(t.arvore),
+    duracao: (a, t) => tempoSerrar(t.arvore) / ritmoDasFerramentas(),
     rendimento: t => madeiraDe(t.arvore) + sementesDe(t.arvore),
     valida: (a, t) => mundo.arvores.includes(t.arvore),
     concluir(a, t) {

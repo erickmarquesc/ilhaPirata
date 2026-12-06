@@ -110,7 +110,35 @@ export const MONTES = {
     voltou: 'O monte de barro voltou!',
   },
   pedra: { nome: 'Monte de pedra', icone: '🪨', recurso: 'pedra', raio: 20, acabou: 'O monte de pedra esgotou!', voltou: 'O monte de pedra voltou!' },
+  // Só na Ilha do Fogo, ao pé do vulcão. Não recarrega sozinho: quem enche é a erupção (erupcao.js).
+  // Dois filhos coletam juntos (a expedição de mineração, ver viagens.js).
+  obsidiana: {
+    nome: 'Monte de obsidiana',
+    icone: '🌑',
+    recurso: 'obsidiana',
+    raio: 16,
+    ilha: 'fogo',
+    quantidade: 200,
+    recarrega: false,
+    vagas: 2,
+    acabou: 'A obsidiana acabou! Só a lava traz mais',
+    voltou: 'A lava deixou obsidiana nova! 🌋',
+  },
 };
+// Os campos opcionais dos montes, com o valor de barro e pedra:
+//   ilha: tipo da ilha onde nasce ('principal') | quantidade: unidades cheio (QTD_POR_MONTE)
+//   recarrega: volta sozinho depois de TEMPO_RECARGA_MONTE (true) | vagas: filhos coletando juntos (1)
+
+// Vulcão da Ilha do Fogo: de tempos em tempos (intervalo sorteado, em segundos) ele fumega como
+// aviso e depois entra em erupção. Ninguém fica na ilha durante a erupção; no fim, o monte de
+// obsidiana volta cheio. raio: o cone no meio da ilha, onde ninguém anda.
+export const VULCAO = { intervalo: [240, 360], fumaca: 20, erupcao: 30, raio: 24 };
+// Expedição de mineração: dois filhos adultos vão de jangada (nível NIVEL_MINERACAO+) até o vulcão
+// e coletam até OBSIDIANA_POR_MINEIRO cada
+export const NIVEL_MINERACAO = 2;
+export const OBSIDIANA_POR_MINEIRO = 15;
+// Ferramentas de obsidiana (pedido do Totem): serrar e coletar ficam 25% mais rápidos
+export const RITMO_FERRAMENTAS = 1.25;
 
 // Expansão da ilha: aterrar um pedaço de mar perto da costa
 export const CUSTO_EXPANSAO = { madeira: 50 };
@@ -134,7 +162,17 @@ export const ESPECIES = {
   galinha: { nome: { f: 'Galinha', m: 'Galo' }, icone: { f: '🐔', m: '🐓' }, raio: 5, carne: 5, velocidade: 55 },
 };
 
-export const ICONES = { madeira: '🪵', sementes: '🌱', carne: '🍖', peixe: '🐟', trigo: '🌾', sementesTrigo: '🌾 sem.', tijolo: '🧱', pedra: '🪨' };
+export const ICONES = {
+  madeira: '🪵',
+  sementes: '🌱',
+  carne: '🍖',
+  peixe: '🐟',
+  trigo: '🌾',
+  sementesTrigo: '🌾 sem.',
+  tijolo: '🧱',
+  pedra: '🪨',
+  obsidiana: '🌑',
+};
 // Nome curto de cada recurso, para listas de custo e dicas
 export const NOMES_RECURSOS = {
   madeira: 'Madeira',
@@ -145,6 +183,7 @@ export const NOMES_RECURSOS = {
   sementesTrigo: 'Sem. trigo',
   tijolo: 'Tijolo',
   pedra: 'Pedra',
+  obsidiana: 'Obsidiana',
 };
 
 export const DICAS = {
@@ -195,7 +234,7 @@ export const FASES = {
   adulto: {
     icone: '🧔',
     texto:
-      'Filho adulto. Sua obrigação é coletar barro e pedra nos montes (um filho por monte). Sem monte livre, caça, corta árvores e planta. Vai junto com o pai na jangada e, com outro irmão adulto, sai sozinho para pescar.',
+      'Filho adulto. Sua obrigação é coletar barro e pedra nos montes (um filho por monte). Sem monte livre, caça, corta árvores e planta. Vai junto com o pai na jangada e, com outro irmão adulto, sai sozinho para pescar ou minerar obsidiana no vulcão.',
   },
 };
 
