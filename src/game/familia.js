@@ -126,8 +126,10 @@ export function resumoFilhos() {
 }
 
 // O que cada um está fazendo agora (para a árvore genealógica)
+// Quem está dentro de uma casa: o lugar vem da casa (a Syrena na cabana, a nora na choupana)
+const DENTRO_DE = { cabana: 'Na cabana', choupana: 'Na choupana' };
 export function atividadeDe(a) {
-  if (a.dentro) return faz(a, 'mae') && a.cuidado > 0 ? 'Cuidando do bebê' : 'Na cabana';
+  if (a.dentro) return faz(a, 'mae') && a.cuidado > 0 ? 'Cuidando do bebê' : DENTRO_DE[a.dentro.tipo];
   if (a.embarcado) return a.embarcado.pesca > 0 ? 'Pescando' : 'Navegando';
   if (faz(a, 'mae')) {
     if (a.cuidado > 0) return 'Cuidando do bebê';
