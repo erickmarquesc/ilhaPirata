@@ -4,9 +4,7 @@ import { noNivelMaximo } from '../../game/estruturas.js';
 import { PRATOS, consumoDaFogueira, cozinhar, custoDoPrato, podeCozinhar } from '../../game/fogueira.js';
 import { favorAtivo, oferecerEspeto } from '../../game/oferenda.js';
 import { useMundo } from '../../hooks/useMundo.js';
-import Botao from '../ui/Botao.jsx';
-import Custo from '../ui/Custo.jsx';
-import Painel from '../ui/Painel.jsx';
+import { Botao, Custo, Painel } from '../ui/index.js';
 
 // Fogueira: Jones faz churrasco ou peixada (5 pedaços cada). Mostra o prato no espeto
 // e quem da família está esperando comida. Também é onde se oferece o espeto

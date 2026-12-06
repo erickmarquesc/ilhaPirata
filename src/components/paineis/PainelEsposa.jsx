@@ -2,8 +2,7 @@ import { cabanaDaFamilia } from '../../game/cabana.js';
 import { NOME_MAE } from '../../game/config.js';
 import { namorar, podeNamorar } from '../../game/familia.js';
 import { useMundo } from '../../hooks/useMundo.js';
-import Botao from '../ui/Botao.jsx';
-import Painel from '../ui/Painel.jsx';
+import { Botao, Painel } from '../ui/index.js';
 
 function statusDaEsposa(esposa, namorando) {
   if (namorando) return esposa.dentro ? '💕 Namorando na cabana...' : '💕 Indo para a cabana namorar...';

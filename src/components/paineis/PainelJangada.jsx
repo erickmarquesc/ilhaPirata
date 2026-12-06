@@ -1,8 +1,7 @@
 import { dispararCanhoes } from '../../game/canhoes.js';
 import { adultosLivres, desembarcar, irEmbarcar, jangadaLivre, jangadaNaAgua, podeDesembarcar, prepararJangada } from '../../game/jangada.js';
 import { useMundo } from '../../hooks/useMundo.js';
-import Botao from '../ui/Botao.jsx';
-import Painel from '../ui/Painel.jsx';
+import { Botao, Painel } from '../ui/index.js';
 
 function BotaoDesembarcar({ jangada }) {
   return (

@@ -5,8 +5,7 @@ import { useMundo } from '../hooks/useMundo.js';
 import { FamiliaDoJogo } from './ArvoreFamilia.jsx';
 import CartasConstrucao from './CartasConstrucao.jsx';
 import Inventario from './Inventario.jsx';
-import Custo from './ui/Custo.jsx';
-import Flamula from './ui/Flamula.jsx';
+import { Custo, Flamula } from './ui/index.js';
 
 // Coluna à esquerda: recursos em cima, família no meio, construções embaixo.
 //
@@ -83,18 +82,20 @@ export function HudPadrao() {
     <Hud>
       <Hud.Topo>
         <Inventario>
-          <Inventario.Grade>
-            <Inventario.Item recurso="madeira" icone="🪵" rotulo="Madeira" />
-            <Inventario.Item recurso="sementes" icone="🌱" rotulo="Sementes" />
-            <Inventario.Item recurso="tijolo" icone="🧱" rotulo="Tijolo" />
-            <Inventario.Item recurso="pedra" icone="🪨" rotulo="Pedra" />
-            <Inventario.Item recurso="carne" icone="🍖" rotulo="Carne" />
-            <Inventario.Item recurso="peixe" icone="🐟" rotulo="Peixe" />
-            <Inventario.Item recurso="trigo" icone="🌾" rotulo="Trigo" />
-            <Inventario.Item recurso="sementesTrigo" icone="🌾" rotulo="Sem. de trigo" />
-            <Inventario.Item icone="🐾" rotulo="Animais" valor={animais.length} />
-          </Inventario.Grade>
-          <Inventario.Estoque />
+          <Inventario.Corpo>
+            <Inventario.Grade>
+              <Inventario.Item recurso="madeira" icone="🪵" rotulo="Madeira" />
+              <Inventario.Item recurso="sementes" icone="🌱" rotulo="Sementes" />
+              <Inventario.Item recurso="tijolo" icone="🧱" rotulo="Tijolo" />
+              <Inventario.Item recurso="pedra" icone="🪨" rotulo="Pedra" />
+              <Inventario.Item recurso="carne" icone="🍖" rotulo="Carne" />
+              <Inventario.Item recurso="peixe" icone="🐟" rotulo="Peixe" />
+              <Inventario.Item recurso="trigo" icone="🌾" rotulo="Trigo" />
+              <Inventario.Item recurso="sementesTrigo" icone="🌾" rotulo="Sem. de trigo" />
+              <Inventario.Item icone="🐾" rotulo="Animais" valor={animais.length} />
+            </Inventario.Grade>
+            <Inventario.Estoque />
+          </Inventario.Corpo>
           <Inventario.Rodape>
             <Hud.BotaoPlantar />
             <Hud.BotaoExpandir />

@@ -2,7 +2,7 @@ import { CONSTRUCOES } from '../game/construcoes.js';
 import { alternarDev, definirNivel, definirNivelDeTodas } from '../game/dev.js';
 import { estruturaDoTipo, nivelMaximo } from '../game/estruturas.js';
 import { useMundo } from '../hooks/useMundo.js';
-import Painel from './ui/Painel.jsx';
+import { Painel } from './ui/index.js';
 
 // Botão "dev" no canto inferior direito (só no npm run dev, ver game/dev.js).
 // Ligado: obras liberadas, sem custo e na hora, e o painel troca o nível das construções.

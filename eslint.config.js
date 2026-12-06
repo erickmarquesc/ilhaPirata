@@ -29,6 +29,37 @@ export default [
       'import/no-cycle': 'error',
     },
   },
+  // Barrel da ui (docs/padroes.md §6, plano 14): de fora, pelo index.js; de dentro, pelo arquivo
+  {
+    files: ['src/**/*.{js,jsx}'],
+    ignores: ['src/components/ui/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: ['**/ui/*', '!**/ui/index.js'], message: "Importe as peças da ui pelo barrel: '../ui/index.js' (docs/padroes.md §6)." },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/components/ui/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['./index.js', './index'],
+              message: "Dentro da ui, importe pelo arquivo ('./Moldura.jsx'): pelo index.js vira ciclo (docs/padroes.md §6).",
+            },
+          ],
+        },
+      ],
+    },
+  },
   {
     files: ['vite.config.js', 'eslint.config.js', 'src/game/__tests__/**'],
     languageOptions: { globals: globals.node },

@@ -129,6 +129,17 @@ export const ESPECIES = {
 };
 
 export const ICONES = { madeira: '🪵', sementes: '🌱', carne: '🍖', peixe: '🐟', trigo: '🌾', sementesTrigo: '🌾 sem.', tijolo: '🧱', pedra: '🪨' };
+// Nome curto de cada recurso, para listas de custo e dicas
+export const NOMES_RECURSOS = {
+  madeira: 'Madeira',
+  sementes: 'Sementes',
+  carne: 'Carne',
+  peixe: 'Peixe',
+  trigo: 'Trigo',
+  sementesTrigo: 'Sem. trigo',
+  tijolo: 'Tijolo',
+  pedra: 'Pedra',
+};
 
 export const DICAS = {
   normal:

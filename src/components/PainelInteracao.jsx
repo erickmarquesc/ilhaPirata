@@ -9,7 +9,7 @@ import PainelFilho from './paineis/PainelFilho.jsx';
 import PainelJangada from './paineis/PainelJangada.jsx';
 import PainelMonte from './paineis/PainelMonte.jsx';
 import PainelTotem from './paineis/PainelTotem.jsx';
-import Painel from './ui/Painel.jsx';
+import { Painel } from './ui/index.js';
 
 // Qual conteúdo mostrar para cada tipo de painel (mundo.ui.painel.tipo)
 const PAINEIS = {
@@ -24,26 +24,25 @@ const PAINEIS = {
   estrutura: PainelEstrutura,
 };
 
+// Painéis com a moldura de madeira e ouro; os outros usam a caixa escura
+const VARIANTES = { totem: 'moldura' };
+// Na moldura, a placa do título sobe acima da borda: o painel começa mais embaixo e é mais largo
+const POSICOES = {
+  escura: 'top-[calc(12px_+_env(safe-area-inset-top,0px))] w-[min(260px,calc(100%_-_226px))] min-w-[170px]',
+  moldura: 'top-[calc(26px_+_env(safe-area-inset-top,0px))] w-[min(300px,calc(100%_-_226px))] min-w-[250px]',
+};
+
 // Painel à direita que aparece ao tocar em algo do mundo
 export default function PainelInteracao() {
   const { ui } = useMundo();
   if (!painelValido(ui.painel)) return null;
   const Conteudo = PAINEIS[ui.painel.tipo];
-  // Painéis com moldura própria de madeira e ouro (a placa do título sobe acima da borda)
-  if (Conteudo.moldura) {
-    return (
-      <div className="pointer-events-auto fixed top-[calc(26px_+_env(safe-area-inset-top,0px))] right-3 w-[min(300px,calc(100%_-_226px))] min-w-[250px]">
-        <Conteudo alvo={ui.painel.alvo} />
-      </div>
-    );
-  }
+  const variante = VARIANTES[ui.painel.tipo] ?? 'escura';
   return (
-    <Painel
-      destaque
-      onFechar={fecharPainel}
-      className="fixed top-[calc(12px_+_env(safe-area-inset-top,0px))] right-3 w-[min(260px,calc(100%_-_226px))] min-w-[170px]"
-    >
-      <Conteudo alvo={ui.painel.alvo} />
-    </Painel>
+    <div className={`pointer-events-auto fixed right-3 ${POSICOES[variante]}`}>
+      <Painel variante={variante} destaque onFechar={fecharPainel} className="w-full">
+        <Conteudo alvo={ui.painel.alvo} />
+      </Painel>
+    </div>
   );
 }

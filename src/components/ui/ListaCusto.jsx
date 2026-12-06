@@ -1,16 +1,5 @@
-import { ICONES } from '../../game/config.js';
+import { ICONES, NOMES_RECURSOS } from '../../game/config.js';
 import { useMundo } from '../../hooks/useMundo.js';
-
-export const NOMES = {
-  madeira: 'Madeira',
-  sementes: 'Sementes',
-  carne: 'Carne',
-  peixe: 'Peixe',
-  trigo: 'Trigo',
-  sementesTrigo: 'Sem. trigo',
-  tijolo: 'Tijolo',
-  pedra: 'Pedra',
-};
 
 // Custo listado um embaixo do outro: ícone, nome e quantidade (vermelho quando falta).
 // "requisitos" entram como linhas iguais (ex.: 🧑 Filho 1).
@@ -20,7 +9,7 @@ export default function ListaCusto({ custo, requisitos = [], escuro = false }) {
     ...Object.entries(custo).map(([r, q]) => ({
       chave: r,
       icone: ICONES[r].split(' ')[0],
-      rotulo: NOMES[r] ?? r,
+      rotulo: NOMES_RECURSOS[r] ?? r,
       qtd: q,
       ok: inventario[r] >= q,
       dica: `Você tem ${inventario[r]}`,

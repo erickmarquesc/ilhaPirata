@@ -5,9 +5,10 @@
 //   <Moldura.Acao onClick={...}>Recolher</Moldura.Acao>
 //   <Moldura.Corpo>...</Moldura.Corpo>
 // </Moldura>
-function Moldura({ children, className = '' }) {
+function Moldura({ children, className = '', ...props }) {
   return (
     <section
+      {...props}
       className={`madeira relative rounded-xl border-[3px] border-[#3b2210] px-2.5 pt-5 pb-2.5 shadow-[inset_0_0_0_2px_#e3ad45,inset_0_0_0_4px_#4a2a12,0_6px_14px_rgb(0_0_0/0.45)] ${className}`}
     >
       <Cantoneiras />

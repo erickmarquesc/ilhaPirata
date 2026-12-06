@@ -1,6 +1,6 @@
 import { ICONES, MONTES, QTD_POR_MONTE } from '../../game/config.js';
 import { trabalhadorDo } from '../../game/montes.js';
-import Painel from '../ui/Painel.jsx';
+import { Painel } from '../ui/index.js';
 
 export default function PainelMonte({ alvo: monte }) {
   const { nome, icone, recurso } = MONTES[monte.tipo];

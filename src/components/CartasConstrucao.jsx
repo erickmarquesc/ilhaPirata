@@ -6,8 +6,7 @@ import { podePagarObra } from '../game/inventario.js';
 import { alternarCartas, definirModo } from '../game/ui.js';
 import { useMundo } from '../hooks/useMundo.js';
 import { useMiniatura } from './cena/Miniaturas.jsx';
-import ListaCusto from './ui/ListaCusto.jsx';
-import Moldura from './ui/Moldura.jsx';
+import { Carta, ListaCusto, Moldura } from './ui/index.js';
 
 // Cartas de construção numa moldura de madeira e ouro (canto inferior esquerdo).
 // Ordem da carta: ilustração (o próprio modelo 3D), nome, status e a lista de custos.
@@ -21,6 +20,12 @@ import Moldura from './ui/Moldura.jsx';
 // Sem filhos, mostra todas as construções.
 const CartasContext = createContext(null);
 
+function useCartas(parte) {
+  const contexto = useContext(CartasContext);
+  if (!contexto) throw new Error(`<CartasConstrucao.${parte}> precisa ficar dentro de <CartasConstrucao>`);
+  return contexto;
+}
+
 function CartasConstrucao({ children }) {
   const { ui } = useMundo();
   const abertas = ui.cartasAbertas;
@@ -33,7 +38,7 @@ function CartasConstrucao({ children }) {
           <Moldura.Corpo>
             {abertas && (
               <div className="flex gap-2.5 overflow-x-auto px-0.5 pt-3 pb-1.5">
-                {children ?? Object.keys(CONSTRUCOES).map(id => <Carta key={id} id={id} />)}
+                {children ?? Object.keys(CONSTRUCOES).map(id => <CartaDeConstrucao key={id} id={id} />)}
               </div>
             )}
           </Moldura.Corpo>
@@ -80,35 +85,26 @@ function Ilustracao({ id, nivel, icone }) {
   );
 }
 
-function Carta({ id }) {
-  const { modo } = useContext(CartasContext);
+// Prioridade do visual: ativa (selecionada ou em obra) > disponível > completa (nível máximo) > apagada
+function estadoVisual(e) {
+  if (e.obra || e.selecionada) return 'ativa';
+  if (e.disponivel) return 'disponivel';
+  if (e.maximo) return 'pronta';
+  return 'apagada';
+}
+
+function CartaDeConstrucao({ id }) {
+  const { modo } = useCartas('Carta');
   const e = estadoDaCarta(id, modo);
-  const ativa = e.obra || e.selecionada;
-
-  let visual = 'carta-madeira border-[#9a7040] opacity-60 saturate-50';
-  if (e.maximo) visual = 'carta-madeira border-[#f0bd4e]'; // completa: madeira viva com aro de ouro, sem brilho
-  if (e.disponivel) visual = 'carta-madeira border-[#f0bd4e] shadow-[0_0_14px_rgb(245_200_76/0.6)]';
-  if (ativa) visual = 'ouro border-[#8a5414] shadow-[0_0_16px_rgb(245_200_76/0.85)]';
-
+  const estado = estadoVisual(e);
   return (
-    <button
-      type="button"
+    <Carta
+      estado={estado}
       disabled={!e.disponivel && !e.selecionada}
       onClick={() => (e.selecionada ? definirModo(null) : escolherConstrucao(id))}
-      className={[
-        'relative flex w-[124px] shrink-0 cursor-pointer flex-col items-center rounded-lg border-2 px-1.5 pt-1.5 pb-1.5 text-center',
-        'transition duration-200 enabled:hover:-translate-y-0.5 disabled:cursor-not-allowed',
-        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
-        ativa ? 'text-[#5a2e0c]' : 'text-[#f3dcae]',
-        visual,
-      ].join(' ')}
+      className="w-[124px] shrink-0 px-1.5 pt-1.5 pb-1.5"
     >
-      {e.disponivel && !ativa && (
-        // fitinha vermelha com borda de ouro
-        <span className="absolute -top-2.5 left-1/2 z-10 -translate-x-1/2 animate-pulse rounded-sm border border-[#f0bd4e] bg-gradient-to-b from-[#e8584a] to-[#9c2a22] px-2 text-[11px] whitespace-nowrap text-white shadow-[0_2px_0_#5a2e0c] [font-family:var(--font-jogo)]">
-          {e.existente ? 'Evoluir!' : 'Construir!'}
-        </span>
-      )}
+      <Carta.Fita>{e.existente ? 'Evoluir!' : 'Construir!'}</Carta.Fita>
       {e.existente && (
         // moedinha de ouro com o nível
         <span className="ouro texto-gravado absolute -top-2 -left-2 z-10 flex h-6 w-6 items-center justify-center rounded-full border-2 text-[11px] shadow-[0_2px_0_#5a2e0c]">
@@ -118,17 +114,17 @@ function Carta({ id }) {
       {/* 1. ilustração */}
       <Ilustracao id={id} nivel={e.existente?.nivel ?? 1} icone={e.c.icone} />
       {/* 2. nome */}
-      <span className={`text-[14px] leading-tight ${ativa ? 'texto-gravado' : 'texto-ouro'}`}>{e.c.nome}</span>
+      <Carta.Nome>{e.c.nome}</Carta.Nome>
       {/* 3. status */}
       <span className="mt-0.5 mb-1 text-[11px] leading-tight font-semibold opacity-90">
         {e.obra ? (e.existente ? 'Evoluindo...' : 'Em construção...') : e.acao}
       </span>
       {/* 4. recursos (e gente) necessários, um embaixo do outro */}
-      {!e.obra && !e.maximo && <ListaCusto custo={e.custo} requisitos={e.requisitos} escuro={ativa} />}
-    </button>
+      {!e.obra && !e.maximo && <ListaCusto custo={e.custo} requisitos={e.requisitos} escuro={estado === 'ativa'} />}
+    </Carta>
   );
 }
 
-CartasConstrucao.Carta = Carta;
+CartasConstrucao.Carta = CartaDeConstrucao;
 
 export default CartasConstrucao;

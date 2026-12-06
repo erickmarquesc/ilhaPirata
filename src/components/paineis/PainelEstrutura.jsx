@@ -3,7 +3,7 @@ import { ESPECIES } from '../../game/config.js';
 import { CONSTRUCOES } from '../../game/construcoes.js';
 import { limiteDoAbrigo, noNivelMaximo } from '../../game/estruturas.js';
 import { capacidadeDoEstoque, totalNoEstoque } from '../../game/inventario.js';
-import Painel from '../ui/Painel.jsx';
+import { Painel } from '../ui/index.js';
 
 // Abrigo de animais: quantos tem, o limite do nível atual e o do próximo
 function InfoAbrigo({ estrutura }) {
