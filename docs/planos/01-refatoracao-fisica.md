@@ -1,6 +1,6 @@
 # Plano 1 — Refatoração da física (passagem entre construções)
 
-> **Status:** itens 1, 2, 4 e 5 implementados em 2026-10-25; testado e aprovado no jogo em 2026-11-01. Item 3 (borda macia) implementado em 2026-11-01; testado e aprovado no jogo. Item 6 (overlay) fica para depois.
+> **Status:** itens 1, 2, 4 e 5 implementados em 2026-10-25; testado e aprovado no jogo em 2026-11-01. Item 3 (borda macia) implementado em 2026-11-01; testado e aprovado no jogo. Item 6 (overlay) virou parte do modo dev no [plano 17](17-colisao-no-modo-dev.md).
 
 ## Problema
 
