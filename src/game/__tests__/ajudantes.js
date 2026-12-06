@@ -2,8 +2,7 @@ import { expect } from 'vitest';
 import { criarGerador } from '../aleatorio.js';
 import { CUSTO_EXPANSAO, ILHA, MUNDO, NOME_MAE } from '../config.js';
 import { construirEm } from '../obras.js';
-import { expansaoPara, tarefaAterrar } from '../expansao.js';
-import { iniciarTarefa } from '../tarefas.js';
+import { TAREFAS_DA_EXPANSAO, expansaoPara, tarefaAterrar } from '../expansao.js';
 import { novoAgente } from '../agentes.js';
 import { CONSTRUCOES } from '../construcoes.js';
 import { lugarLivrePerto, podeConstruirEm } from '../espaco.js';
@@ -168,49 +167,41 @@ function tirarJangadaDoCaminho(ang) {
   mundo.estruturas.push(jangada);
 }
 
-// O Jones aterra em linha reta, da principal para a Concha, até as ilhas se ligarem.
-// Devolve quantos aterros foram feitos. A pesca e a mineração ficam pausadas enquanto isso, como o
-// jogador faria: senão os filhos podem pôr a jangada na água bem onde o aterro vai.
+// Aterra em linha reta, da principal para a Concha, até as ilhas se ligarem, e devolve quantos
+// aterros foram feitos. Cada aterro é concluído direto (concluirAterro, em expansao.js), sem o
+// Jones andar até a praia: a regra aqui é o aterro e a ligação, não o caminho até lá.
 export function aterrarAteAConcha() {
   const concha = ilhaPorId('concha'),
     principal = ilhaPrincipal();
   const ang = anguloDe(principal, concha.x, concha.y);
   tirarJangadaDoCaminho(ang);
-  const pausas = { ...mundo.pausas };
-  Object.assign(mundo.pausas, { peixe: true, obsidiana: true });
   let aterros = 0;
   while (!concha.ligadaA && aterros < MAX_ATERROS) {
     const p = pontoNaCosta(principal, ang, -80);
     expect(expansaoPara(p)).not.toBeNull();
     mundo.inventario.madeira = CUSTO_EXPANSAO.madeira;
     const antes = mundo.expansoes.length;
-    // se ele trombar e largar a tarefa (ver andar em tarefas.js), recebe a ordem de novo
-    const reordenar = dt => {
-      if (!mundo.jogador.tarefa) iniciarTarefa(mundo.jogador, tarefaAterrar(p));
-      passo(dt);
-    };
-    rodarAte(() => mundo.expansoes.length > antes, 60, { quadro: reordenar });
+    TAREFAS_DA_EXPANSAO.aterrar.concluir(mundo.jogador, tarefaAterrar(p));
     expect(mundo.expansoes.length).toBe(antes + 1);
     aterros++;
   }
-  Object.assign(mundo.pausas, pausas);
   return aterros;
 }
 
 // O caminho da moça até virar nora, pelas funções do jogo: ponte, 3 pedidos, o pai aceita.
-// A reforma da choupana fica pronta direto. Devolve o marido.
-export function casarAMoca() {
+// A reforma da choupana fica pronta direto (reformada: false deixa no nível 0). Devolve o marido.
+export function casarAMoca({ reformada = true } = {}) {
   aterrarAteAConcha();
   // a primeira visita: o Jones vai até ela, a pé, pela ponte
   if (mundo.moca.fase === 'sozinha')
     Object.assign(mundo.jogador, lugarLivrePerto(mundo.moca.agente.x, mundo.moca.agente.y, mundo.jogador.raio, ilhaPrincipal()));
-  for (let i = 0; i < 10 && mundo.moca.fase !== 'pedidos'; i++) passo(DT); // a visita, a ponte e ela escolhe o filho
+  rodarAte(() => mundo.moca.fase === 'pedidos', 10 * DT); // a visita, a ponte e ela escolhe o filho
   for (const p of PEDIDOS_DA_MOCA) {
     Object.assign(mundo.inventario, p.custo);
     entregarPedido();
   }
   responderPedidoDeCasamento(true);
-  estruturaDoTipo('choupana').nivel = 1;
+  if (reformada) estruturaDoTipo('choupana').nivel = 1;
   expect(mundo.moca.fase).toBe('casada');
   return mundo.moca.filho;
 }
