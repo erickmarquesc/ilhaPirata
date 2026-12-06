@@ -2,7 +2,7 @@ import { SEMENTES_TRIGO_POR_COLHEITA, TEMPO_COLHER_TRIGO, TEMPO_PLANTAR_TRIGO, T
 import { entre } from './aleatorio.js';
 import { cancelar } from './agentes.js';
 import { ritmoDasPlantas } from './chuva.js';
-import { textoFlutuante } from './efeitos.js';
+import { TOM, textoFlutuante } from './efeitos.js';
 import { mundo } from './mundo.js';
 import { pausado } from './pausas.js';
 import { iniciarTarefa, rendimentoDe } from './tarefas.js';
@@ -61,12 +61,12 @@ export function clicarCampo(est, p) {
   cancelar(jogador);
   if (k.estado === 'vazio') {
     if (sementesTrigoLivres() <= 0) {
-      textoFlutuante(k.x, k.y - 12, 'Sem sementes de trigo', '#ffb0a0');
+      textoFlutuante(k.x, k.y - 12, 'Sem sementes de trigo', TOM.erro);
       return;
     }
     iniciarTarefa(jogador, tarefaNoCanteiro('plantarTrigo', k));
   } else if (k.estado === 'maduro') iniciarTarefa(jogador, tarefaNoCanteiro('colher', k));
-  else textoFlutuante(k.x, k.y - 12, 'Trigo crescendo (' + Math.ceil(TEMPO_TRIGO_CRESCER - k.idade) + 's)', '#f5e6a0');
+  else textoFlutuante(k.x, k.y - 12, 'Trigo crescendo (' + Math.ceil(TEMPO_TRIGO_CRESCER - k.idade) + 's)', TOM.trigo);
 }
 // Criança no campo: colhe o que está maduro, planta onde está vazio, senão espera no campo
 export function cuidarDoCampo(a, campo) {

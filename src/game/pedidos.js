@@ -1,7 +1,7 @@
 import { enviarAnimal, especiesIncompletas } from './animais.js';
 import { brotarArvoresDaChuva } from './arvores.js';
 import { chovendo, comecarChuva } from './chuva.js';
-import { luzDivina, textoFlutuante } from './efeitos.js';
+import { TOM, luzDivina, textoFlutuante } from './efeitos.js';
 import { estruturaDoTipo } from './estruturas.js';
 import { chegadaDaEsposa } from './familia.js';
 import { gastarRecursos, temRecursos } from './inventario.js';
@@ -14,7 +14,7 @@ function mandarChuva(totem) {
   comecarChuva();
   brotarArvoresDaChuva();
   luzDivina(totem.x, totem.y);
-  textoFlutuante(totem.x, totem.y - 90, 'Os deuses mandaram chuva! 🌧️', '#cfe8ff');
+  textoFlutuante(totem.x, totem.y - 90, 'Os deuses mandaram chuva! 🌧️', TOM.chuva);
 }
 
 export const PEDIDOS = {

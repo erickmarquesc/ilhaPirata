@@ -3,7 +3,7 @@ import { entre, escolher, sortear } from './aleatorio.js';
 import { CONSTRUCOES } from './construcoes.js';
 import { cancelar } from './agentes.js';
 import { chovendo } from './chuva.js';
-import { textoFlutuante } from './efeitos.js';
+import { TOM, textoFlutuante } from './efeitos.js';
 import { estruturaDoTipo, linhaDoNivel } from './estruturas.js';
 import { gastarRecursos, temRecursos } from './inventario.js';
 import { mundo } from './mundo.js';
@@ -65,7 +65,7 @@ function concluirCozinhar(t) {
   const comida = mundo.comida;
   if (comida.servido) return;
   if (!temRecursos(custo)) {
-    textoFlutuante(t.x, t.y - 20, `Falta ${p.icone} para ${p.nome.toLowerCase()}`, '#ffb0a0');
+    textoFlutuante(t.x, t.y - 20, `Falta ${p.icone} para ${p.nome.toLowerCase()}`, TOM.erro);
     return;
   }
   gastarRecursos(custo);
@@ -74,7 +74,7 @@ function concluirCozinhar(t) {
   if (t.prato === 'churrasco' && !comida.conhece) {
     comida.conhece = true;
     comida.espera = TEMPO_PRIMEIRO_PEDIDO;
-    textoFlutuante(t.x, t.y - 60, 'A família agora conhece o churrasco!', '#ffd0a0');
+    textoFlutuante(t.x, t.y - 60, 'A família agora conhece o churrasco!', TOM.alerta);
   }
 }
 
@@ -106,7 +106,7 @@ function novoPedido(s) {
   cancelar(quem);
   iniciarTarefa(quem, { tipo: 'pedirComida', prato, x: p.x, y: p.y, raio: 4 });
   mundo.comida.pedidos.push({ quem, prato });
-  textoFlutuante(quem.x, quem.y - 40, `${quem.nome} está com fome!`, '#ffd0a0');
+  textoFlutuante(quem.x, quem.y - 40, `${quem.nome} está com fome!`, TOM.alerta);
   atualizarInventario();
 }
 
@@ -120,14 +120,14 @@ function servirPedidos() {
     if (pedido.prato !== servido.prato || !quem.acao) continue;
     servido.pedacos--;
     const p = PRATOS[servido.prato];
-    textoFlutuante(quem.x, quem.y - 40, `${quem.nome}: Que delícia! ${p.icone}`, '#ffe9b0');
+    textoFlutuante(quem.x, quem.y - 40, `${quem.nome}: Que delícia! ${p.icone}`, TOM.alegria);
     comida.pedidos.splice(comida.pedidos.indexOf(pedido), 1);
     cancelar(quem);
     quem.espera = 1;
     if (servido.pedacos <= 0) {
       comida.servido = null;
       const s = fogueira();
-      textoFlutuante(s.x, s.y - 50, `${p.nome} acabou!`, '#ffd0a0');
+      textoFlutuante(s.x, s.y - 50, `${p.nome} acabou!`, TOM.alerta);
     }
     atualizarInventario();
   }
@@ -147,13 +147,13 @@ function verificarTorra(dt, s) {
   const p = PRATOS[servido.prato];
   if (comida.torrando === null) {
     comida.torrando = TEMPO_TORRAR;
-    textoFlutuante(s.x, s.y - 50, `${p.nome} está torrando! 🔥`, '#ffb0a0');
+    textoFlutuante(s.x, s.y - 50, `${p.nome} está torrando! 🔥`, TOM.erro);
   }
   comida.torrando -= dt;
   if (comida.torrando > 0) return;
   comida.servido = null;
   comida.torrando = null;
-  textoFlutuante(s.x, s.y - 50, `${p.nome} torrou! Os pedaços se perderam`, '#ffb0a0');
+  textoFlutuante(s.x, s.y - 50, `${p.nome} torrou! Os pedaços se perderam`, TOM.erro);
   atualizarInventario();
 }
 

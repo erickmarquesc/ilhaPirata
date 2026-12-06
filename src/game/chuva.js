@@ -1,5 +1,5 @@
 import { CRESCIMENTO_NA_CHUVA, TEMPO_CHUVA } from './config.js';
-import { textoFlutuante } from './efeitos.js';
+import { TOM, textoFlutuante } from './efeitos.js';
 import { mundo } from './mundo.js';
 
 // ===================== Chuva =====================
@@ -20,5 +20,5 @@ export function comecarChuva() {
 export function atualizarChuva(dt) {
   if (!chovendo()) return;
   mundo.chuva = Math.max(mundo.chuva - dt, 0);
-  if (!chovendo()) textoFlutuante(mundo.jogador.x, mundo.jogador.y - 40, 'A chuva parou', '#cfe8ff');
+  if (!chovendo()) textoFlutuante(mundo.jogador.x, mundo.jogador.y - 40, 'A chuva parou', TOM.chuva);
 }

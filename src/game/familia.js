@@ -14,7 +14,7 @@ import { adulta, tarefaPlantar, tarefaSerrar } from './arvores.js';
 import { cacavel, tarefaCacar } from './animais.js';
 import { chovendo } from './chuva.js';
 import { cabanaDaFamilia, entrarNaCabana, sairDaCabana, tarefaNaPorta } from './cabana.js';
-import { textoFlutuante, luzDivina } from './efeitos.js';
+import { TOM, luzDivina, textoFlutuante } from './efeitos.js';
 import { lugarLivrePerto, podeFicar, podePlantarEm } from './espaco.js';
 import { estruturaDoTipo } from './estruturas.js';
 import { cabeNoEstoque } from './inventario.js';
@@ -54,20 +54,20 @@ export function chegadaDaEsposa(totem) {
   });
   mundo.agentes.push(mundo.esposa);
   luzDivina(pos.x, pos.y);
-  textoFlutuante(totem.x, totem.y - 90, 'Os deuses atenderam!', '#fff3b0');
+  textoFlutuante(totem.x, totem.y - 90, 'Os deuses atenderam!', TOM.deuses);
 }
 
 function virarAdulto(f) {
   Object.assign(f, { tipo: 'adulto', raio: 10, velocidade: 160, plantarProximo: false });
   cancelar(f);
   f.espera = 1;
-  textoFlutuante(f.x, f.y - 35, f.nome + ' virou adulto!', '#b8d8ff');
+  textoFlutuante(f.x, f.y - 35, f.nome + ' virou adulto!', TOM.adulto);
 }
 function virarAdolescente(f) {
   Object.assign(f, { tipo: 'adolescente', raio: 9, velocidade: 140, plantarProximo: false });
   cancelar(f);
   f.espera = 1;
-  textoFlutuante(f.x, f.y - 35, f.nome + ' virou adolescente!', '#b8f0e0');
+  textoFlutuante(f.x, f.y - 35, f.nome + ' virou adolescente!', TOM.adolescente);
 }
 function nascerCrianca(mae) {
   mundo.contadorFilhos++;
@@ -80,7 +80,7 @@ function nascerCrianca(mae) {
     espera: 1,
   });
   mundo.agentes.push(c);
-  textoFlutuante(mae.x, mae.y - 40, `${c.nome} virou criança!`, '#c8e8ff');
+  textoFlutuante(mae.x, mae.y - 40, `${c.nome} virou criança!`, TOM.nascimento);
 }
 
 // Contagem para o HUD: adultos, adolescentes, crianças e bebê
@@ -224,7 +224,7 @@ function cicloDaEsposa(a, dt) {
       a.gravidez = 0;
       a.cuidado = TEMPO_CUIDAR_BEBE;
       cancelar(a);
-      textoFlutuante(a.x, a.y - 40, 'Nasceu um bebê! 👶', '#c8e8ff');
+      textoFlutuante(a.x, a.y - 40, 'Nasceu um bebê! 👶', TOM.nascimento);
       // Cada nascimento empurra os irmãos: adolescente vira adulto, criança vira adolescente
       const adols = agentes.filter(f => f.tipo === 'adolescente');
       const cris = agentes.filter(f => f.tipo === 'crianca');
@@ -257,7 +257,7 @@ function cicloDaEsposa(a, dt) {
     a.descanso -= dt;
     if (a.descanso <= 0) {
       a.descanso = 0;
-      textoFlutuante(a.x, a.y - 40, 'Pronta para outro filho 💕', '#ffc0dd');
+      textoFlutuante(a.x, a.y - 40, 'Pronta para outro filho 💕', TOM.amor);
     }
   }
   // O marido chamou para namorar: vai até a porta da cabana e espera por ele
@@ -316,7 +316,7 @@ function concluirNamoro(a) {
   cancelar(esposa);
   sairDaCabana(esposa, 8);
   esposa.gravidez = TEMPO_GRAVIDEZ;
-  textoFlutuante(esposa.x, esposa.y - 40, `${esposa.nome} está grávida! 🤰`, '#ffc0dd');
+  textoFlutuante(esposa.x, esposa.y - 40, `${esposa.nome} está grávida! 🤰`, TOM.amor);
 }
 
 export const TAREFAS_DA_FAMILIA = {

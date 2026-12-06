@@ -1,7 +1,7 @@
 import { ESPECIES, TEMPO_CACAR, TEMPO_CRESCER_ANIMAL, TEMPO_CRIA_ANIMAL } from './config.js';
 import { entre, escolher, sortear } from './aleatorio.js';
 import { cancelar, liberarAlvo } from './agentes.js';
-import { luzDivina, textoFlutuante } from './efeitos.js';
+import { TOM, luzDivina, textoFlutuante } from './efeitos.js';
 import { lugarLivrePerto, podeFicar } from './espaco.js';
 import { abrigoDe, carneDe, limiteEspecie } from './estruturas.js';
 import { ganhar } from './inventario.js';
@@ -66,7 +66,7 @@ export function enviarAnimal(totem) {
   const an = novoAnimal(especie, sexo, pos.x, pos.y, true);
   mundo.animais.push(an);
   luzDivina(pos.x, pos.y);
-  textoFlutuante(totem.x, totem.y - 90, `Os deuses enviaram ${sexo === 'f' ? 'uma' : 'um'} ${nomeAnimal(an).toLowerCase()}!`, '#fff3b0');
+  textoFlutuante(totem.x, totem.y - 90, `Os deuses enviaram ${sexo === 'f' ? 'uma' : 'um'} ${nomeAnimal(an).toLowerCase()}!`, TOM.deuses);
 }
 
 export function animalEm(p) {
@@ -153,7 +153,7 @@ export function atualizarAnimais(dt) {
       const filhote = novoAnimal(e, escolher(['f', 'm']), pos.x, pos.y, false);
       filhote.mae = c.f;
       animais.push(filhote);
-      textoFlutuante(c.f.x, c.f.y - 25, 'Nasceu um filhote!', '#ffe9b0');
+      textoFlutuante(c.f.x, c.f.y - 25, 'Nasceu um filhote!', TOM.alegria);
       atualizarInventario();
     }
   }

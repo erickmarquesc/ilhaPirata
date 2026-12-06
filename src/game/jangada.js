@@ -2,7 +2,7 @@ import { DESCANSO_VIAGEM, ILHA, NIVEL_MAR_PROFUNDO, PEIXES_POR_PESCA, PESCAS_POR
 import { cancelar } from './agentes.js';
 import { chovendo } from './chuva.js';
 import { cardumeMaisProximo, cardumeSob, pescaDe, removerCardume } from './cardumes.js';
-import { textoFlutuante } from './efeitos.js';
+import { TOM, textoFlutuante } from './efeitos.js';
 import { emObra, estruturaDoTipo } from './estruturas.js';
 import { terraLivrePerto } from './espaco.js';
 import { dentroDaIlha, noMarProfundo, podeNavegar, pontoTerraPerto } from './ilha.js';
@@ -65,7 +65,7 @@ export function embarcar(a, est) {
   a.x = est.x;
   a.y = est.y;
   est.tripulacao.push(a);
-  if (est.tripulacao.length === 2) textoFlutuante(est.x, est.y - 60, 'Zarpando! ⛵', '#c8e8ff');
+  if (est.tripulacao.length === 2) textoFlutuante(est.x, est.y - 60, 'Zarpando! ⛵', TOM.mar);
   if (a === mundo.jogador) definirModo(null);
 }
 function desembarcarTodos(est) {
@@ -100,7 +100,7 @@ export function desembarcar() {
   const est = jogador.embarcado;
   if (!podeDesembarcar(est)) return;
   desembarcarTodos(est);
-  textoFlutuante(jogador.x, jogador.y - 30, 'Terra firme!', '#ffe9b0');
+  textoFlutuante(jogador.x, jogador.y - 30, 'Terra firme!', TOM.alegria);
   atualizarInventario();
 }
 // Tecla E: embarca ou desembarca
@@ -190,7 +190,7 @@ export function navegar(dt) {
   }
   if ((dx || dy) && !moverJangada(est, dx, dy, dt)) {
     jogador.destino = null;
-    if (est.barradaNoFundo) textoFlutuante(est.x, est.y - 50, `Mar profundo! Só a jangada nível ${NIVEL_MAR_PROFUNDO} navega aqui`, '#ffb0a0');
+    if (est.barradaNoFundo) textoFlutuante(est.x, est.y - 50, `Mar profundo! Só a jangada nível ${NIVEL_MAR_PROFUNDO} navega aqui`, TOM.erro);
   }
   est.barradaNoFundo = false;
 }
@@ -210,7 +210,7 @@ function viagemDosFilhos(est, dt) {
     if (!cardumeSob(est)) v.fase = 'ir';
   } else if (v.fase === 'voltar') {
     if (podeDesembarcar(est)) {
-      textoFlutuante(est.x, est.y - 60, 'Os filhos voltaram da pesca!', '#c8e8ff');
+      textoFlutuante(est.x, est.y - 60, 'Os filhos voltaram da pesca!', TOM.mar);
       desembarcarTodos(est);
       est.descansoViagem = DESCANSO_VIAGEM;
     } else {
@@ -236,7 +236,7 @@ function pescar(est, dt) {
   est.pesca = 0;
   c.peixes -= 1;
   ganhar('peixe', pesca.peixes);
-  textoFlutuante(est.x, est.y - 55, '+' + pesca.peixes + ' 🐟', '#c8e8ff');
+  textoFlutuante(est.x, est.y - 55, '+' + pesca.peixes + ' 🐟', TOM.mar);
   if (est.viagem) est.viagem.pescas += 1;
   if (c.peixes <= 0) removerCardume(c);
   atualizarInventario();
@@ -274,7 +274,7 @@ function empurrarParaAgua(est, dt) {
   const e = est.empurrar < 0.5 ? 2 * est.empurrar ** 2 : 1 - (-2 * est.empurrar + 2) ** 2 / 2; // suave
   est.x = est.praia.x + (est.agua.x - est.praia.x) * e;
   est.y = est.praia.y + (est.agua.y - est.praia.y) * e;
-  if (est.empurrar >= 1) textoFlutuante(est.x, est.y - 60, 'A jangada está na água! 🌊', '#c8e8ff');
+  if (est.empurrar >= 1) textoFlutuante(est.x, est.y - 60, 'A jangada está na água! 🌊', TOM.mar);
 }
 
 // O barco vira (suave) para o rumo em que se move. A cena, a tripulação e os canhões usam est.rumoVisual

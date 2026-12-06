@@ -3,7 +3,7 @@ import { CONSTRUCOES } from './construcoes.js';
 import { cancelar } from './agentes.js';
 import { removerArvores } from './arvores.js';
 import { devAtivo } from './dev.js';
-import { textoFlutuante } from './efeitos.js';
+import { TOM, textoFlutuante } from './efeitos.js';
 import { arvoresAfetadas, podeConstruirEm } from './espaco.js';
 import {
   custoEvolucao,
@@ -116,7 +116,7 @@ function novaEstrutura(id, p) {
   if (id === 'campoTrigo') {
     est.canteiros = criarCanteiros(est);
     ganhar('sementesTrigo', SEMENTES_TRIGO_INICIAIS);
-    textoFlutuante(p.x, p.y + 14, '+' + SEMENTES_TRIGO_INICIAIS + ' semente de trigo', '#f5e6a0');
+    textoFlutuante(p.x, p.y + 14, '+' + SEMENTES_TRIGO_INICIAIS + ' semente de trigo', TOM.trigo);
   }
   if (c.vaiParaAgua) {
     // direção: do centro da ilha para fora, até sair da areia
@@ -132,11 +132,11 @@ function novaEstrutura(id, p) {
 function concluirConstrucao(a, t) {
   const c = CONSTRUCOES[t.construcao];
   if (!podePagarObra(c.custo)) {
-    textoFlutuante(t.x, t.y - 20, 'Recursos insuficientes', '#ffb0a0');
+    textoFlutuante(t.x, t.y - 20, 'Recursos insuficientes', TOM.erro);
     return;
   }
   if (!podeConstruirEm(t.construcao, t)) {
-    textoFlutuante(t.x, t.y - 20, 'Não dá para construir aqui', '#ffb0a0');
+    textoFlutuante(t.x, t.y - 20, 'Não dá para construir aqui', TOM.erro);
     return;
   }
   pagarObra(c.custo);
@@ -144,7 +144,7 @@ function concluirConstrucao(a, t) {
   const derrubadas = arvoresAfetadas(t.construcao, t);
   if (derrubadas.length) {
     removerArvores(derrubadas);
-    textoFlutuante(t.x, t.y + 10, derrubadas.length + (derrubadas.length > 1 ? ' árvores derrubadas' : ' árvore derrubada'), '#e0c090');
+    textoFlutuante(t.x, t.y + 10, derrubadas.length + (derrubadas.length > 1 ? ' árvores derrubadas' : ' árvore derrubada'), TOM.derrubada);
   }
   mundo.estruturas.push(novaEstrutura(t.construcao, t));
   textoFlutuante(t.x, t.y - c.altura - 20, c.concluido);
@@ -157,12 +157,12 @@ function concluirEvolucao(a, t) {
   const custo = custoEvolucao(est);
   if (!custo) return; // já está no nível máximo
   if (!mundo.estruturas.includes(est) || !podePagarObra(custo)) {
-    textoFlutuante(t.x, t.y - 20, 'Recursos insuficientes', '#ffb0a0');
+    textoFlutuante(t.x, t.y - 20, 'Recursos insuficientes', TOM.erro);
     return;
   }
   const totem = requisitosDaConstrucao(est.tipo).find(r => r.chave === 'totem' && !r.ok);
   if (totem) {
-    textoFlutuante(t.x, t.y - 20, totem.dica, '#ffb0a0');
+    textoFlutuante(t.x, t.y - 20, totem.dica, TOM.erro);
     return;
   }
   pagarObra(custo);

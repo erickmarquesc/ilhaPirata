@@ -1,6 +1,6 @@
 import { cancelar, pertoDe } from './agentes.js';
 import { sairSemMotivo } from './cabana.js';
-import { textoFlutuante } from './efeitos.js';
+import { TOM, textoFlutuante } from './efeitos.js';
 import { cabeNoEstoque } from './inventario.js';
 import { mover, proximoPonto } from './movimento.js';
 import { mundo } from './mundo.js';
@@ -129,7 +129,7 @@ export function executar(a, dt) {
   if (a.embarcado) return;
   if (!tarefaValida(a)) {
     if (a === mundo.jogador && a.tarefa && semEspaco(a.tarefa)) {
-      textoFlutuante(a.x, a.y - 30, 'Estoque cheio! Gaste recursos ou melhore o moinho', '#ffb0a0');
+      textoFlutuante(a.x, a.y - 30, 'Estoque cheio! Gaste recursos ou melhore o moinho', TOM.erro);
     }
     cancelar(a);
   }

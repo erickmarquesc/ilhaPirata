@@ -11,7 +11,7 @@ import {
 } from './config.js';
 import { entre, sortear } from './aleatorio.js';
 import { ritmoDasPlantas } from './chuva.js';
-import { textoFlutuante } from './efeitos.js';
+import { TOM, textoFlutuante } from './efeitos.js';
 import { motivoNaoPlantar, podePlantarEm } from './espaco.js';
 import { dentroDaIlha, raioIlha } from './ilha.js';
 import { ganhar } from './inventario.js';
@@ -69,7 +69,7 @@ export function brotarArvoresDaChuva() {
     const p = { x: ILHA.x + Math.cos(ang) * d, y: ILHA.y + Math.sin(ang) * d };
     if (!podePlantarEm(p)) continue;
     mundo.arvores.push(novaArvore(p.x, p.y, false, 'chuva'));
-    textoFlutuante(p.x, p.y - 20, '🌱', '#9ff0e0');
+    textoFlutuante(p.x, p.y - 20, '🌱', TOM.broto);
     brotaram++;
   }
 }
@@ -127,9 +127,9 @@ export const TAREFAS_DAS_ARVORES = {
       if (!motivo) {
         mundo.arvores.push(novaArvore(t.x, t.y, false));
         ganhar('sementes', -1);
-        textoFlutuante(t.x, t.y - 20, '-1 🌱', '#c8f0b0');
+        textoFlutuante(t.x, t.y - 20, '-1 🌱', TOM.bom);
       } else if (a === mundo.jogador) {
-        textoFlutuante(t.x, t.y - 20, motivo, '#ffb0a0');
+        textoFlutuante(t.x, t.y - 20, motivo, TOM.erro);
       }
     },
   },

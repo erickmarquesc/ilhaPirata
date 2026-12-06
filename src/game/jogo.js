@@ -6,7 +6,7 @@ import { TAREFAS_DAS_ARVORES, adulta, arvoreEm, atualizarArvores, gerarArvores, 
 import { atualizarCanhoes, dispararCanhoes } from './canhoes.js';
 import { atualizarChuva } from './chuva.js';
 import { atualizarCardumes, novoCardume } from './cardumes.js';
-import { atualizarEfeitos, textoFlutuante } from './efeitos.js';
+import { TOM, atualizarEfeitos, textoFlutuante } from './efeitos.js';
 import { motivoNaoPlantar, podeConstruirEm } from './espaco.js';
 import { estruturaEm } from './estruturas.js';
 import { TAREFAS_DOS_MONTES, atualizarMontes, gerarMontes, monteEm } from './montes.js';
@@ -177,13 +177,13 @@ export function clicar(p) {
     cancelar(jogador);
     const motivo = motivoNaoPlantar(p);
     if (!motivo) iniciarTarefa(jogador, tarefaPlantar(p));
-    else textoFlutuante(p.x, p.y - 10, motivo, '#ffb0a0');
+    else textoFlutuante(p.x, p.y - 10, motivo, TOM.erro);
     return;
   }
   if (ui.modo.tipo === 'expandir') {
     cancelar(jogador);
     if (expansaoPara(p)) iniciarTarefa(jogador, tarefaAterrar(p));
-    else textoFlutuante(p.x, p.y - 10, 'Toque no mar, perto da praia', '#ffb0a0');
+    else textoFlutuante(p.x, p.y - 10, 'Toque no mar, perto da praia', TOM.erro);
     return;
   }
   if (ui.modo.tipo === 'construir') {
@@ -192,7 +192,7 @@ export function clicar(p) {
     if (podeConstruirEm(id, p)) {
       construirEm(id, p);
       definirModo(null);
-    } else textoFlutuante(p.x, p.y - 10, 'Não dá para construir aqui', '#ffb0a0');
+    } else textoFlutuante(p.x, p.y - 10, 'Não dá para construir aqui', TOM.erro);
     return;
   }
 
@@ -232,7 +232,7 @@ export function clicar(p) {
   const t = arvoreEm(p);
   if (t) {
     if (!adulta(t)) {
-      textoFlutuante(t.x, t.y - 30, 'Ainda crescendo (' + Math.ceil(tempoCrescer(t) - t.idade) + 's)', '#c8f0b0');
+      textoFlutuante(t.x, t.y - 30, 'Ainda crescendo (' + Math.ceil(tempoCrescer(t) - t.idade) + 's)', TOM.bom);
       return;
     }
     // Se alguém da família ia cortar essa, deixa para o jogador
