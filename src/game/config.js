@@ -221,6 +221,11 @@ export const NOMES_ILHAS = { fogo: 'Ilha do Fogo', concha: 'Ilha da Concha' };
 // Nomes da família
 export const NOME_PAI = 'Jones';
 export const NOME_MAE = 'Syrena';
+// A moça da Ilha da Concha (plano 12, fase 3)
+export const NOME_MOCA = 'Coral';
+// raioVisita: quem chega a essa distância dela conta como a primeira visita.
+// passeio: até onde ela anda em volta da choupana.
+export const MOCA = { raioVisita: 150, passeio: 70, velocidade: 90 };
 // Filhos em ordem de nascimento; passando da lista, recomeça com "II", "III"...
 export const NOMES_FILHOS = ['Jack', 'Will', 'Salazar', 'Murtogg', 'Gibbs', 'Barbossa', 'Pintel', 'Ragetti', 'Mullroy', 'Cotton', 'Teague', 'Hector'];
 export function nomeDoFilho(n) {

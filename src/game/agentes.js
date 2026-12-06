@@ -15,12 +15,16 @@ import { mundo } from './mundo.js';
 //   planta       planta sementes quando não tem outra coisa para fazer
 //   plantaDevagar planta mais devagar (mãos pequenas)
 //   mae          engravida, cuida do bebê e descansa
+//   pedeComida   vem pedir comida na fogueira
+// A moça (tipo 'moca') não faz nada disso: ela tem a IA dela (moca.js) até casar e virar 'nora'.
 export const FASES_DO_PERSONAGEM = {
   jogador: {},
-  esposa: { serra: true, mae: true },
-  crianca: { cuidaDoCampo: true, planta: true, plantaDevagar: true },
-  adolescente: { serra: true, caca: true, ajudaObra: true },
-  adulto: { serra: true, caca: true, coleta: true, navega: true, ajudaObra: true, obraPesada: true },
+  esposa: { serra: true, mae: true, pedeComida: true },
+  nora: { serra: true, mae: true, pedeComida: true },
+  crianca: { cuidaDoCampo: true, planta: true, plantaDevagar: true, pedeComida: true },
+  adolescente: { serra: true, caca: true, ajudaObra: true, pedeComida: true },
+  adulto: { serra: true, caca: true, coleta: true, navega: true, ajudaObra: true, obraPesada: true, pedeComida: true },
+  moca: {},
 };
 export function faz(a, capacidade) {
   return !!FASES_DO_PERSONAGEM[a.tipo]?.[capacidade];

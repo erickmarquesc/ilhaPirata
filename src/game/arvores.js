@@ -63,6 +63,7 @@ export function gerarArvores(qtd, ilha = ilhaPrincipal(), { margem, centro, afas
     if (Math.hypot(x - ilha.x, y - ilha.y) < centro) continue;
     if (arvores.some(t => Math.hypot(t.x - x, t.y - y) < afastamento)) continue;
     if (mundo.montes.some(m => Math.hypot(m.x - x, m.y - y) < m.raio + FOLGA_MONTE)) continue;
+    if (mundo.estruturas.some(s => Math.hypot(s.x - x, s.y - y) < s.raio + FOLGA_MONTE)) continue; // a choupana da Concha
     arvores.push(novaArvore(x, y, true, 'pinheiro', ilha.id));
     plantadas++;
   }

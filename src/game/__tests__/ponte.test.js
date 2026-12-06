@@ -1,36 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { CUSTO_EXPANSAO } from '../config.js';
 import { novoAgente } from '../agentes.js';
-import { expansaoPara, tarefaAterrar } from '../expansao.js';
 import { anguloDe, dentroDe, ilhaEm, ilhaPorId, ilhaPrincipal, pontoNaCosta } from '../ilha.js';
-import { criarMundo, passo } from '../jogo.js';
+import { criarMundo } from '../jogo.js';
 import { mundo } from '../mundo.js';
-import { executar, iniciarTarefa } from '../tarefas.js';
-import { DT } from './ajudantes.js';
+import { executar } from '../tarefas.js';
+import { DT, aterrarAteAConcha } from './ajudantes.js';
 
 // ===================== Ponte de terra até a Ilha da Concha (plano 12, fase 3) =====================
 const SEMENTES = [1, 42, 2026, 7, 99];
-const MAX_ATERROS = 12;
-
-// O Jones aterra em linha reta, da principal para a Concha, até as ilhas se ligarem.
-// Devolve quantos aterros foram feitos.
-function aterrarAteAConcha() {
-  const concha = ilhaPorId('concha'),
-    principal = ilhaPrincipal();
-  const ang = anguloDe(principal, concha.x, concha.y);
-  let aterros = 0;
-  while (!concha.ligadaA && aterros < MAX_ATERROS) {
-    const p = pontoNaCosta(principal, ang, -80);
-    expect(expansaoPara(p)).not.toBeNull();
-    mundo.inventario.madeira = CUSTO_EXPANSAO.madeira;
-    const antes = mundo.expansoes.length;
-    iniciarTarefa(mundo.jogador, tarefaAterrar(p));
-    for (let t = 0; t < 60 && mundo.expansoes.length === antes; t += DT) passo(DT);
-    expect(mundo.expansoes.length).toBe(antes + 1);
-    aterros++;
-  }
-  return aterros;
-}
 
 describe('ponte de terra', () => {
   for (const semente of SEMENTES) {

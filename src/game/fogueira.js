@@ -82,7 +82,7 @@ function concluirCozinhar(t) {
 // Quem pode parar o que está fazendo para pedir: a esposa (fora da cabana e sem bebê)
 // e qualquer filho que não esteja na jangada, ajudando numa obra ou já pedindo comida.
 function podePedir(a) {
-  if (a === mundo.jogador || a.embarcado || a.dentro || chovendo() || pedidoDe(a)) return false;
+  if (!faz(a, 'pedeComida') || a.embarcado || a.dentro || chovendo() || pedidoDe(a)) return false;
   if (a.tarefa && ['ajudar', 'embarcar', 'namorar', 'esperarNaCabana', 'cuidarNaCabana'].includes(a.tarefa.tipo)) return false;
   if (faz(a, 'mae')) return a.cuidado <= 0 && a.conjuge?.tarefa?.tipo !== 'namorar';
   return true;

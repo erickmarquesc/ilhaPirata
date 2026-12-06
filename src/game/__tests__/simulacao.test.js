@@ -5,7 +5,8 @@ import { criarGerador } from '../aleatorio.js';
 import { criarMundo, passo } from '../jogo.js';
 import { mundo } from '../mundo.js';
 import { fecharConquista } from '../ui.js';
-import { DT, jogadorAleatorio, povoarIlha } from './ajudantes.js';
+import { namorar } from '../familia.js';
+import { DT, casarAMoca, jogadorAleatorio, povoarIlha } from './ajudantes.js';
 
 // ===================== Simulação headless =====================
 // 5 minutos de jogo a 60 quadros por segundo, conferindo as invariantes a cada quadro.
@@ -68,6 +69,27 @@ describe('simulação de 5 minutos', () => {
       povoarIlha(aleatorio);
       expect(violacao()).toBeNull();
       simular(semente, jogadorAleatorio(aleatorio));
+    },
+    60000,
+  );
+
+  // Plano 12, fase 3: a Concha ligada pela ponte, a nora grávida e o filho casado chamando para
+  // namorar de tempos em tempos (os netos nascem e crescem durante a partida)
+  it.each(SEMENTES)(
+    'com a ponte, a nora e os netos, jogador aleatório (semente %i)',
+    semente => {
+      const aleatorio = criarGerador(semente);
+      criarMundo(semente);
+      povoarIlha(aleatorio);
+      const marido = casarAMoca();
+      marido.conjuge.gravidez = 10;
+      expect(violacao()).toBeNull();
+      const jogada = jogadorAleatorio(aleatorio);
+      simular(semente, t => {
+        jogada(t);
+        if (Math.round(t / DT) % 600 === 0) namorar(marido);
+      });
+      expect(mundo.agentes.filter(a => a.geracao === 2).length).toBeGreaterThan(0);
     },
     60000,
   );

@@ -27,6 +27,7 @@ export const mundo = {
   favor: 0, // favor dos deuses: segundos que faltam (oferenda na fogueira; enquanto isso a troca no totem é 1 → 1)
   chuva: 0, // segundos de chuva que faltam (pedida no totem, ver chuva.js)
   vulcao: null, // relógio do vulcão da Ilha do Fogo: { fase: 'calmo' | 'fumegando' | 'erupcao', tempo } (ver vulcao.js)
+  moca: null, // a moça da Concha: { fase, agente, filho, pedido, recusados } (ver moca.js)
   ferramentas: false, // ferramentas de obsidiana (pedido do Totem): serrar e coletar mais rápidos
   comida: null, // fogueira: { conhece, servido: { prato, pedacos }, pedidos: [{ quem, prato }], espera, torrando }
   animais: [],
@@ -60,6 +61,7 @@ export function limparMundo() {
     favor: 0,
     chuva: 0,
     vulcao: null,
+    moca: null,
     ferramentas: false,
     pausas: { carne: false, peixe: false, madeira: false, pedra: false, tijolo: false, trigo: false, obsidiana: false },
     comida: { conhece: false, servido: null, pedidos: [], espera: 0, torrando: null },

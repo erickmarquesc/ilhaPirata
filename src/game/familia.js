@@ -48,7 +48,7 @@ function tarefaEsperarNaCabana(mulher) {
   const { cabana } = mulher.conjuge.tarefa;
   return { ...tarefaNaPorta('esperarNaCabana', cabana), par: mulher.conjuge };
 }
-function casar(marido, mulher) {
+export function casar(marido, mulher) {
   marido.conjuge = mulher;
   mulher.conjuge = marido;
 }
@@ -111,13 +111,15 @@ function nascerCrianca(mae) {
   textoFlutuante(mae.x, mae.y - 40, `${c.nome} virou criança!`, TOM.nascimento);
 }
 
-// Contagem para o HUD: adultos, adolescentes, crianças e bebê
+// Contagem para o HUD: os filhos do Jones por fase, os netos e o bebê
 export function resumoFilhos() {
   const { agentes, esposa } = mundo;
+  const filhos = agentes.filter(a => (a.geracao ?? 1) === 1);
   return {
-    adultos: agentes.filter(a => a.tipo === 'adulto').length,
-    adolescentes: agentes.filter(a => a.tipo === 'adolescente').length,
-    criancas: agentes.filter(a => a.tipo === 'crianca').length,
+    adultos: filhos.filter(a => a.tipo === 'adulto').length,
+    adolescentes: filhos.filter(a => a.tipo === 'adolescente').length,
+    criancas: filhos.filter(a => a.tipo === 'crianca').length,
+    netos: agentes.filter(a => a.geracao === 2).length,
     bebe: !!esposa && esposa.cuidado > 0,
   };
 }

@@ -18,6 +18,7 @@ import { TAREFAS_DA_FOGUEIRA, atualizarPedidosDeComida } from './fogueira.js';
 import { TAREFAS_DA_JANGADA, alternarEmbarque, atualizarEstruturas, navegar } from './jangada.js';
 import { atualizarFavor } from './oferenda.js';
 import { atualizarViagem } from './viagens.js';
+import { atualizarMoca, criarMoca } from './moca.js';
 import { iniciarVulcao, ilhaDoVulcao } from './vulcao.js';
 import { limparMundo, mundo, notificar } from './mundo.js';
 import { TAREFAS_DAS_OBRAS, construirEm } from './obras.js';
@@ -70,6 +71,7 @@ export function criarMundo(semente = novaSemente()) {
 function criarArquipelago() {
   gerarIlhas();
   gerarMonteDeObsidiana(ilhaDoVulcao()); // antes das árvores, que desviam dele
+  criarMoca(ilhaPorId('concha')); // a choupana também vem antes das árvores
   for (const [id, { arvores, margem, centro }] of Object.entries(ILHAS))
     gerarArvores(arvores, ilhaPorId(id), { margem, centro, afastamento: DISTANCIA_MIN_ARVORES });
   mundo.cardumes = mundo.cardumes.filter(cardumeNoLugar); // os que ficaram em cima das ilhas novas somem (outros aparecem)
@@ -96,6 +98,9 @@ export function centralizarCamera() {
 
 // ===================== Atualização =====================
 
+// Quem não segue a IA da família (familia.js)
+const IA_PROPRIA = { moca: atualizarMoca };
+
 export function atualizar(dt) {
   atualizarChuva(dt);
   atualizarArvores(dt);
@@ -105,7 +110,7 @@ export function atualizar(dt) {
   if (jogador.embarcado) navegar(dt);
   else executar(jogador, dt);
 
-  for (const a of mundo.agentes) if (a !== jogador) atualizarFamiliar(a, dt);
+  for (const a of mundo.agentes) if (a !== jogador) (IA_PROPRIA[a.tipo] ?? atualizarFamiliar)(a, dt);
   atualizarAnimais(dt);
   atualizarCardumes(dt);
   atualizarCanteiros(dt);
@@ -197,8 +202,9 @@ function tocarConstrucao(s, p) {
     clicarCampo(s, p); // no campo, o toque é no canteiro
   else abrirPainel(PAINEL_DA_CONSTRUCAO[s.tipo] ?? 'estrutura', s);
 }
+const PAINEL_DO_AGENTE = { esposa: 'esposa', nora: 'nora', moca: 'moca' }; // os outros: 'filho'
 const INTERACOES = [
-  [agenteEm, ag => (ag === mundo.esposa ? abrirPainel('esposa') : abrirPainel('filho', ag))],
+  [agenteEm, ag => abrirPainel(PAINEL_DO_AGENTE[ag.tipo] ?? 'filho', ag)],
   [animalEm, an => abrirPainel('animal', an)],
   [monteEm, monte => abrirPainel('monte', monte)],
   [estruturaEm, tocarConstrucao],
