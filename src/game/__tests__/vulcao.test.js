@@ -117,13 +117,17 @@ describe('erupção', () => {
   it('fumega, entra em erupção e, no fim, o monte de obsidiana volta cheio', () => {
     monteDeObsidiana().restante = 3;
     Object.assign(mundo.vulcao, { fase: 'calmo', tempo: 0.01 });
-    rodarPor(1);
+    // o relógio do vulcão não depende da precisão do movimento: passo de 1/4 s
+    const fase = f => () => mundo.vulcao.fase === f,
+      passoLargo = { dt: 1 / 4 };
+    expect(rodarAte(fase('fumegando'), FOLGA, passoLargo)).toBe(true);
+    rodarPor(VULCAO.fumaca - FOLGA, passoLargo);
     expect(mundo.vulcao.fase).toBe('fumegando');
-    rodarPor(VULCAO.fumaca);
-    expect(mundo.vulcao.fase).toBe('erupcao');
+    expect(rodarAte(fase('erupcao'), 2 * FOLGA, passoLargo)).toBe(true);
     expect(monteDeObsidiana().restante).toBe(3);
-    rodarPor(VULCAO.erupcao);
-    expect(mundo.vulcao.fase).toBe('calmo');
+    rodarPor(VULCAO.erupcao - FOLGA, passoLargo);
+    expect(mundo.vulcao.fase).toBe('erupcao');
+    expect(rodarAte(fase('calmo'), 2 * FOLGA, passoLargo)).toBe(true);
     expect(monteDeObsidiana().restante).toBe(MONTES.obsidiana.quantidade);
     expect(mundo.vulcao.tempo).toBeGreaterThanOrEqual(VULCAO.intervalo[0] - 2);
   });
