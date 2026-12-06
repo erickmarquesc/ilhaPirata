@@ -1,7 +1,7 @@
 import { expect } from 'vitest';
 import { criarGerador } from '../aleatorio.js';
 import { ILHA, MUNDO, NOME_MAE } from '../config.js';
-import { construirEm } from '../acoes.js';
+import { construirEm } from '../obras.js';
 import { novoAgente } from '../agentes.js';
 import { CONSTRUCOES } from '../construcoes.js';
 import { lugarLivrePerto, podeConstruirEm } from '../espaco.js';
@@ -20,7 +20,7 @@ import { fecharConquista } from '../ui.js';
 // Quadro das simulações: 60 por segundo
 export const DT = 1 / 60;
 
-// Construção pronta no mapa, no mesmo formato que a obra cria (ver CONCLUIR.construir em tarefas.js)
+// Construção pronta no mapa, no mesmo formato que a obra cria (ver novaEstrutura em obras.js)
 export function colocarConstrucao(tipo, x, y, nivel = 1) {
   const c = CONSTRUCOES[tipo];
   const est = { tipo, x, y, raio: c.raio, nivel };

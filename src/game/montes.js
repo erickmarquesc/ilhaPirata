@@ -1,4 +1,4 @@
-import { ILHA, MONTES, QTD_POR_MONTE, TEMPO_RECARGA_MONTE } from './config.js';
+import { ILHA, MONTES, QTD_POR_MONTE, TEMPO_COLETAR, TEMPO_RECARGA_MONTE } from './config.js';
 import { entre, sortear } from './aleatorio.js';
 import { textoFlutuante } from './efeitos.js';
 import { dentroDaIlha } from './ilha.js';
@@ -121,3 +121,14 @@ export function atualizarMontes(dt) {
     }
   }
 }
+
+// ===================== Tarefa: coletar =====================
+export const TAREFAS_DOS_MONTES = {
+  coletar: {
+    rotulo: t => (t.monte.tipo === 'barro' ? 'Coletando barro' : 'Coletando pedra'),
+    duracao: () => TEMPO_COLETAR,
+    rendimento: () => 1,
+    valida: (a, t) => t.monte.restante > 0,
+    concluir: (a, t) => coletarUma(t.monte, a),
+  },
+};

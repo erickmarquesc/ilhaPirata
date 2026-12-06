@@ -1,10 +1,10 @@
-import { ESPECIES, TEMPO_CRESCER_ANIMAL, TEMPO_CRIA_ANIMAL } from './config.js';
+import { ESPECIES, TEMPO_CACAR, TEMPO_CRESCER_ANIMAL, TEMPO_CRIA_ANIMAL } from './config.js';
 import { entre, escolher, sortear } from './aleatorio.js';
 import { cancelar, liberarAlvo } from './agentes.js';
 import { luzDivina, textoFlutuante } from './efeitos.js';
 import { lugarLivrePerto, podeFicar } from './espaco.js';
-import { abrigoDe, estruturaDoTipo, limiteEspecie } from './estruturas.js';
-import { gastarRecursos, temRecursos } from './inventario.js';
+import { abrigoDe, carneDe, estruturaDoTipo, limiteEspecie } from './estruturas.js';
+import { ganhar, gastarRecursos, temRecursos } from './inventario.js';
 import { mover } from './movimento.js';
 import { mundo } from './mundo.js';
 import { PEDIDOS } from './pedidos.js';
@@ -88,8 +88,30 @@ export function cacar(an) {
   const { jogador } = mundo;
   liberarAlvo('alvo', an);
   cancelar(jogador);
-  iniciarTarefa(jogador, { tipo: 'cacar', alvo: an, x: an.x, y: an.y, raio: an.raio });
+  iniciarTarefa(jogador, tarefaCacar(an));
 }
+
+// ===================== Tarefa: caçar =====================
+export function tarefaCacar(an) {
+  return { tipo: 'cacar', alvo: an, x: an.x, y: an.y, raio: an.raio };
+}
+export const TAREFAS_DOS_ANIMAIS = {
+  cacar: {
+    rotulo: 'Caçando',
+    duracao: () => TEMPO_CACAR,
+    rendimento: t => carneDe(t.alvo.especie),
+    valida: (a, t) => mundo.animais.includes(t.alvo),
+    concluir(a, t) {
+      const an = t.alvo;
+      const i = mundo.animais.indexOf(an);
+      if (i < 0) return;
+      mundo.animais.splice(i, 1);
+      const carne = carneDe(an.especie);
+      ganhar('carne', carne);
+      textoFlutuante(an.x, an.y - 25, '+' + carne + ' 🍖');
+    },
+  },
+};
 
 // ===================== Locomoção =====================
 // O animal tem um rumo que gira aos poucos (anda em curvas) e uma velocidade que

@@ -1,7 +1,19 @@
-import { FATOR_ARVORE_CHUVA, ILHA, MADEIRA_POR_ARVORE, SEMENTES_POR_ARVORE, TEMPO_CRESCER, TEMPO_SERRAR } from './config.js';
+import {
+  FATOR_ARVORE_CHUVA,
+  ILHA,
+  MADEIRA_POR_ARVORE,
+  SEMENTES_POR_ARVORE,
+  TEMPO_CRESCER,
+  TEMPO_PLANTAR,
+  TEMPO_PLANTAR_CRIANCA,
+  TEMPO_SERRAR,
+} from './config.js';
 import { entre, sortear } from './aleatorio.js';
 import { ritmoDasPlantas } from './chuva.js';
+import { textoFlutuante } from './efeitos.js';
+import { motivoNaoPlantar } from './espaco.js';
 import { dentroDaIlha } from './ilha.js';
+import { ganhar } from './inventario.js';
 import { mundo } from './mundo.js';
 
 // ===================== Árvores =====================
@@ -62,3 +74,48 @@ export function atualizarArvores(dt) {
   const passo = dt * ritmoDasPlantas(); // na chuva crescem mais rápido
   for (const t of mundo.arvores) if (!adulta(t)) t.idade += passo;
 }
+
+// ===================== Tarefas: serrar e plantar =====================
+// Quem planta fica a essa distância da muda
+const RAIO_PLANTAR = 18;
+
+export function tarefaSerrar(arvore) {
+  return { tipo: 'serrar', x: arvore.x, y: arvore.y, raio: arvore.raio, arvore };
+}
+export function tarefaPlantar(p) {
+  return { tipo: 'plantar', x: p.x, y: p.y, raio: RAIO_PLANTAR };
+}
+
+export const TAREFAS_DAS_ARVORES = {
+  serrar: {
+    rotulo: 'Cortando árvore',
+    duracao: (a, t) => tempoSerrar(t.arvore),
+    rendimento: t => madeiraDe(t.arvore) + sementesDe(t.arvore),
+    valida: (a, t) => mundo.arvores.includes(t.arvore),
+    concluir(a, t) {
+      if (!mundo.arvores.includes(t.arvore)) return;
+      const madeira = madeiraDe(t.arvore),
+        sementes = sementesDe(t.arvore);
+      removerArvores([t.arvore]);
+      ganhar('madeira', madeira);
+      ganhar('sementes', sementes);
+      textoFlutuante(t.x, t.y - 30, '+' + madeira + ' 🪵  +' + sementes + ' 🌱');
+      // a família planta uma semente depois de cortar
+      if (a.tipo === 'esposa' || a.tipo === 'adolescente' || a.tipo === 'adulto') a.plantarProximo = true;
+    },
+  },
+  plantar: {
+    rotulo: 'Plantando',
+    duracao: a => (a.tipo === 'crianca' ? TEMPO_PLANTAR_CRIANCA : TEMPO_PLANTAR),
+    concluir(a, t) {
+      const motivo = mundo.inventario.sementes > 0 ? motivoNaoPlantar(t) : 'Sem sementes';
+      if (!motivo) {
+        mundo.arvores.push(novaArvore(t.x, t.y, false));
+        ganhar('sementes', -1);
+        textoFlutuante(t.x, t.y - 20, '-1 🌱', '#c8f0b0');
+      } else if (a === mundo.jogador) {
+        textoFlutuante(t.x, t.y - 20, motivo, '#ffb0a0');
+      }
+    },
+  },
+};

@@ -1,24 +1,24 @@
 import { CARDUMES_MAX, CARDUMES_PROFUNDOS_MAX, ILHA, NOME_PAI } from './config.js';
 import { definirSemente, novaSemente } from './aleatorio.js';
-import { construirEm } from './acoes.js';
 import { agenteEm, cancelar, liberarAlvo, novoAgente } from './agentes.js';
-import { animalEm, atualizarAnimais } from './animais.js';
-import { adulta, arvoreEm, atualizarArvores, gerarArvores, tempoCrescer } from './arvores.js';
+import { TAREFAS_DOS_ANIMAIS, animalEm, atualizarAnimais } from './animais.js';
+import { TAREFAS_DAS_ARVORES, adulta, arvoreEm, atualizarArvores, gerarArvores, tarefaPlantar, tarefaSerrar, tempoCrescer } from './arvores.js';
 import { atualizarCanhoes, dispararCanhoes } from './canhoes.js';
 import { atualizarChuva } from './chuva.js';
 import { atualizarCardumes, novoCardume } from './cardumes.js';
 import { atualizarEfeitos, textoFlutuante } from './efeitos.js';
 import { motivoNaoPlantar, podeConstruirEm } from './espaco.js';
 import { estruturaEm } from './estruturas.js';
-import { atualizarMontes, gerarMontes, monteEm } from './montes.js';
-import { expansaoPara, tarefaAterrar } from './expansao.js';
-import { atualizarFamiliar } from './familia.js';
-import { atualizarPedidosDeComida } from './fogueira.js';
-import { alternarEmbarque, atualizarEstruturas } from './jangada.js';
+import { TAREFAS_DOS_MONTES, atualizarMontes, gerarMontes, monteEm } from './montes.js';
+import { TAREFAS_DA_EXPANSAO, expansaoPara, tarefaAterrar } from './expansao.js';
+import { TAREFAS_DA_FAMILIA, atualizarFamiliar } from './familia.js';
+import { TAREFAS_DA_FOGUEIRA, atualizarPedidosDeComida } from './fogueira.js';
+import { TAREFAS_DA_JANGADA, alternarEmbarque, atualizarEstruturas, navegar } from './jangada.js';
 import { atualizarFavor } from './oferenda.js';
 import { limparMundo, mundo, notificar } from './mundo.js';
-import { executar, iniciarTarefa } from './tarefas.js';
-import { atualizarCanteiros, clicarCampo } from './trigo.js';
+import { TAREFAS_DAS_OBRAS, construirEm } from './obras.js';
+import { executar, iniciarTarefa, registrarTarefas } from './tarefas.js';
+import { TAREFAS_DO_TRIGO, atualizarCanteiros, clicarCampo } from './trigo.js';
 import {
   abrirPainel,
   alternarCartas,
@@ -31,6 +31,20 @@ import {
   fecharPainel,
   validarPainel,
 } from './ui.js';
+
+// ===================== Tarefas =====================
+// Raiz de composição: todas as tarefas que os personagens sabem fazer (ver docs/padroes.md §4)
+registrarTarefas(
+  TAREFAS_DAS_ARVORES,
+  TAREFAS_DOS_ANIMAIS,
+  TAREFAS_DO_TRIGO,
+  TAREFAS_DOS_MONTES,
+  TAREFAS_DA_FOGUEIRA,
+  TAREFAS_DA_JANGADA,
+  TAREFAS_DA_EXPANSAO,
+  TAREFAS_DAS_OBRAS,
+  TAREFAS_DA_FAMILIA,
+);
 
 // ===================== Início =====================
 // A mesma semente gera o mesmo mapa (e, com dt fixo, a mesma partida)
@@ -73,9 +87,11 @@ export function atualizar(dt) {
   atualizarArvores(dt);
   atualizarEstruturas(dt);
 
-  executar(mundo.jogador, dt);
+  const { jogador } = mundo;
+  if (jogador.embarcado) navegar(dt);
+  else executar(jogador, dt);
 
-  for (const a of mundo.agentes) if (a !== mundo.jogador) atualizarFamiliar(a, dt);
+  for (const a of mundo.agentes) if (a !== jogador) atualizarFamiliar(a, dt);
   atualizarAnimais(dt);
   atualizarCardumes(dt);
   atualizarCanteiros(dt);
@@ -160,7 +176,7 @@ export function clicar(p) {
   if (ui.modo.tipo === 'plantar') {
     cancelar(jogador);
     const motivo = motivoNaoPlantar(p);
-    if (!motivo) iniciarTarefa(jogador, { tipo: 'plantar', x: p.x, y: p.y, raio: 18 });
+    if (!motivo) iniciarTarefa(jogador, tarefaPlantar(p));
     else textoFlutuante(p.x, p.y - 10, motivo, '#ffb0a0');
     return;
   }
@@ -221,7 +237,7 @@ export function clicar(p) {
     }
     // Se alguém da família ia cortar essa, deixa para o jogador
     liberarAlvo('arvore', t);
-    iniciarTarefa(jogador, { tipo: 'serrar', x: t.x, y: t.y, raio: t.raio, arvore: t });
+    iniciarTarefa(jogador, tarefaSerrar(t));
   } else {
     jogador.destino = p;
     jogador.rota = null;

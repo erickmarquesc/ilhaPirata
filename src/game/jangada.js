@@ -297,3 +297,15 @@ export function atualizarEstruturas(dt) {
     if (est.empurrar !== undefined && est.empurrar < 1) empurrarParaAgua(est, dt);
   }
 }
+
+// ===================== Tarefa: embarcar =====================
+const TEMPO_EMBARCAR = 0.3;
+export const TAREFAS_DA_JANGADA = {
+  embarcar: {
+    rotulo: 'Indo à jangada',
+    duracao: () => TEMPO_EMBARCAR,
+    valida: (a, t) =>
+      mundo.estruturas.includes(t.estrutura) && jangadaNaAgua(t.estrutura) && !!t.estrutura.reservadaPor && t.estrutura.tripulacao.length < 2,
+    concluir: (a, t) => embarcar(a, t.estrutura),
+  },
+};

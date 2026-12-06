@@ -1,4 +1,4 @@
-import { PEDACOS_POR_PRATO, TEMPO_ENTRE_PEDIDOS, TEMPO_PRIMEIRO_PEDIDO, TEMPO_TORRAR } from './config.js';
+import { PEDACOS_POR_PRATO, TEMPO_COZINHAR, TEMPO_ENTRE_PEDIDOS, TEMPO_PRIMEIRO_PEDIDO, TEMPO_TORRAR } from './config.js';
 import { entre, escolher, sortear } from './aleatorio.js';
 import { CONSTRUCOES } from './construcoes.js';
 import { cancelar } from './agentes.js';
@@ -58,8 +58,8 @@ export function cozinhar(prato) {
   iniciarTarefa(jogador, { tipo: 'cozinhar', construcao: 'fogueira', prato, estrutura: s, x: s.x, y: s.y, raio: s.raio });
 }
 
-// Conclusão da tarefa "cozinhar" (chamada por tarefas.js): o prato vai para o espeto
-export function concluirCozinhar(t) {
+// Conclusão da tarefa "cozinhar": o prato vai para o espeto
+function concluirCozinhar(t) {
   const p = PRATOS[t.prato],
     custo = custoDoPrato(t.prato);
   const comida = mundo.comida;
@@ -173,3 +173,18 @@ export function atualizarPedidosDeComida(dt) {
     comida.espera = comida.pedidos.length > antes ? entre(...TEMPO_ENTRE_PEDIDOS) : 5;
   }
 }
+
+// ===================== Tarefas: cozinhar e pedir comida =====================
+export const TAREFAS_DA_FOGUEIRA = {
+  cozinhar: {
+    rotulo: 'Cozinhando',
+    duracao: () => TEMPO_COZINHAR,
+    valida: (a, t) => mundo.estruturas.includes(t.estrutura),
+    concluir: (a, t) => concluirCozinhar(t),
+  },
+  pedirComida: {
+    rotulo: t => (t.prato === 'churrasco' ? 'Pedindo churrasco' : 'Pedindo peixada'),
+    duracao: () => Infinity, // espera na fogueira até ter o prato que pediu
+    valida: a => !!fogueira() && !!pedidoDe(a),
+  },
+};
