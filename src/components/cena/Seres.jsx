@@ -1,9 +1,8 @@
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { ILHA } from '../../game/config.js';
 import { useMundo } from '../../hooks/useMundo.js';
 import { aoTocarEntidade } from './clique.js';
-import { ALTURA, alturaDoChao, idDe } from './coords.js';
+import { ALTURA, alturaDoChao, idDe, posicionarNaCena } from './coords.js';
 import { animalAdulto } from '../../game/animais.js';
 import AnimaisSimples from './AnimaisSimples.jsx';
 import AnimalAnimado from './AnimalAnimado.jsx';
@@ -38,7 +37,7 @@ function useSegue(obj, opcoes = {}) {
     if (opcoes.virar) opcoes.virar(g, dx, dy, andando);
     // pulinho ao andar
     const pulo = andando && opcoes.pular ? Math.abs(Math.sin(clock.elapsedTime * 14)) * opcoes.pular : 0;
-    g.position.set(x - ILHA.x, h + pulo, y - ILHA.y);
+    posicionarNaCena(g, x, y, h + pulo);
     g.visible = !obj.dentro; // dentro da cabana não aparece
     anterior.current = { x, y };
   });

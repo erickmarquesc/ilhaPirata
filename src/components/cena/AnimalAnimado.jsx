@@ -1,9 +1,9 @@
 import { memo, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
-import { ESPECIES, ILHA } from '../../game/config.js';
+import { ESPECIES } from '../../game/config.js';
 import { aoTocarEntidade } from './clique.js';
-import { alturaDoChao, idDe } from './coords.js';
+import { alturaDoChao, idDe, posicionarNaCena } from './coords.js';
 import { MODELOS_ANIMAL } from './modelos/Animais.jsx';
 import { GEO } from './Peca.jsx';
 
@@ -58,7 +58,7 @@ function AnimalAnimado({ an, filhote }) {
     s.inclina = suave(s.inclina, giro * 0.6 * andando, dt, 6);
 
     const pulo = bipede ? Math.abs(Math.sin(s.fase)) * 0.06 : Math.abs(Math.sin(s.fase)) * 0.05;
-    g.position.set(an.x - ILHA.x, alturaDoChao(an.x, an.y) + pulo * andando * an.raio, an.y - ILHA.y);
+    posicionarNaCena(g, an.x, an.y, alturaDoChao(an.x, an.y) + pulo * andando * an.raio);
     g.rotation.y = s.yaw;
     g.scale.setScalar(an.raio);
 

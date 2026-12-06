@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { ILHA, MUNDO } from '../../game/config.js';
+import { MUNDO } from '../../game/config.js';
 import { direcaoDoTeclado } from '../../game/jogo.js';
 import { mundo } from '../../game/mundo.js';
 import { clima } from './Chuva.jsx';
+import { doMundo, vetorNaCena } from './coords.js';
 import { gestos } from './gestos.js';
 
 const INCLINACAO = THREE.MathUtils.degToRad(52); // ângulo da câmera em relação ao chão
@@ -83,14 +84,14 @@ export default function Camera() {
     const { dx, dy } = direcaoDoTeclado();
     if (dx || dy) {
       // solta a câmera de onde ela está olhando agora
-      if (!mundo.visao) mundo.visao = alvo.current ? { x: alvo.current.x + ILHA.x, y: alvo.current.z + ILHA.y } : { x: jogador.x, y: jogador.y };
+      if (!mundo.visao) mundo.visao = alvo.current ? doMundo(alvo.current.x, alvo.current.z) : { x: jogador.x, y: jogador.y };
       const passo = (distancia.current * 1.1 * dt) / Math.hypot(dx, dy);
       // sem sair do mapa
       mundo.visao.x = THREE.MathUtils.clamp(mundo.visao.x + dx * passo, 0, MUNDO.w);
       mundo.visao.y = THREE.MathUtils.clamp(mundo.visao.y + dy * passo, 0, MUNDO.h);
     }
     const foco = mundo.visao ?? jogador;
-    const destino = new THREE.Vector3(foco.x - ILHA.x, 0, foco.y - ILHA.y);
+    const destino = vetorNaCena(new THREE.Vector3(), foco.x, foco.y);
     if (!alvo.current) alvo.current = destino.clone();
     alvo.current.lerp(destino, 1 - Math.exp(-dt * (dx || dy ? 10 : 4))); // segue suavemente
     const d = distancia.current,

@@ -12,6 +12,15 @@ export function paraCena(x, y, h = 0) {
 export function doMundo(X, Z) {
   return { x: X + ILHA.x, y: Z + ILHA.y };
 }
+// As duas abaixo escrevem no objeto que já existe, sem criar array: são para o useFrame,
+// que roda a cada quadro (paraCena é para a prop position do JSX).
+export function vetorNaCena(v, x, y, h = 0) {
+  return v.set(x - ILHA.x, h, y - ILHA.y);
+}
+export function posicionarNaCena(obj, x, y, h = 0) {
+  vetorNaCena(obj.position, x, y, h);
+  return obj;
+}
 
 // Altura do chão num ponto do mundo (mar, areia ou grama), em qualquer ilha
 export function alturaDoChao(x, y) {

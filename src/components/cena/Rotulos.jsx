@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { CORES_ACAO, ICONES, ILHA, MONTES, NOMES_ACAO, TEMPO_PESCAR } from '../../game/config.js';
+import { CORES_ACAO, ICONES, MONTES, NOMES_ACAO, TEMPO_PESCAR } from '../../game/config.js';
 import { faz } from '../../game/agentes.js';
 import { CONSTRUCOES } from '../../game/construcoes.js';
 import { crescimento } from '../../game/arvores.js';
@@ -11,6 +11,7 @@ import { mundo } from '../../game/mundo.js';
 import { ajudantesTrabalhando, precisaAjuda } from '../../game/obras.js';
 import { emErupcao, ilhaDoVulcao, vulcaoAcordado } from '../../game/vulcao.js';
 import { escalaDoMonte } from './Montes.jsx';
+import { vetorNaCena } from './coords.js';
 import { ALTURA_DO_VULCAO } from './modelos/Vulcao.jsx';
 
 // Desenha num canvas 2D por cima da cena: rótulos, barras de progresso e textos flutuantes.
@@ -242,7 +243,7 @@ export default function Rotulos({ canvasRef }) {
     ctx.clearRect(0, 0, w, h);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const proj = (x, altura, y) => {
-      v.set(x - ILHA.x, altura, y - ILHA.y).project(camera);
+      vetorNaCena(v, x, y, altura).project(camera);
       if (v.z > 1) return null; // atrás da câmera
       return { x: ((v.x + 1) / 2) * size.width, y: ((1 - v.y) / 2) * size.height };
     };

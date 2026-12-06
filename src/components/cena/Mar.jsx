@@ -2,10 +2,9 @@ import { memo, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { ILHA } from '../../game/config.js';
 import { mundo } from '../../game/mundo.js';
 import { useMundo } from '../../hooks/useMundo.js';
-import { idDe } from './coords.js';
+import { idDe, paraCena, posicionarNaCena } from './coords.js';
 import { GEO } from './Peca.jsx';
 
 // ===================== Cardumes =====================
@@ -52,7 +51,7 @@ const Cardume = memo(function Cardume({ c }) {
     const t = clock.elapsedTime;
     const qtd = Math.min(c.peixes + 3, peixes.current.length);
     const tam = c.profundo ? 1.7 : 1;
-    anel.current.position.set(c.x - ILHA.x, 0.3, c.y - ILHA.y);
+    posicionarNaCena(anel.current, c.x, c.y, 0.3);
     anel.current.scale.setScalar(c.raio * (1 + Math.sin(t * 1.5) * 0.04));
     peixes.current.forEach((m, i) => {
       if (!m) return;
@@ -62,7 +61,7 @@ const Cardume = memo(function Cardume({ c }) {
       const r = c.raio * (0.35 + (0.5 * ((i * 37) % 10)) / 10);
       // nada em círculo, virado para onde vai, com o corpo balançando
       const rumo = -Math.atan2(Math.cos(a) * 0.8, -Math.sin(a));
-      m.position.set(c.x - ILHA.x + Math.cos(a) * r, 0.6, c.y - ILHA.y + Math.sin(a) * r * 0.8);
+      posicionarNaCena(m, c.x + Math.cos(a) * r, c.y + Math.sin(a) * r * 0.8, 0.6);
       m.rotation.set(0, rumo + Math.sin(t * 12 + i * 1.7) * 0.25, 0);
       // de vez em quando o primeiro peixe dá um pulo fora d'água
       if (i === 0) {
@@ -105,7 +104,7 @@ function Luz({ f }) {
   useFrame(() => {
     mat.opacity = Math.max(f.vida / 1.8, 0) * 0.55;
   });
-  return <mesh ref={ref} geometry={GEO.cilindro} material={mat} position={[f.x - ILHA.x, 200, f.y - ILHA.y]} scale={[20, 400, 20]} />;
+  return <mesh ref={ref} geometry={GEO.cilindro} material={mat} position={paraCena(f.x, f.y, 200)} scale={[20, 400, 20]} />;
 }
 
 export function Efeitos() {
