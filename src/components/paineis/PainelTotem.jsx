@@ -3,7 +3,7 @@ import { ICONES, NOMES_RECURSOS, TAXA_TROCA } from '../../game/config.js';
 import { LOTES_TROCA, RECURSOS_TROCA, podeTrocar, recebidoNaTroca, trocarComDeuses } from '../../game/oferenda.js';
 import { PEDIDOS, podeRealizarPedido, realizarPedido } from '../../game/pedidos.js';
 import { useMundo } from '../../hooks/useMundo.js';
-import { ListaCusto, Painel } from '../ui/index.js';
+import { Carta, ListaCusto, Medalhao, Painel } from '../ui/index.js';
 
 // Totem da Vida numa moldura de madeira e ouro (como a Família e as Construções):
 // os pedidos aos deuses em cartas e a troca de um recurso por outro em medalhões.
@@ -57,26 +57,12 @@ function CartaPedido({ id, pedido: p }) {
   const disponivel = p.disponivel();
   const pode = podeRealizarPedido(id);
   return (
-    <button
-      type="button"
-      disabled={!pode}
-      onClick={() => realizarPedido(id)}
-      className={[
-        'carta-madeira relative flex flex-1 cursor-pointer flex-col items-center rounded-lg border-2 px-1.5 pt-1.5 pb-1.5 text-center text-[#f3dcae]',
-        'transition duration-200 enabled:hover:-translate-y-0.5 disabled:cursor-not-allowed',
-        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
-        pode ? 'border-[#f0bd4e] shadow-[0_0_14px_rgb(245_200_76/0.6)]' : 'border-[#9a7040] opacity-60 saturate-50',
-      ].join(' ')}
-    >
-      {pode && (
-        <span className="absolute -top-2.5 left-1/2 z-10 -translate-x-1/2 animate-pulse rounded-sm border border-[#f0bd4e] bg-gradient-to-b from-[#e8584a] to-[#9c2a22] px-2 text-[11px] whitespace-nowrap text-white shadow-[0_2px_0_#5a2e0c] [font-family:var(--font-jogo)]">
-          Pedir!
-        </span>
-      )}
+    <Carta estado={pode ? 'disponivel' : 'apagada'} disabled={!pode} onClick={() => realizarPedido(id)} className="flex-1 px-1.5 pt-1.5 pb-1.5">
+      <Carta.Fita>Pedir!</Carta.Fita>
       <span className="text-[28px] leading-none drop-shadow-[0_2px_1px_rgb(0_0_0/0.45)]">{p.icone}</span>
-      <span className="texto-ouro mt-1 mb-1 text-[14px] leading-tight">{p.nome}</span>
+      <Carta.Nome className="mt-1 mb-1">{p.nome}</Carta.Nome>
       {disponivel ? <ListaCusto custo={p.custo} /> : <span className="rounded-md bg-black/30 px-1 py-0.5 text-[11px] leading-tight">{p.motivo}</span>}
-    </button>
+    </Carta>
   );
 }
 
@@ -122,21 +108,17 @@ function EscolhaRecurso({ rotulo, valor, onEscolher }) {
         {RECURSOS_TROCA.map(r => {
           const escolhido = valor === r;
           return (
-            <button
+            <Medalhao
               key={r}
-              type="button"
+              onClick={() => onEscolher(r)}
+              escolhido={escolhido}
               aria-pressed={escolhido}
               title={NOMES_RECURSOS[r]}
-              onClick={() => onEscolher(r)}
-              className={[
-                'medalhao flex w-[34px] cursor-pointer flex-col items-center rounded-lg pt-0.5 text-white transition',
-                'hover:brightness-115 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white',
-                escolhido ? 'scale-105 !border-[#ffd75e] shadow-[0_0_0_2px_#ffd75e,0_0_10px_rgb(255_215_94/0.8)]' : 'opacity-75',
-              ].join(' ')}
+              className={`w-[34px] pt-0.5 ${escolhido ? '' : 'opacity-75'}`}
             >
-              <span className="text-[16px] leading-none drop-shadow-[0_1px_0_rgb(0_0_0/0.5)]">{icone(r)}</span>
+              <Medalhao.Icone>{icone(r)}</Medalhao.Icone>
               <span className="texto-ouro text-[10px] leading-tight tabular-nums">{inventario[r]}</span>
-            </button>
+            </Medalhao>
           );
         })}
       </div>
@@ -148,17 +130,7 @@ function EscolhaRecurso({ rotulo, valor, onEscolher }) {
 function Lote({ dar, receber, qtd }) {
   const pode = podeTrocar(dar, receber, qtd);
   return (
-    <button
-      type="button"
-      disabled={!pode}
-      onClick={() => trocarComDeuses(dar, receber, qtd)}
-      className={[
-        'carta-madeira flex cursor-pointer flex-col items-center rounded-lg border-2 px-1 py-1 text-[#f3dcae]',
-        'transition duration-200 enabled:hover:-translate-y-0.5 disabled:cursor-not-allowed',
-        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
-        pode ? 'border-[#f0bd4e] shadow-[0_0_10px_rgb(245_200_76/0.5)]' : 'border-[#9a7040] opacity-50 saturate-50',
-      ].join(' ')}
-    >
+    <Carta estado={pode ? 'disponivel' : 'apagada'} disabled={!pode} onClick={() => trocarComDeuses(dar, receber, qtd)} className="px-1 py-1">
       <span className="text-[12px] leading-tight">
         Dá <span className="texto-ouro text-[14px]">{qtd}</span> {icone(dar)}
       </span>
@@ -166,6 +138,6 @@ function Lote({ dar, receber, qtd }) {
       <span className="text-[12px] leading-tight">
         Ganha <span className="texto-ouro text-[14px]">{recebidoNaTroca(qtd)}</span> {icone(receber)}
       </span>
-    </button>
+    </Carta>
   );
 }
