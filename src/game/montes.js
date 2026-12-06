@@ -19,7 +19,7 @@ export function gerarMontes(ilha = ilhaPrincipal()) {
         y = ilha.y + Math.sin(a) * d;
       if (!dentroDe(ilha, x, y, 80)) continue;
       if (mundo.montes.some(m => Math.hypot(m.x - x, m.y - y) < 160)) continue;
-      mundo.montes.push({ tipo, x, y, raio, restante: QTD_POR_MONTE, recarga: 0 });
+      mundo.montes.push({ tipo, x, y, raio, ilha: ilha.id, restante: QTD_POR_MONTE, recarga: 0 });
       // tira as árvores que ficariam em cima do monte
       mundo.arvores = mundo.arvores.filter(t => Math.hypot(t.x - x, t.y - y) > raio + t.raio + 12);
       break;
@@ -51,14 +51,21 @@ function recursoPausado(m) {
   return pausado(MONTES[m.tipo].recurso);
 }
 function livrePara(m, a) {
-  return m.restante > 0 && !recursoPausado(m) && !outrosNoMonte(m, a).length;
+  return m.ilha === a.ilha && m.restante > 0 && !recursoPausado(m) && !outrosNoMonte(m, a).length;
 }
 // O monte preferido só conta como ocupado se quem está nele também o prefere;
 // quem está lá "de favor" cede o lugar na próxima unidade (ver coletarUma)
 function monteLivrePreferido(a) {
   const tipo = recursoPreferido(a);
   return tipo
-    ? mundo.montes.find(m => m.tipo === tipo && m.restante > 0 && !recursoPausado(m) && !outrosNoMonte(m, a).some(f => recursoPreferido(f) === tipo))
+    ? mundo.montes.find(
+        m =>
+          m.tipo === tipo &&
+          m.ilha === a.ilha &&
+          m.restante > 0 &&
+          !recursoPausado(m) &&
+          !outrosNoMonte(m, a).some(f => recursoPreferido(f) === tipo),
+      )
     : null;
 }
 

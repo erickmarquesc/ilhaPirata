@@ -1,17 +1,17 @@
-import { ARVORES_INICIAIS, CARDUMES_MAX, CARDUMES_PROFUNDOS_MAX, NOME_PAI } from './config.js';
+import { ARVORES_INICIAIS, CARDUMES_MAX, DISTANCIA_MIN_ARVORES, CARDUMES_PROFUNDOS_MAX, ILHAS, NOME_PAI } from './config.js';
 import { definirSemente, novaSemente } from './aleatorio.js';
 import { agenteEm, cancelar, liberarAlvo, novoAgente } from './agentes.js';
 import { TAREFAS_DOS_ANIMAIS, animalEm, atualizarAnimais } from './animais.js';
 import { TAREFAS_DAS_ARVORES, adulta, arvoreEm, atualizarArvores, gerarArvores, tarefaPlantar, tarefaSerrar, tempoCrescer } from './arvores.js';
 import { atualizarCanhoes, dispararCanhoes } from './canhoes.js';
 import { atualizarChuva } from './chuva.js';
-import { atualizarCardumes, novoCardume } from './cardumes.js';
+import { atualizarCardumes, cardumeNoLugar, novoCardume } from './cardumes.js';
 import { TOM, atualizarEfeitos, textoFlutuante } from './efeitos.js';
-import { motivoNaoPlantar, podeConstruirEm } from './espaco.js';
+import { emOutraIlha, motivoNaoPlantar, podeConstruirEm } from './espaco.js';
 import { estruturaEm } from './estruturas.js';
-import { ilhaPrincipal } from './ilha.js';
+import { gerarIlhas, ilhaPorId, ilhaPrincipal } from './ilha.js';
 import { TAREFAS_DOS_MONTES, atualizarMontes, gerarMontes, monteEm } from './montes.js';
-import { TAREFAS_DA_EXPANSAO, expansaoPara, tarefaAterrar } from './expansao.js';
+import { TAREFAS_DA_EXPANSAO, expansaoPara, motivoNaoAterrar, tarefaAterrar } from './expansao.js';
 import { TAREFAS_DA_FAMILIA, atualizarFamiliar } from './familia.js';
 import { TAREFAS_DA_FOGUEIRA, atualizarPedidosDeComida } from './fogueira.js';
 import { TAREFAS_DA_JANGADA, alternarEmbarque, atualizarEstruturas, navegar } from './jangada.js';
@@ -60,7 +60,15 @@ export function criarMundo(semente = novaSemente()) {
   gerarMontes();
   for (let i = 0; i < CARDUMES_MAX; i++) novoCardume();
   for (let i = 0; i < CARDUMES_PROFUNDOS_MAX; i++) novoCardume(true);
+  criarArquipelago();
   atualizarInventario();
+}
+// Depois de tudo da ilha principal, para não mudar os sorteios dela
+function criarArquipelago() {
+  gerarIlhas();
+  for (const [id, { arvores, margem, centro }] of Object.entries(ILHAS))
+    gerarArvores(arvores, ilhaPorId(id), { margem, centro, afastamento: DISTANCIA_MIN_ARVORES });
+  mundo.cardumes = mundo.cardumes.filter(cardumeNoLugar); // os que ficaram em cima das ilhas novas somem (outros aparecem)
 }
 
 // ===================== Câmera =====================
@@ -163,12 +171,12 @@ const MODOS = {
   },
   expandir(p) {
     if (expansaoPara(p)) iniciarTarefa(mundo.jogador, tarefaAterrar(p));
-    else avisarNoToque(p, 'Toque no mar, perto da praia');
+    else avisarNoToque(p, motivoNaoAterrar(p));
   },
   construir(p) {
     const id = mundo.ui.modo.construcao;
     if (!podeConstruirEm(id, p)) {
-      avisarNoToque(p, 'Não dá para construir aqui');
+      avisarNoToque(p, emOutraIlha(p) ? 'Só dá para construir na ilha principal' : 'Não dá para construir aqui');
       return;
     }
     construirEm(id, p);
@@ -212,6 +220,10 @@ function tocarChao(p) {
   if (!t) {
     jogador.destino = p;
     jogador.rota = null;
+    return;
+  }
+  if (t.ilha !== jogador.ilha) {
+    textoFlutuante(t.x, t.y - 30, 'Vá de jangada até lá', TOM.erro);
     return;
   }
   if (!adulta(t)) {

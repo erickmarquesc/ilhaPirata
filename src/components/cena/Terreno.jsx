@@ -1,10 +1,10 @@
-import { memo, useMemo } from 'react';
+import { memo, useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { ESPUMA, FIM_DO_MAR, FIM_DO_RASO, ILHA } from '../../game/config.js';
 import { clicar, moverPonteiro } from '../../game/jogo.js';
-import { dentroDaIlha, raioIlha } from '../../game/ilha.js';
+import { dentroDaIlha, ilhaPrincipal, raioIlha } from '../../game/ilha.js';
 import { useMundo } from '../../hooks/useMundo.js';
-import { ALTURA, RECUO_GRAMA, doMundo, formaIlha } from './coords.js';
+import { ALTURA, RECUO_GRAMA, doMundo, formaIlha, idDe, paraCena } from './coords.js';
 import { gestos } from './gestos.js';
 import { material } from './materiais.jsx';
 import Instancias from './Instancias.jsx';
@@ -89,36 +89,77 @@ const Rochas = memo(function Rochas({ qtdExpansoes }) {
   return <Instancias geometria={GEO.rocha} itens={itens} sombra />;
 });
 
-export default function Terreno() {
-  const { expansoes, estruturas } = useMundo();
-  const qtdExpansoes = expansoes.length;
+// Faixas do mar, areia e grama de uma ilha, no referencial do centro dela.
+// O mar de ilhas vizinhas se sobrepõe: cada faixa fica numa altura (profundo < transição < mar < raso
+// < espuma), então onde duas se cruzam aparece a mais rasa, como deve ser.
+function geometriasDaIlha(ilha) {
+  const forma = (recuo, buraco = null) => formaIlha(recuo, buraco, [], ilha);
+  return {
+    areia: extrudar(forma(0), 14),
+    grama: extrudar(forma(RECUO_GRAMA), 1.5),
+    espuma: new THREE.ShapeGeometry(forma(-ESPUMA, 0)),
+    raso: new THREE.ShapeGeometry(forma(-FIM_DO_RASO, -ESPUMA)),
+    mar: new THREE.ShapeGeometry(forma(-FIM_DO_MAR, -FIM_DO_RASO)),
+    transicao: new THREE.ShapeGeometry(forma(-(FIM_DO_MAR + TRANSICAO_MAR), -FIM_DO_MAR)),
+  };
+}
 
-  // Refaz as geometrias só quando a ilha muda de forma (expansão)
-  const geo = useMemo(
-    () => ({
-      areia: extrudar(formaIlha(0), 14),
-      grama: extrudar(formaIlha(RECUO_GRAMA), 1.5),
-      espuma: new THREE.ShapeGeometry(formaIlha(-ESPUMA, 0)),
-      raso: new THREE.ShapeGeometry(formaIlha(-FIM_DO_RASO, -ESPUMA)),
-      mar: new THREE.ShapeGeometry(formaIlha(-FIM_DO_MAR, -FIM_DO_RASO)),
-      transicao: new THREE.ShapeGeometry(formaIlha(-(FIM_DO_MAR + TRANSICAO_MAR), -FIM_DO_MAR)),
-    }),
-    [qtdExpansoes], // eslint-disable-line react-hooks/exhaustive-deps
+// versao: muda quando a ilha muda de forma (as expansões da principal). As geometrias velhas
+// são descartadas, senão cada aterro deixaria uma cópia da ilha na memória da placa de vídeo.
+function TerrenoDaIlha({ ilha, versao }) {
+  const geo = useMemo(() => geometriasDaIlha(ilha), [ilha, versao]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => Object.values(geo).forEach(g => g.dispose()), [geo]);
+  return (
+    <group position={paraCena(ilha.x, ilha.y)}>
+      <mesh geometry={geo.transicao} material={material('#2574b6', false, true)} rotation={DEITAR} position={[0, -0.12, 0]} receiveShadow />
+      <mesh geometry={geo.mar} material={material(COR_MAR.mar, false, true)} rotation={DEITAR} position={[0, -0.05, 0]} receiveShadow />
+      <mesh geometry={geo.raso} material={material(COR_MAR.raso, false, true)} rotation={DEITAR} position={[0, 0.05, 0]} receiveShadow />
+      <mesh geometry={geo.espuma} material={material('#f4fbff', false, true)} rotation={DEITAR} position={[0, 0.3, 0]} />
+      <mesh geometry={geo.areia} material={material('#ecd193')} rotation={DEITAR} position={[0, ALTURA.areia, 0]} receiveShadow />
+      <mesh geometry={geo.grama} material={material('#78c454')} rotation={DEITAR} position={[0, ALTURA.grama, 0]} receiveShadow />
+      {ilha.pedras && <AnelDePedras ilha={ilha} />}
+    </group>
   );
+}
+
+// Anel de pedras grandes em volta da ilha (Ilha do Fogo), com a abertura sem pedras.
+// No referencial do centro da ilha.
+const PASSO_PEDRAS = 13; // distância entre as pedras ao longo do anel
+const AnelDePedras = memo(function AnelDePedras({ ilha }) {
+  const itens = useMemo(() => {
+    const p = ilha.pedras;
+    const qtd = Math.round((2 * Math.PI * p.raio) / PASSO_PEDRAS);
+    const lista = [];
+    for (let i = 0; i < qtd; i++) {
+      const ang = (i / qtd) * Math.PI * 2;
+      if (Math.abs(Math.atan2(Math.sin(ang - p.abertura), Math.cos(ang - p.abertura))) <= p.largura) continue;
+      const tam = p.espessura * (0.8 + aleatorio(i + 7) * 0.6),
+        r = p.raio + (aleatorio(i + 31) - 0.5) * p.espessura * 0.6;
+      lista.push({
+        p: [Math.cos(ang) * r, tam * 0.3, Math.sin(ang) * r],
+        s: [tam, tam * (0.8 + aleatorio(i + 63) * 0.5), tam],
+        r: [0, i * 1.7, 0],
+        cor: i % 3 ? '#6f7178' : '#585a61',
+      });
+    }
+    return lista;
+  }, [ilha]);
+  return <Instancias geometria={GEO.rocha} itens={itens} sombra />;
+});
+
+export default function Terreno() {
+  const { expansoes, estruturas, ilhas } = useMundo();
+  const qtdExpansoes = expansoes.length;
 
   const pontoDoEvento = e => doMundo(e.point.x, e.point.z);
 
   return (
     <group>
-      {/* mar profundo (o resto), mar e raso */}
+      {/* mar profundo: o resto do mapa */}
       <mesh geometry={GEO.quadrado} material={material(COR_MAR.profundo)} scale={[8000, 1, 8000]} position={[0, -0.2, 0]} receiveShadow />
-      <mesh geometry={geo.transicao} material={material('#2574b6', false, true)} rotation={DEITAR} position={[0, -0.12, 0]} receiveShadow />
-      <mesh geometry={geo.mar} material={material(COR_MAR.mar, false, true)} rotation={DEITAR} position={[0, -0.05, 0]} receiveShadow />
-      <mesh geometry={geo.raso} material={material(COR_MAR.raso, false, true)} rotation={DEITAR} position={[0, 0.05, 0]} receiveShadow />
-      <mesh geometry={geo.espuma} material={material('#f4fbff', false, true)} rotation={DEITAR} position={[0, 0.3, 0]} />
-      {/* areia e grama */}
-      <mesh geometry={geo.areia} material={material('#ecd193')} rotation={DEITAR} position={[0, ALTURA.areia, 0]} receiveShadow />
-      <mesh geometry={geo.grama} material={material('#78c454')} rotation={DEITAR} position={[0, ALTURA.grama, 0]} receiveShadow />
+      {ilhas.map(ilha => (
+        <TerrenoDaIlha key={idDe(ilha)} ilha={ilha} versao={ilha === ilhaPrincipal() ? qtdExpansoes : 0} />
+      ))}
       <Tufos estruturas={estruturas} qtdEstruturas={estruturas.length} qtdExpansoes={qtdExpansoes} />
       <Rochas qtdExpansoes={qtdExpansoes} />
       {/* plano invisível que recebe os toques no chão e no mar */}

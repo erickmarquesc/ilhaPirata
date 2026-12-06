@@ -1,6 +1,6 @@
 import { CANHOES, GRAVIDADE_BALA, RECARGA_CANHOES, SUBIDA_BALA, VELOCIDADE_BALA } from './config.js';
 import { estruturaDoTipo } from './estruturas.js';
-import { dentroDaIlha } from './ilha.js';
+import { ilhaEm } from './ilha.js';
 import { jangadaNaAgua } from './jangada.js';
 import { mundo } from './mundo.js';
 
@@ -52,7 +52,7 @@ export function atualizarCanhoes(dt) {
     b.y += b.vy * dt;
     b.vh -= GRAVIDADE_BALA * dt;
     b.h += b.vh * dt;
-    const naIlha = dentroDaIlha(b.x, b.y);
+    const naIlha = !!ilhaEm(b.x, b.y);
     if (b.h <= (naIlha ? ALTURA_CHAO : 0)) {
       b.caiu = true;
       if (naIlha)

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { dentroDaIlha } from '../ilha.js';
+import { dentroDe, ilhaDe } from '../ilha.js';
 import { capacidadeDoEstoque, totalNoEstoque } from '../inventario.js';
 import { criarGerador } from '../aleatorio.js';
 import { criarMundo, passo } from '../jogo.js';
@@ -23,11 +23,11 @@ function violacao() {
   const pos = o => Number.isFinite(o.x) && Number.isFinite(o.y);
   for (const a of mundo.agentes) {
     if (!pos(a)) return `${a.nome ?? a.tipo} com posição inválida (${a.x}, ${a.y})`;
-    if (!a.embarcado && !dentroDaIlha(a.x, a.y)) return `${a.nome ?? a.tipo} fora da ilha em (${a.x.toFixed(1)}, ${a.y.toFixed(1)})`;
+    if (!a.embarcado && !dentroDe(ilhaDe(a), a.x, a.y)) return `${a.nome ?? a.tipo} fora da ilha em (${a.x.toFixed(1)}, ${a.y.toFixed(1)})`;
   }
   for (const an of mundo.animais) {
     if (!pos(an)) return `animal ${an.especie} com posição inválida (${an.x}, ${an.y})`;
-    if (!dentroDaIlha(an.x, an.y)) return `animal ${an.especie} fora da ilha em (${an.x.toFixed(1)}, ${an.y.toFixed(1)})`;
+    if (!dentroDe(ilhaDe(an), an.x, an.y)) return `animal ${an.especie} fora da ilha em (${an.x.toFixed(1)}, ${an.y.toFixed(1)})`;
   }
   for (const s of mundo.estruturas) if (!pos(s)) return `construção ${s.tipo} com posição inválida (${s.x}, ${s.y})`;
   for (const c of mundo.cardumes) if (!pos(c)) return `cardume com posição inválida (${c.x}, ${c.y})`;

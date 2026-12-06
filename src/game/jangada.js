@@ -5,7 +5,7 @@ import { cardumeMaisProximo, cardumeSob, pescaDe, removerCardume } from './cardu
 import { TOM, textoFlutuante } from './efeitos.js';
 import { emObra, estruturaDoTipo } from './estruturas.js';
 import { terraLivrePerto } from './espaco.js';
-import { anguloDe, dentroDaIlha, ilhaPrincipal, noMarProfundo, podeNavegar, pontoTerraPerto } from './ilha.js';
+import { anguloDe, frenteDaAbertura, ilhaEm, ilhaMaisPerto, ilhaPrincipal, noMarProfundo, podeNavegar, pontoTerraPerto } from './ilha.js';
 import { cabeNoEstoque, ganhar } from './inventario.js';
 import { mundo } from './mundo.js';
 import { pausado } from './pausas.js';
@@ -25,21 +25,35 @@ export function jangadaLivre(est) {
   prepararJangada(est);
   return jangadaNaAgua(est) && !est.reservadaPor && !est.tripulacao.length && !emObra('jangada');
 }
-function pertoDaPraia(est) {
-  const p = pontoTerraPerto(est.x, est.y);
+// O porto da jangada: a ilha de costa mais perto dela. Quem embarca sai dessa ilha e quem
+// desembarca desce nela.
+export function ilhaDaJangada(est) {
+  return ilhaMaisPerto(est.x, est.y);
+}
+function pertoDaPraia(est, ilha) {
+  const p = pontoTerraPerto(est.x, est.y, ilha);
   return Math.hypot(p.x - est.x, p.y - est.y) <= est.raio + 36;
 }
 export function podeDesembarcar(est) {
-  return !!est && pertoDaPraia(est) && !!terraLivrePerto(est.x, est.y);
+  if (!est) return false;
+  const ilha = ilhaDaJangada(est);
+  return pertoDaPraia(est, ilha) && !!terraLivrePerto(est.x, est.y, 0, ilha);
 }
 export function estaNoMar(est) {
-  return !dentroDaIlha(est.x, est.y, 0);
+  return !ilhaEm(est.x, est.y);
 }
 
 // ----- Tripulação -----
-export function adultosLivres(excluir = []) {
+// Adultos livres na ilha onde a jangada está (os de outra ilha não chegam até ela a pé)
+export function adultosLivres(est, excluir = []) {
+  const ilha = ilhaDaJangada(est).id;
   return mundo.agentes.filter(
-    a => a.tipo === 'adulto' && !a.embarcado && !excluir.includes(a) && !(a.tarefa && (a.tarefa.tipo === 'ajudar' || a.tarefa.tipo === 'embarcar')),
+    a =>
+      a.tipo === 'adulto' &&
+      a.ilha === ilha &&
+      !a.embarcado &&
+      !excluir.includes(a) &&
+      !(a.tarefa && (a.tarefa.tipo === 'ajudar' || a.tarefa.tipo === 'embarcar')),
   );
 }
 function vindoEmbarcar(est) {
@@ -47,13 +61,13 @@ function vindoEmbarcar(est) {
 }
 function mandarEmbarcar(a, est) {
   cancelar(a);
-  const p = pontoTerraPerto(est.x, est.y);
+  const p = pontoTerraPerto(est.x, est.y, ilhaDaJangada(est));
   iniciarTarefa(a, { tipo: 'embarcar', estrutura: est, x: p.x, y: p.y, raio: 4 });
 }
 // Garante que alguém está a caminho para completar os dois adultos
 function chamarTripulante(est) {
   if (est.tripulacao.length + vindoEmbarcar(est).length >= 2) return true;
-  const livres = adultosLivres();
+  const livres = adultosLivres(est);
   if (!livres.length) return false;
   livres.sort((a, b) => Math.hypot(a.x - est.x, a.y - est.y) - Math.hypot(b.x - est.x, b.y - est.y));
   mandarEmbarcar(livres[0], est);
@@ -69,10 +83,12 @@ export function embarcar(a, est) {
   if (a === mundo.jogador) definirModo(null);
 }
 function desembarcarTodos(est) {
+  const ilha = ilhaDaJangada(est);
   est.tripulacao.forEach((m, i) => {
-    const p = terraLivrePerto(est.x, est.y, i * 0.06) || terraLivrePerto(est.x, est.y) || pontoTerraPerto(est.x, est.y);
+    const p = terraLivrePerto(est.x, est.y, i * 0.06, ilha) || terraLivrePerto(est.x, est.y, 0, ilha) || pontoTerraPerto(est.x, est.y, ilha);
     m.embarcado = null;
     cancelar(m);
+    m.ilha = ilha.id;
     m.x = p.x;
     m.y = p.y;
     m.espera = 1;
@@ -88,7 +104,7 @@ function desembarcarTodos(est) {
 // ----- Jogador -----
 export function irEmbarcar(est) {
   const { jogador } = mundo;
-  if (!est || jogador.embarcado || !jangadaLivre(est) || !adultosLivres().length) return;
+  if (!est || jogador.embarcado || !jangadaLivre(est) || jogador.ilha !== ilhaDaJangada(est).id || !adultosLivres(est).length) return;
   definirModo(null);
   cancelar(jogador);
   est.reservadaPor = 'jogador';
@@ -118,7 +134,8 @@ export function tentarViagemDePesca(a) {
   if (!est || !jangadaLivre(est) || est.descansoViagem > 0 || pausado('peixe') || chovendo()) return false;
   if (!mundo.cardumes.some(c => c.peixes > 0)) return false;
   if (!cabeNoEstoque(PEIXES_POR_PESCA)) return false; // estoque cheio: nem saem
-  const outros = adultosLivres([a]);
+  if (a.ilha !== ilhaDaJangada(est).id) return false; // a jangada está em outra ilha
+  const outros = adultosLivres(est, [a]);
   if (!outros.length) return false; // precisa de dois adultos
   est.reservadaPor = 'filhos';
   est.viagem = null;
@@ -159,12 +176,31 @@ function moverJangada(est, dx, dy, dt) {
   if (moveu) est.moveu = true;
   return moveu;
 }
-// Vai até um ponto; se a ilha estiver no caminho, contorna pela costa
-function rumoPara(est, alvo, dt) {
-  if (moverJangada(est, alvo.x - est.x, alvo.y - est.y, dt)) return;
-  const ilha = ilhaPrincipal();
+// Entrar ou sair de um anel de pedras só pela abertura: devolve para onde mirar antes do alvo
+// (de fora, a frente da abertura e depois o vão; de dentro, o vão e depois a frente), ou o próprio alvo
+const DENTRO_DO_VAO = 30;
+function passagemPelasPedras(est, alvo) {
+  for (const ilha of mundo.ilhas) {
+    const p = ilha.pedras;
+    if (!p) continue;
+    const dentro = q => Math.hypot(q.x - ilha.x, q.y - ilha.y) < p.raio;
+    if (dentro(est) === dentro(alvo)) continue;
+    const dif = Math.abs(Math.atan2(Math.sin(anguloDe(ilha, est.x, est.y) - p.abertura), Math.cos(anguloDe(ilha, est.x, est.y) - p.abertura)));
+    const alinhada = dif < p.largura * 0.6;
+    const vao = { x: ilha.x + Math.cos(p.abertura) * (p.raio - DENTRO_DO_VAO), y: ilha.y + Math.sin(p.abertura) * (p.raio - DENTRO_DO_VAO) };
+    const frente = frenteDaAbertura(ilha);
+    if (dentro(est)) return alinhada ? frente : vao;
+    return alinhada ? vao : frente;
+  }
+  return alvo;
+}
+// Vai até um ponto; se uma ilha estiver no caminho, contorna pela costa dela
+export function rumoPara(est, alvo, dt) {
+  const destino = passagemPelasPedras(est, alvo);
+  if (moverJangada(est, destino.x - est.x, destino.y - est.y, dt)) return;
+  const ilha = ilhaMaisPerto(est.x, est.y);
   const a1 = anguloDe(ilha, est.x, est.y),
-    a2 = anguloDe(ilha, alvo.x, alvo.y);
+    a2 = anguloDe(ilha, destino.x, destino.y);
   const dif = Math.atan2(Math.sin(a2 - a1), Math.cos(a2 - a1));
   const sentido = dif >= 0 ? 1 : -1;
   moverJangada(est, -Math.sin(a1) * sentido + Math.cos(a1) * 0.3, Math.cos(a1) * sentido + Math.sin(a1) * 0.3, dt);
@@ -210,12 +246,14 @@ function viagemDosFilhos(est, dt) {
   } else if (v.fase === 'pescar') {
     if (!cardumeSob(est)) v.fase = 'ir';
   } else if (v.fase === 'voltar') {
-    if (podeDesembarcar(est)) {
+    // a viagem sempre volta para casa, a ilha principal
+    const casa = ilhaPrincipal();
+    if (ilhaDaJangada(est) === casa && podeDesembarcar(est)) {
       textoFlutuante(est.x, est.y - 60, 'Os filhos voltaram da pesca!', TOM.mar);
       desembarcarTodos(est);
       est.descansoViagem = DESCANSO_VIAGEM;
     } else {
-      rumoPara(est, pontoTerraPerto(est.x, est.y), dt);
+      rumoPara(est, pontoTerraPerto(est.x, est.y, casa), dt);
     }
   }
 }
