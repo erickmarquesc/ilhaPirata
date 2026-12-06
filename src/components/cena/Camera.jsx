@@ -5,7 +5,7 @@ import { ILHA, MUNDO } from '../../game/config.js';
 import { direcaoDoTeclado } from '../../game/jogo.js';
 import { mundo } from '../../game/mundo.js';
 import { clima } from './Chuva.jsx';
-import { gestos } from './gestos.js';
+import { useZoomPorGesto } from '../../hooks/useZoomPorGesto.js';
 
 const INCLINACAO = THREE.MathUtils.degToRad(52); // ângulo da câmera em relação ao chão
 const ZOOM_MIN = 160,
@@ -18,61 +18,11 @@ const ZOOM_MIN = 160,
 // A luz do sol acompanha junto, para as sombras valerem perto de onde se está olhando.
 export default function Camera() {
   const { camera, gl } = useThree();
-  const distancia = useRef(ZOOM_INICIAL);
+  const distancia = useZoomPorGesto(gl.domElement, { min: ZOOM_MIN, max: ZOOM_MAX, inicial: ZOOM_INICIAL });
   const alvo = useRef(null);
   const sol = useRef(),
     alvoDoSol = useRef(),
     ceu = useRef();
-
-  // ----- Zoom: roda do mouse e pinça com dois dedos -----
-  useEffect(() => {
-    const el = gl.domElement;
-    const zoom = fator => {
-      distancia.current = THREE.MathUtils.clamp(distancia.current * fator, ZOOM_MIN, ZOOM_MAX);
-    };
-    const aoRolar = e => {
-      e.preventDefault();
-      zoom(Math.exp(e.deltaY * 0.001));
-    };
-    const toques = new Map();
-    let distAnterior = 0;
-    const separacao = () => {
-      const [a, b] = [...toques.values()];
-      return Math.hypot(a.x - b.x, a.y - b.y);
-    };
-    const aoTocar = e => {
-      toques.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (toques.size === 2) {
-        gestos.pincando = true;
-        distAnterior = separacao();
-      }
-    };
-    const aoMover = e => {
-      if (!toques.has(e.pointerId)) return;
-      toques.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (toques.size === 2) {
-        const d = separacao();
-        if (distAnterior > 0) zoom(distAnterior / d);
-        distAnterior = d;
-      }
-    };
-    const aoSoltar = e => {
-      toques.delete(e.pointerId);
-      if (toques.size === 0) gestos.pincando = false;
-    };
-    el.addEventListener('wheel', aoRolar, { passive: false });
-    el.addEventListener('pointerdown', aoTocar);
-    el.addEventListener('pointermove', aoMover);
-    el.addEventListener('pointerup', aoSoltar);
-    el.addEventListener('pointercancel', aoSoltar);
-    return () => {
-      el.removeEventListener('wheel', aoRolar);
-      el.removeEventListener('pointerdown', aoTocar);
-      el.removeEventListener('pointermove', aoMover);
-      el.removeEventListener('pointerup', aoSoltar);
-      el.removeEventListener('pointercancel', aoSoltar);
-    };
-  }, [gl]);
 
   useEffect(() => {
     sol.current.target = alvoDoSol.current;

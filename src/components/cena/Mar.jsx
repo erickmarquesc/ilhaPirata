@@ -5,7 +5,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { ILHA } from '../../game/config.js';
 import { mundo } from '../../game/mundo.js';
 import { useMundo } from '../../hooks/useMundo.js';
-import { idDe } from './coords.js';
+import { idDe, paraCena, posicionarNaCena } from './coords.js';
 import { GEO } from './Peca.jsx';
 
 // ===================== Cardumes =====================
@@ -52,7 +52,7 @@ const Cardume = memo(function Cardume({ c }) {
     const t = clock.elapsedTime;
     const qtd = Math.min(c.peixes + 3, peixes.current.length);
     const tam = c.profundo ? 1.7 : 1;
-    anel.current.position.set(c.x - ILHA.x, 0.3, c.y - ILHA.y);
+    posicionarNaCena(anel.current, c.x, c.y, 0.3);
     anel.current.scale.setScalar(c.raio * (1 + Math.sin(t * 1.5) * 0.04));
     peixes.current.forEach((m, i) => {
       if (!m) return;
@@ -105,7 +105,7 @@ function Luz({ f }) {
   useFrame(() => {
     mat.opacity = Math.max(f.vida / 1.8, 0) * 0.55;
   });
-  return <mesh ref={ref} geometry={GEO.cilindro} material={mat} position={[f.x - ILHA.x, 200, f.y - ILHA.y]} scale={[20, 400, 20]} />;
+  return <mesh ref={ref} geometry={GEO.cilindro} material={mat} position={paraCena(f.x, f.y, 200)} scale={[20, 400, 20]} />;
 }
 
 export function Efeitos() {

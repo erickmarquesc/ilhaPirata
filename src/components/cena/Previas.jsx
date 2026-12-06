@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { ILHA } from '../../game/config.js';
 import { CONSTRUCOES } from '../../game/construcoes.js';
 import { arvoresAfetadas, podeConstruirEm, podePlantarEm } from '../../game/espaco.js';
 import { expansaoPara } from '../../game/expansao.js';
 import { mundo } from '../../game/mundo.js';
 import { useMundo } from '../../hooks/useMundo.js';
-import { ALTURA, alturaDoChao, formaExpansao } from './coords.js';
+import { ALTURA, alturaDoChao, formaExpansao, posicionarNaCena } from './coords.js';
 import { Fantasma, material } from './materiais.jsx';
 import { MODELOS } from './modelos/Construcoes.jsx';
 import { GEO } from './Peca.jsx';
@@ -30,7 +29,7 @@ function translucido(cor, opacidade = 0.35) {
 }
 
 function posicionar(obj, x, y, h = alturaDoChao(x, y) + 0.4) {
-  obj.position.set(x - ILHA.x, h, y - ILHA.y);
+  posicionarNaCena(obj, x, y, h);
 }
 
 // ===================== Plantar =====================

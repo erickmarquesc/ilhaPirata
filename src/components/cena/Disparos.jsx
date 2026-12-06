@@ -1,8 +1,8 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { ILHA } from '../../game/config.js';
 import { mundo } from '../../game/mundo.js';
+import { posicionarNaCena } from './coords.js';
 import { GEO } from './Peca.jsx';
 
 // ===================== Disparos do barco pirata =====================
@@ -27,7 +27,7 @@ export default function Disparos() {
     balas.current.forEach((m, i) => {
       const b = mundo.balas[i];
       m.visible = !!b;
-      if (b) m.position.set(b.x - ILHA.x, b.h, b.y - ILHA.y);
+      if (b) posicionarNaCena(m, b.x, b.y, b.h);
     });
     estouros.current.forEach((m, i) => {
       const e = mundo.estouros[i];
@@ -40,13 +40,13 @@ export default function Disparos() {
         m.geometry = geoRespingo;
         const larg = 2 + f * 4;
         m.scale.set(larg, Math.max(Math.sin(f * Math.PI) * 14, 0.01), larg);
-        m.position.set(e.x - ILHA.x, e.h, e.y - ILHA.y);
+        posicionarNaCena(m, e.x, e.y, e.h);
         m.material.opacity = 0.85 * (1 - f);
       } else {
         // clarão: rápido e forte | fumaça: cresce, sobe um pouco e some
         m.geometry = GEO.bola;
         m.scale.setScalar(e.tipo === 'clarao' ? 2.5 + f * 2.5 : 2 + f * 6);
-        m.position.set(e.x - ILHA.x, e.h + (e.tipo === 'fumaca' ? f * 6 : 0), e.y - ILHA.y);
+        posicionarNaCena(m, e.x, e.y, e.h + (e.tipo === 'fumaca' ? f * 6 : 0));
         m.material.opacity = (e.tipo === 'clarao' ? 1 : 0.7) * (1 - f);
       }
     });
