@@ -204,8 +204,13 @@ export const DICAS = {
 //   cardumes: os cardumes do mar também nascem em volta dela (só nas que se alcançam sem o mar profundo)
 export const ILHAS = {
   fogo: { distancia: 700, raio: 85, arvores: 3, margem: 28, centro: 30, cardumes: true },
-  concha: { distancia: 1300, raio: 110, arvores: 6, margem: 30, centro: 20, oposta: Math.PI / 3 },
+  // ligavel: os aterros da principal podem chegar até ela (ver LIGACAO)
+  concha: { distancia: 1300, raio: 110, arvores: 6, margem: 30, centro: 20, oposta: Math.PI / 3, ligavel: true },
 };
+// Ponte de terra até uma ilha ligável: liga quando um ponto fica a "folga" para dentro das duas
+// costas (largura para passar a pé). amostras: ângulos testados na costa da principal.
+// A travessia vai pelo meio da ponte, de entrada × raio da principal até a ligação, em passos.
+export const LIGACAO = { folga: 24, amostras: 720, entrada: 0.6, passo: 70 };
 // Anel de pedras grandes no raso em volta da Ilha do Fogo, com uma só abertura (virada para a
 // principal, com um desvio sorteado). Barra a jangada e o aterro.
 //   fora: distância da costa média ao anel | largura: meia abertura (rad) | desvio: até quanto a abertura gira

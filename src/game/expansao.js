@@ -1,12 +1,13 @@
-import { ALCANCE_EXPANSAO, ANEL_AREIA, CUSTO_EXPANSAO, LARGURA_EXPANSAO, MUNDO, TEMPO_ATERRAR } from './config.js';
+import { ALCANCE_EXPANSAO, ANEL_AREIA, CUSTO_EXPANSAO, LARGURA_EXPANSAO, MUNDO, NOMES_ILHAS, TEMPO_ATERRAR } from './config.js';
 import { TOM, textoFlutuante } from './efeitos.js';
 import { cardumeNoLugar } from './cardumes.js';
-import { dentroDaIlha, dentroDasPedras, ilhaPrincipal, pontoNaCosta, pontoTerraPerto, raioIlha } from './ilha.js';
+import { dentroDaIlha, dentroDasPedras, ilhaPrincipal, ligarIlhasAlcancadas, pontoNaCosta, pontoTerraPerto, raioIlha } from './ilha.js';
 import { gastarRecursos, temRecursos } from './inventario.js';
 import { mundo } from './mundo.js';
 
 // ===================== Expansão da ilha =====================
 // Tocar no mar perto da costa aterra um pedaço de terra ali. Só a ilha principal recebe aterros.
+// Aterros seguidos no mesmo rumo formam uma ponte de terra até a Ilha da Concha (ver ilha.js).
 const FORA_DO_ALCANCE = 'Toque no mar, perto da praia';
 const NAS_PEDRAS = 'Pedras grandes demais para aterrar aqui';
 
@@ -71,6 +72,8 @@ function concluirAterro(t) {
   // (outros aparecem com o tempo)
   mundo.cardumes = mundo.cardumes.filter(cardumeNoLugar);
   textoFlutuante(t.ponto.x, t.ponto.y - 10, 'Terra nova! 🏝️', TOM.trigo);
+  for (const ilha of ligarIlhasAlcancadas())
+    textoFlutuante(ilha.ponte.x, ilha.ponte.y - 30, `A ${NOMES_ILHAS[ilha.id]} agora faz parte da sua!`, TOM.moca);
 }
 
 export const TAREFAS_DA_EXPANSAO = {

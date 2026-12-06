@@ -2,7 +2,7 @@ import { dispararCanhoes } from '../../game/canhoes.js';
 import {
   adultosLivres,
   desembarcar,
-  ilhaDaJangada,
+  terraDaJangada,
   irEmbarcar,
   jangadaLivre,
   jangadaNaAgua,
@@ -62,7 +62,7 @@ function Conteudo({ jangada }) {
     const motivo = jangada.viagem?.tipo === 'mineracao' ? 'minerar obsidiana no vulcão' : 'pescar';
     return <Painel.Texto>Os filhos adultos estão usando a jangada para {motivo}.</Painel.Texto>;
   }
-  if (jogador.ilha !== ilhaDaJangada(jangada).id) return <Painel.Texto>A jangada está em outra ilha.</Painel.Texto>;
+  if (jogador.ilha !== terraDaJangada(jangada)) return <Painel.Texto>A jangada está em outra ilha.</Painel.Texto>;
   const temFilho = adultosLivres(jangada).length > 0;
   return (
     <>
