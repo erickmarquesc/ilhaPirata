@@ -30,6 +30,7 @@ export const RESERVA_SEMENTES = 4; // a família não planta se isso deixar voc�
 export const TEMPO_CACAR = 3;
 export const TEMPO_EMPURRAR = 3; // segundos empurrando a jangada para a água
 export const VELOCIDADE_JANGADA = 120; // velocidade navegando no mar
+export const ARVORES_INICIAIS = 12; // pinheiros adultos na ilha nova
 export const CARDUMES_MAX = 4; // cardumes ao mesmo tempo no mar
 export const PEIXES_POR_CARDUME = 5; // quantas pescas cada cardume aguenta
 export const TEMPO_PESCAR = 4; // segundos por pesca

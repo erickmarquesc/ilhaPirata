@@ -1,4 +1,4 @@
-import { CARDUMES_MAX, CARDUMES_PROFUNDOS_MAX, ILHA, NOME_PAI } from './config.js';
+import { ARVORES_INICIAIS, CARDUMES_MAX, CARDUMES_PROFUNDOS_MAX, ILHA, NOME_PAI } from './config.js';
 import { definirSemente, novaSemente } from './aleatorio.js';
 import { agenteEm, cancelar, liberarAlvo, novoAgente } from './agentes.js';
 import { TAREFAS_DOS_ANIMAIS, animalEm, atualizarAnimais } from './animais.js';
@@ -52,10 +52,9 @@ export function criarMundo(semente = novaSemente()) {
   definirSemente(semente);
   limparMundo();
   mundo.semente = semente;
-  relogioUI = 0;
   mundo.jogador = novoAgente('jogador', ILHA.x, ILHA.y, { nome: NOME_PAI });
   mundo.agentes.push(mundo.jogador);
-  gerarArvores(12);
+  gerarArvores(ARVORES_INICIAIS);
   gerarMontes();
   for (let i = 0; i < CARDUMES_MAX; i++) novoCardume();
   for (let i = 0; i < CARDUMES_PROFUNDOS_MAX; i++) novoCardume(true);
@@ -103,50 +102,41 @@ export function atualizar(dt) {
 }
 
 // A interface é atualizada 4x por segundo (contadores, painéis)
-let relogioUI = 0;
+const INTERVALO_UI = 0.25;
 export function passo(dt) {
   if (!mundo.ui.conquista) atualizar(dt); // pausado enquanto o aviso de construção está aberto
-  relogioUI += dt;
-  if (relogioUI > 0.25) {
-    relogioUI = 0;
+  mundo.relogioUI += dt;
+  if (mundo.relogioUI > INTERVALO_UI) {
+    mundo.relogioUI = 0;
     validarPainel();
     notificar();
   }
 }
 
-// ===================== Entrada =====================
+// ===================== Entrada: teclado =====================
+// Atalhos; as outras teclas ficam em mundo.teclas (setas / WASD movem a câmera, ver direcaoDoTeclado)
+const ATALHOS = {
+  p: alternarPlantar,
+  c: () => alternarCartas(),
+  x: alternarExpandir,
+  e: alternarEmbarque,
+  escape: cancelarTudo,
+  // no barco pirata, Espaço atira; em terra, a câmera volta para o Jones
+  ' ': () => {
+    if (!dispararCanhoes()) centralizarCamera();
+  },
+};
+// Com o aviso de construção aberto, só estas teclas fazem algo: fechar o aviso
+const FECHAM_CONQUISTA = ['enter', 'escape', ' '];
+
 export function teclaPressionada(tecla) {
   const k = tecla.toLowerCase();
-  // com o aviso de construção aberto, só fechar
   if (mundo.ui.conquista) {
-    if (['enter', 'escape', ' '].includes(k)) fecharConquista();
+    if (FECHAM_CONQUISTA.includes(k)) fecharConquista();
     return;
   }
-  if (k === 'p') {
-    alternarPlantar();
-    return;
-  }
-  if (k === 'c') {
-    alternarCartas();
-    return;
-  }
-  if (k === 'x') {
-    alternarExpandir();
-    return;
-  }
-  if (k === 'e') {
-    alternarEmbarque();
-    return;
-  }
-  if (k === 'escape') {
-    cancelarTudo();
-    return;
-  }
-  if (k === ' ') {
-    if (!dispararCanhoes()) centralizarCamera();
-    return;
-  } // no barco pirata, Espaço atira
-  mundo.teclas[k] = true;
+  if (Object.hasOwn(ATALHOS, k)) ATALHOS[k]();
+  else mundo.teclas[k] = true;
 }
 export function teclaSolta(tecla) {
   mundo.teclas[tecla.toLowerCase()] = false;
@@ -156,90 +146,99 @@ export function moverPonteiro(p) {
   Object.assign(mundo.ponteiro, p);
 }
 
-export function clicar(p) {
-  const { jogador, ui } = mundo;
-  moverPonteiro(p);
+// ===================== Entrada: toque / clique =====================
+// O aviso de "não dá" aparece um pouco acima do ponto tocado
+function avisarNoToque(p, msg) {
+  textoFlutuante(p.x, p.y - 10, msg, TOM.erro);
+}
 
-  // Navegando: toque na jangada abre o painel, qualquer outro lugar é destino no mar
-  if (jogador.embarcado) {
-    if (estruturaEm(p) === jogador.embarcado) abrirPainel('jangada', jogador.embarcado);
-    else {
-      fecharPainel();
-      centralizarCamera();
-      jogador.destino = p;
-    }
-    return;
-  }
-
-  // Nos modos, o toque manda o Jones até o lugar: a câmera volta a segui-lo
-  if (ui.modo.tipo) centralizarCamera();
-  if (ui.modo.tipo === 'plantar') {
-    cancelar(jogador);
+// Toque com um modo ligado: o Jones vai até o lugar (ver definirModo em ui.js)
+const MODOS = {
+  plantar(p) {
     const motivo = motivoNaoPlantar(p);
-    if (!motivo) iniciarTarefa(jogador, tarefaPlantar(p));
-    else textoFlutuante(p.x, p.y - 10, motivo, TOM.erro);
-    return;
-  }
-  if (ui.modo.tipo === 'expandir') {
-    cancelar(jogador);
-    if (expansaoPara(p)) iniciarTarefa(jogador, tarefaAterrar(p));
-    else textoFlutuante(p.x, p.y - 10, 'Toque no mar, perto da praia', TOM.erro);
-    return;
-  }
-  if (ui.modo.tipo === 'construir') {
-    cancelar(jogador);
-    const id = ui.modo.construcao;
-    if (podeConstruirEm(id, p)) {
-      construirEm(id, p);
-      definirModo(null);
-    } else textoFlutuante(p.x, p.y - 10, 'Não dá para construir aqui', TOM.erro);
-    return;
-  }
+    if (!motivo) iniciarTarefa(mundo.jogador, tarefaPlantar(p));
+    else avisarNoToque(p, motivo);
+  },
+  expandir(p) {
+    if (expansaoPara(p)) iniciarTarefa(mundo.jogador, tarefaAterrar(p));
+    else avisarNoToque(p, 'Toque no mar, perto da praia');
+  },
+  construir(p) {
+    const id = mundo.ui.modo.construcao;
+    if (!podeConstruirEm(id, p)) {
+      avisarNoToque(p, 'Não dá para construir aqui');
+      return;
+    }
+    construirEm(id, p);
+    definirModo(null);
+  },
+};
 
-  // Família
-  const ag = agenteEm(p);
-  if (ag) {
-    ag === mundo.esposa ? abrirPainel('esposa') : abrirPainel('filho', ag);
-    return;
-  }
-  // Animais
-  const an = animalEm(p);
-  if (an) {
-    abrirPainel('animal', an);
-    return;
-  }
-  // Montes de barro / pedra
-  const monte = monteEm(p);
-  if (monte) {
-    abrirPainel('monte', monte);
-    return;
-  }
-  // Construções
-  const s = estruturaEm(p);
-  if (s) {
-    if (s.tipo === 'totem') abrirPainel('totem', s);
-    else if (s.tipo === 'campoTrigo') clicarCampo(s, p);
-    else if (s.tipo === 'jangada') abrirPainel('jangada', s);
-    else if (s.tipo === 'fogueira') abrirPainel('fogueira', s);
-    else abrirPainel('estrutura', s);
-    return;
-  }
+// O que o toque em cada coisa do mundo faz, em ordem de prioridade (quem está na frente primeiro)
+const PAINEL_DA_CONSTRUCAO = { totem: 'totem', jangada: 'jangada', fogueira: 'fogueira' }; // as outras: 'estrutura'
+function tocarConstrucao(s, p) {
+  if (s.tipo === 'campoTrigo')
+    clicarCampo(s, p); // no campo, o toque é no canteiro
+  else abrirPainel(PAINEL_DA_CONSTRUCAO[s.tipo] ?? 'estrutura', s);
+}
+const INTERACOES = [
+  [agenteEm, ag => (ag === mundo.esposa ? abrirPainel('esposa') : abrirPainel('filho', ag))],
+  [animalEm, an => abrirPainel('animal', an)],
+  [monteEm, monte => abrirPainel('monte', monte)],
+  [estruturaEm, tocarConstrucao],
+];
 
-  // Toque no chão ou numa árvore: o Jones vai até lá e a câmera volta a segui-lo
+// Navegando: toque na jangada abre o painel, qualquer outro lugar é destino no mar
+function tocarNavegando(p) {
+  const { jogador } = mundo;
+  if (estruturaEm(p) === jogador.embarcado) {
+    abrirPainel('jangada', jogador.embarcado);
+    return;
+  }
+  fecharPainel();
+  centralizarCamera();
+  jogador.destino = p;
+}
+
+// Toque no chão ou numa árvore: o Jones vai até lá e a câmera volta a segui-lo
+function tocarChao(p) {
+  const { jogador } = mundo;
   fecharPainel();
   cancelar(jogador);
   centralizarCamera();
   const t = arvoreEm(p);
-  if (t) {
-    if (!adulta(t)) {
-      textoFlutuante(t.x, t.y - 30, 'Ainda crescendo (' + Math.ceil(tempoCrescer(t) - t.idade) + 's)', TOM.bom);
-      return;
-    }
-    // Se alguém da família ia cortar essa, deixa para o jogador
-    liberarAlvo('arvore', t);
-    iniciarTarefa(jogador, tarefaSerrar(t));
-  } else {
+  if (!t) {
     jogador.destino = p;
     jogador.rota = null;
+    return;
   }
+  if (!adulta(t)) {
+    textoFlutuante(t.x, t.y - 30, 'Ainda crescendo (' + Math.ceil(tempoCrescer(t) - t.idade) + 's)', TOM.bom);
+    return;
+  }
+  liberarAlvo('arvore', t); // se alguém da família ia cortar essa, deixa para o jogador
+  iniciarTarefa(jogador, tarefaSerrar(t));
+}
+
+export function clicar(p) {
+  moverPonteiro(p);
+  if (mundo.jogador.embarcado) {
+    tocarNavegando(p);
+    return;
+  }
+  const { modo } = mundo.ui;
+  if (modo.tipo) {
+    centralizarCamera();
+    cancelar(mundo.jogador);
+    MODOS[modo.tipo](p);
+    return;
+  }
+  for (const [achar, tocar] of INTERACOES) {
+    const alvo = achar(p);
+    if (alvo) {
+      tocar(alvo, p);
+      return;
+    }
+  }
+  tocarChao(p);
 }
