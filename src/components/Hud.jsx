@@ -1,5 +1,5 @@
 import { CUSTO_EXPANSAO } from '../game/config.js';
-import { temRecursos } from '../game/inventario.js';
+import { podePagarObra } from '../game/inventario.js';
 import { alternarExpandir, alternarPlantar, temMudas } from '../game/ui.js';
 import { useMundo } from '../hooks/useMundo.js';
 import { FamiliaDoJogo } from './ArvoreFamilia.jsx';
@@ -56,7 +56,7 @@ function BotaoExpandir() {
     <Flamula
       cor="roxa"
       ativo={expandindo}
-      disabled={!temRecursos(CUSTO_EXPANSAO) || !!jogador.embarcado}
+      disabled={!podePagarObra(CUSTO_EXPANSAO) || !!jogador.embarcado}
       onClick={alternarExpandir}
       icone="🏝️"
       rotulo={expandindo ? 'Expandindo' : 'Expandir'}

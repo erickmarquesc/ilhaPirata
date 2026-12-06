@@ -1,10 +1,10 @@
 import { expect } from 'vitest';
 import { criarGerador } from '../aleatorio.js';
-import { CUSTO_EXPANSAO, ILHA, MUNDO, NOME_MAE } from '../config.js';
+import { ILHA, MUNDO, NOME_MAE } from '../config.js';
 import { construirEm } from '../obras.js';
-import { TAREFAS_DA_EXPANSAO, expansaoPara, tarefaAterrar } from '../expansao.js';
+import { aterrarAteLigar } from '../expansao.js';
 import { novoAgente } from '../agentes.js';
-import { prepararJangada } from '../jangada.js';
+import { prepararJangada, tirarJangadaDoRumo } from '../jangada.js';
 import { CONSTRUCOES } from '../construcoes.js';
 import { lugarLivrePerto, podeConstruirEm } from '../espaco.js';
 import { estruturaDoTipo } from '../estruturas.js';
@@ -171,48 +171,15 @@ export function prontoParaViajar({ nivel = 2 } = {}) {
 }
 
 // ===== Ponte de terra =====
-const MAX_ATERROS = 12;
-
-// O aterro não enterra a jangada: se ela estiver na praia, no rumo da ponte, o jogador a levaria
-// para outro lugar. Aqui ela vai para a praia do outro lado da ilha (com a praia e a água de onde é
-// empurrada, como em novaEstrutura de obras.js).
-function tirarJangadaDoCaminho(ang) {
-  const jangada = estruturaDoTipo('jangada'),
-    principal = ilhaPrincipal();
-  if (!jangada) return;
-  const dif = anguloDe(principal, jangada.x, jangada.y) - ang;
-  if (Math.abs(Math.atan2(Math.sin(dif), Math.cos(dif))) > 0.6) return;
-  mundo.estruturas = mundo.estruturas.filter(s => s !== jangada);
-  for (let i = 0; i < 40; i++) {
-    const outro = ang + Math.PI + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.1;
-    const p = pontoNaCosta(principal, outro, 26);
-    if (!podeConstruirEm('jangada', p)) continue;
-    const agua = pontoNaCosta(principal, outro, -(jangada.raio + 14));
-    Object.assign(jangada, { x: p.x, y: p.y, praia: { ...p }, agua: { x: agua.x, y: agua.y }, empurrar: Math.min(jangada.empurrar ?? 1, 1) });
-    if (jangada.empurrar >= 1) Object.assign(jangada, agua);
-    break;
-  }
-  mundo.estruturas.push(jangada);
-}
-
-// Aterra em linha reta, da principal para a Concha, até as ilhas se ligarem, e devolve quantos
-// aterros foram feitos. Cada aterro é concluído direto (concluirAterro, em expansao.js), sem o
-// Jones andar até a praia: a regra aqui é o aterro e a ligação, não o caminho até lá.
+// Aterra da principal para a Concha até as ilhas se ligarem, como o atalho do modo dev (tirando
+// a jangada do rumo, ver atalhos.js), e devolve quantos aterros foram feitos. Sem o Jones andar
+// até a praia: a regra aqui é o aterro e a ligação, não o caminho até lá.
 export function aterrarAteAConcha() {
   const concha = ilhaPorId('concha'),
     principal = ilhaPrincipal();
-  const ang = anguloDe(principal, concha.x, concha.y);
-  tirarJangadaDoCaminho(ang);
-  let aterros = 0;
-  while (!concha.ligadaA && aterros < MAX_ATERROS) {
-    const p = pontoNaCosta(principal, ang, -80);
-    expect(expansaoPara(p)).not.toBeNull();
-    mundo.inventario.madeira = CUSTO_EXPANSAO.madeira;
-    const antes = mundo.expansoes.length;
-    TAREFAS_DA_EXPANSAO.aterrar.concluir(mundo.jogador, tarefaAterrar(p));
-    expect(mundo.expansoes.length).toBe(antes + 1);
-    aterros++;
-  }
+  tirarJangadaDoRumo(anguloDe(principal, concha.x, concha.y));
+  const aterros = aterrarAteLigar(concha);
+  expect(aterros).not.toBeNull();
   return aterros;
 }
 

@@ -1,7 +1,7 @@
 import { CUSTO_EXPANSAO } from './config.js';
 import { CONSTRUCOES } from './construcoes.js';
 import { requisitosOk } from './estruturas.js';
-import { podePagarObra, temRecursos } from './inventario.js';
+import { podePagarObra } from './inventario.js';
 import { mundo, notificar } from './mundo.js';
 
 // ===================== Estado da interface =====================
@@ -16,7 +16,7 @@ export function definirModo(tipo, construcao = null) {
   const { ui, jogador, inventario } = mundo;
   if (tipo && jogador.embarcado) return; // navegando não planta nem constrói
   if (tipo === 'plantar' && !temMudas(inventario)) return;
-  if (tipo === 'expandir' && !temRecursos(CUSTO_EXPANSAO)) return;
+  if (tipo === 'expandir' && !podePagarObra(CUSTO_EXPANSAO)) return;
   if (tipo === 'construir' && (!podePagarObra(CONSTRUCOES[construcao].custo) || !requisitosOk(construcao))) return;
   ui.modo = { tipo, construcao };
   if (tipo) fecharPainel();
@@ -94,6 +94,6 @@ export function atualizarInventario() {
   const { modo } = mundo.ui;
   if (modo.tipo === 'plantar' && !temMudas(mundo.inventario)) definirModo(null);
   if (modo.tipo === 'construir' && !podePagarObra(CONSTRUCOES[modo.construcao].custo)) definirModo(null);
-  if (modo.tipo === 'expandir' && !temRecursos(CUSTO_EXPANSAO)) definirModo(null);
+  if (modo.tipo === 'expandir' && !podePagarObra(CUSTO_EXPANSAO)) definirModo(null);
   notificar();
 }

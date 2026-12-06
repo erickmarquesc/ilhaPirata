@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { aterrarAteLigar } from '../expansao.js';
+import { tirarJangadaDoRumo } from '../jangada.js';
 import { novoAgente } from '../agentes.js';
 import { anguloDe, dentroDe, ilhaEm, ilhaPorId, ilhaPrincipal, pontoNaCosta } from '../ilha.js';
 import { criarMundo } from '../jogo.js';
 import { mundo } from '../mundo.js';
 import { executar } from '../tarefas.js';
-import { DT, aterrarAteAConcha } from './ajudantes.js';
+import { DT, aterrarAteAConcha, jangadaEm } from './ajudantes.js';
 
 // ===================== Ponte de terra até a Ilha da Concha (plano 12, fase 3) =====================
 const SEMENTES = [1, 42, 2026, 7, 99];
@@ -25,6 +27,32 @@ describe('ponte de terra', () => {
       expect(dentroDe(ilhaPrincipal(), concha.x, concha.y)).toBe(true);
       expect(ilhaEm(concha.x, concha.y)).toBe(ilhaPrincipal());
       expect(arvoresDaConcha.every(t => t.ilha === 'principal')).toBe(true);
+    });
+  }
+
+  // O atalho do modo dev (atalhos.js): tira a jangada do rumo e aterra
+  it('com a jangada no rumo da ponte, os aterros param antes de enterrar a jangada', () => {
+    criarMundo(42);
+    const principal = ilhaPrincipal(),
+      concha = ilhaPorId('concha');
+    const jangada = jangadaEm(principal, anguloDe(principal, concha.x, concha.y));
+    expect(aterrarAteLigar(concha)).toBeNull();
+    expect(concha.ligadaA).toBeFalsy();
+    expect(ilhaEm(jangada.x, jangada.y)).toBeNull(); // continua no mar
+  });
+
+  for (const semente of SEMENTES) {
+    it(`semente ${semente}: a jangada no rumo vai para o outro lado, e a ponte liga`, () => {
+      criarMundo(semente);
+      const principal = ilhaPrincipal(),
+        concha = ilhaPorId('concha');
+      const rumo = anguloDe(principal, concha.x, concha.y);
+      const jangada = jangadaEm(principal, rumo);
+      tirarJangadaDoRumo(rumo);
+      expect(aterrarAteLigar(concha)).not.toBeNull();
+      expect(concha.ligadaA).toBe('principal');
+      expect(ilhaEm(jangada.x, jangada.y)).toBeNull(); // no mar, do outro lado
+      expect(Math.cos(anguloDe(principal, jangada.x, jangada.y) - rumo)).toBeLessThan(0);
     });
   }
 

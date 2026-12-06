@@ -1,8 +1,18 @@
 import { ALCANCE_EXPANSAO, ANEL_AREIA, CUSTO_EXPANSAO, LARGURA_EXPANSAO, MUNDO, NOMES_ILHAS, TEMPO_ATERRAR } from './config.js';
 import { TOM, textoFlutuante } from './efeitos.js';
 import { cardumeNoLugar } from './cardumes.js';
-import { dentroDaIlha, dentroDasPedras, ilhaEm, ilhaPrincipal, ligarIlhasAlcancadas, pontoNaCosta, pontoTerraPerto, raioIlha } from './ilha.js';
-import { gastarRecursos, temRecursos } from './inventario.js';
+import {
+  anguloDe,
+  dentroDaIlha,
+  dentroDasPedras,
+  ilhaEm,
+  ilhaPrincipal,
+  ligarIlhasAlcancadas,
+  pontoNaCosta,
+  pontoTerraPerto,
+  raioIlha,
+} from './ilha.js';
+import { pagarObra, podePagarObra } from './inventario.js';
 import { mundo } from './mundo.js';
 
 // ===================== Expansão da ilha =====================
@@ -56,9 +66,20 @@ export function tarefaAterrar(p) {
   return { tipo: 'aterrar', ponto: { x: p.x, y: p.y }, x: pos.x, y: pos.y, raio: 6 };
 }
 
+// A terra nova entra no mapa e, se ela alcançou uma ilha ligável, a ponte liga
+function aplicarAterro(nova) {
+  mundo.expansoes.push(nova);
+  // as faixas do mar avançaram junto com a costa: cardumes que ficaram fora da faixa deles somem
+  // (outros aparecem com o tempo)
+  mundo.cardumes = mundo.cardumes.filter(cardumeNoLugar);
+  for (const ilha of ligarIlhasAlcancadas())
+    textoFlutuante(ilha.ponte.x, ilha.ponte.y - 30, `A ${NOMES_ILHAS[ilha.id]} agora faz parte da sua!`, TOM.moca);
+}
+
+// O aterro custa como uma obra: no modo dev sai de graça (ver podePagarObra)
 function concluirAterro(t) {
   const nova = expansaoPara(t.ponto);
-  if (!temRecursos(CUSTO_EXPANSAO)) {
+  if (!podePagarObra(CUSTO_EXPANSAO)) {
     textoFlutuante(t.x, t.y - 20, 'Recursos insuficientes', TOM.erro);
     return;
   }
@@ -66,14 +87,27 @@ function concluirAterro(t) {
     textoFlutuante(t.x, t.y - 20, motivoNaoAterrar(t.ponto) === NAS_PEDRAS ? NAS_PEDRAS : 'Não dá para aterrar aqui', TOM.erro);
     return;
   }
-  gastarRecursos(CUSTO_EXPANSAO);
-  mundo.expansoes.push(nova);
-  // as faixas do mar avançaram junto com a costa: cardumes que ficaram fora da faixa deles somem
-  // (outros aparecem com o tempo)
-  mundo.cardumes = mundo.cardumes.filter(cardumeNoLugar);
+  pagarObra(CUSTO_EXPANSAO);
   textoFlutuante(t.ponto.x, t.ponto.y - 10, 'Terra nova! 🏝️', TOM.trigo);
-  for (const ilha of ligarIlhasAlcancadas())
-    textoFlutuante(ilha.ponte.x, ilha.ponte.y - 30, `A ${NOMES_ILHAS[ilha.id]} agora faz parte da sua!`, TOM.moca);
+  aplicarAterro(nova);
+}
+
+// ----- Ponte de terra de uma vez (atalho do modo dev, ver atalhos.js) -----
+// Aterros seguidos, com a mesma regra do aterro do jogador, em linha reta no rumo da ilha até ela
+// se ligar. Cada aterro começa a essa distância fora da costa atual.
+const ATERRO_A_FRENTE = 80;
+const MAX_ATERROS_NA_PONTE = 20;
+// Devolve quantos aterros fez, ou null se algo barrou o rumo (a jangada na praia, por exemplo)
+export function aterrarAteLigar(outra) {
+  const ilha = ilhaPrincipal(),
+    rumo = anguloDe(ilha, outra.x, outra.y);
+  for (let feitos = 0; feitos < MAX_ATERROS_NA_PONTE; feitos++) {
+    if (outra.ligadaA) return feitos;
+    const nova = expansaoPara(pontoNaCosta(ilha, rumo, -ATERRO_A_FRENTE));
+    if (!nova) return null;
+    aplicarAterro(nova);
+  }
+  return outra.ligadaA ? MAX_ATERROS_NA_PONTE : null;
 }
 
 export const TAREFAS_DA_EXPANSAO = {
