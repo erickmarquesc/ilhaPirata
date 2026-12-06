@@ -1,5 +1,5 @@
 import { LOTES_TROCA, TAXA_TROCA, TEMPO_FAVOR } from './config.js';
-import { luzDivina, textoFlutuante } from './efeitos.js';
+import { TOM, luzDivina, textoFlutuante } from './efeitos.js';
 import { PRATOS, fogueira } from './fogueira.js';
 import { estruturaDoTipo } from './estruturas.js';
 import { gastarRecursos, ganhar, temRecursos } from './inventario.js';
@@ -30,7 +30,7 @@ export function oferecerEspeto() {
   comida.torrando = null;
   mundo.favor = TEMPO_FAVOR;
   luzDivina(s.x, s.y);
-  textoFlutuante(s.x, s.y - 50, `Os deuses aceitaram ${PRATOS[prato].icone}! ✨ Troca 1 por 1 por ${TEMPO_FAVOR}s`, '#fff3b0');
+  textoFlutuante(s.x, s.y - 50, `Os deuses aceitaram ${PRATOS[prato].icone}! ✨ Troca 1 por 1 por ${TEMPO_FAVOR}s`, TOM.deuses);
   atualizarInventario();
 }
 
@@ -39,7 +39,7 @@ export function atualizarFavor(dt) {
   mundo.favor = Math.max(mundo.favor - dt, 0);
   if (!favorAtivo()) {
     const s = estruturaDoTipo('totem') ?? mundo.jogador;
-    textoFlutuante(s.x, s.y - 60, 'O favor dos deuses acabou', '#fff3b0');
+    textoFlutuante(s.x, s.y - 60, 'O favor dos deuses acabou', TOM.deuses);
   }
 }
 
@@ -58,6 +58,6 @@ export function trocarComDeuses(dar, receber, qtd) {
   gastarRecursos({ [dar]: qtd });
   ganhar(receber, recebe);
   luzDivina(s.x, s.y);
-  textoFlutuante(s.x, s.y - 110, 'Os deuses aceitaram a troca!', '#fff3b0');
+  textoFlutuante(s.x, s.y - 110, 'Os deuses aceitaram a troca!', TOM.deuses);
   atualizarInventario();
 }

@@ -1,3 +1,6 @@
+// Ponteiro ainda sem posição: longe de tudo, para não destacar nada
+const FORA_DA_TELA = { x: -999, y: -999 };
+
 // ===================== Estado do mundo =====================
 // Todo o estado mutável do jogo fica neste objeto. A engine altera direto
 // e avisa a interface (React) chamando notificar().
@@ -23,9 +26,10 @@ export const mundo = {
   efeitos: [],
   balas: [], // bolas de canhão do barco pirata (ver canhoes.js)
   estouros: [], // clarão, fumaça e respingo dos disparos
+  relogioUI: 0, // segundos desde a última atualização da interface (ver passo em jogo.js)
   teclas: {},
   visao: null, // câmera solta (setas / WASD): ponto do mapa onde ela olha; null = segue o jogador
-  ponteiro: { x: -999, y: -999 },
+  ponteiro: { ...FORA_DA_TELA },
   dev: false, // modo dev (só no npm run dev, ver dev.js)
   ui: null,
 };
@@ -53,9 +57,10 @@ export function limparMundo() {
     efeitos: [],
     balas: [],
     estouros: [],
+    relogioUI: 0,
     teclas: {},
     visao: null,
-    ponteiro: { x: -999, y: -999 },
+    ponteiro: { ...FORA_DA_TELA },
     dev: mundo.dev, // o modo dev continua ligado ao reiniciar
     ui: {
       modo: { tipo: null, construcao: null },

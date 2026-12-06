@@ -1,15 +1,14 @@
-import { ESPECIES, TEMPO_CRESCER_ANIMAL, TEMPO_CRIA_ANIMAL } from './config.js';
+import { ESPECIES, TEMPO_CACAR, TEMPO_CRESCER_ANIMAL, TEMPO_CRIA_ANIMAL } from './config.js';
 import { entre, escolher, sortear } from './aleatorio.js';
 import { cancelar, liberarAlvo } from './agentes.js';
-import { luzDivina, textoFlutuante } from './efeitos.js';
+import { TOM, luzDivina, textoFlutuante } from './efeitos.js';
 import { lugarLivrePerto, podeFicar } from './espaco.js';
-import { abrigoDe, estruturaDoTipo, limiteEspecie } from './estruturas.js';
-import { gastarRecursos, temRecursos } from './inventario.js';
+import { abrigoDe, carneDe, limiteEspecie } from './estruturas.js';
+import { ganhar } from './inventario.js';
 import { mover } from './movimento.js';
 import { mundo } from './mundo.js';
-import { PEDIDOS } from './pedidos.js';
 import { iniciarTarefa } from './tarefas.js';
-import { atualizarInventario, fecharPainel } from './ui.js';
+import { atualizarInventario } from './ui.js';
 
 // ===================== Animais =====================
 // reprodutor: animal enviado pelos deuses (o casal). Não pode ser caçado.
@@ -57,13 +56,9 @@ export function especiesIncompletas() {
   });
 }
 
-export function pedirAnimal(id) {
-  const p = PEDIDOS[id];
-  const totem = estruturaDoTipo('totem');
-  const opcoes = especiesIncompletas();
-  if (!totem || !opcoes.length || !temRecursos(p.custo)) return;
-  gastarRecursos(p.custo);
-  const especie = escolher(opcoes);
+// Pedido do Totem da Vida (ver pedidos.js): vem o animal que falta num casal
+export function enviarAnimal(totem) {
+  const especie = escolher(especiesIncompletas());
   const c = casal(especie);
   // Nunca duas fêmeas ou dois machos: vem o sexo que falta
   const sexo = c.f ? 'm' : c.m ? 'f' : escolher(['f', 'm']);
@@ -71,9 +66,7 @@ export function pedirAnimal(id) {
   const an = novoAnimal(especie, sexo, pos.x, pos.y, true);
   mundo.animais.push(an);
   luzDivina(pos.x, pos.y);
-  textoFlutuante(totem.x, totem.y - 90, `Os deuses enviaram ${sexo === 'f' ? 'uma' : 'um'} ${nomeAnimal(an).toLowerCase()}!`, '#fff3b0');
-  atualizarInventario();
-  fecharPainel();
+  textoFlutuante(totem.x, totem.y - 90, `Os deuses enviaram ${sexo === 'f' ? 'uma' : 'um'} ${nomeAnimal(an).toLowerCase()}!`, TOM.deuses);
 }
 
 export function animalEm(p) {
@@ -88,8 +81,30 @@ export function cacar(an) {
   const { jogador } = mundo;
   liberarAlvo('alvo', an);
   cancelar(jogador);
-  iniciarTarefa(jogador, { tipo: 'cacar', alvo: an, x: an.x, y: an.y, raio: an.raio });
+  iniciarTarefa(jogador, tarefaCacar(an));
 }
+
+// ===================== Tarefa: caçar =====================
+export function tarefaCacar(an) {
+  return { tipo: 'cacar', alvo: an, x: an.x, y: an.y, raio: an.raio };
+}
+export const TAREFAS_DOS_ANIMAIS = {
+  cacar: {
+    rotulo: 'Caçando',
+    duracao: () => TEMPO_CACAR,
+    rendimento: t => carneDe(t.alvo.especie),
+    valida: (a, t) => mundo.animais.includes(t.alvo),
+    concluir(a, t) {
+      const an = t.alvo;
+      const i = mundo.animais.indexOf(an);
+      if (i < 0) return;
+      mundo.animais.splice(i, 1);
+      const carne = carneDe(an.especie);
+      ganhar('carne', carne);
+      textoFlutuante(an.x, an.y - 25, '+' + carne + ' 🍖');
+    },
+  },
+};
 
 // ===================== Locomoção =====================
 // O animal tem um rumo que gira aos poucos (anda em curvas) e uma velocidade que
@@ -138,7 +153,7 @@ export function atualizarAnimais(dt) {
       const filhote = novoAnimal(e, escolher(['f', 'm']), pos.x, pos.y, false);
       filhote.mae = c.f;
       animais.push(filhote);
-      textoFlutuante(c.f.x, c.f.y - 25, 'Nasceu um filhote!', '#ffe9b0');
+      textoFlutuante(c.f.x, c.f.y - 25, 'Nasceu um filhote!', TOM.alegria);
       atualizarInventario();
     }
   }

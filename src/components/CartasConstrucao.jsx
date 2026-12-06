@@ -1,8 +1,8 @@
 import { createContext, useContext } from 'react';
-import { escolherConstrucao } from '../game/acoes.js';
+import { escolherConstrucao } from '../game/obras.js';
 import { CONSTRUCOES } from '../game/construcoes.js';
 import { custoEvolucao, emObra, estruturaDoTipo, noNivelMaximo, requisitosDaConstrucao, requisitosOk } from '../game/estruturas.js';
-import { podePagarObra } from '../game/dev.js';
+import { podePagarObra } from '../game/inventario.js';
 import { alternarCartas, definirModo } from '../game/ui.js';
 import { useMundo } from '../hooks/useMundo.js';
 import { useMiniatura } from './cena/Miniaturas.jsx';

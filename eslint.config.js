@@ -25,8 +25,8 @@ export default [
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
       // Sem ela, o no-unused-vars não vê o uso em JSX
       'react/jsx-uses-vars': 'error',
-      // Aviso até o plano que desfaz o ciclo entre os módulos de src/game
-      'import/no-cycle': 'warn',
+      // Camadas da engine: nenhum ciclo de import (docs/padroes.md §3, plano 13)
+      'import/no-cycle': 'error',
     },
   },
   {

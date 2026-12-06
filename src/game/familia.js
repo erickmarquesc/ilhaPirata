@@ -1,22 +1,30 @@
-import { DISTANCIA_MIN_ARVORES, NOME_MAE, RESERVA_SEMENTES, TEMPO_CUIDAR_BEBE, TEMPO_DESCANSO, nomeDoFilho } from './config.js';
+import {
+  DISTANCIA_MIN_ARVORES,
+  NOME_MAE,
+  RESERVA_SEMENTES,
+  TEMPO_CUIDAR_BEBE,
+  TEMPO_DESCANSO,
+  TEMPO_GRAVIDEZ,
+  TEMPO_NAMORAR,
+  nomeDoFilho,
+} from './config.js';
 import { entre, sortear } from './aleatorio.js';
 import { cancelar, novoAgente } from './agentes.js';
-import { adulta } from './arvores.js';
-import { cacavel } from './animais.js';
+import { adulta, tarefaPlantar, tarefaSerrar } from './arvores.js';
+import { cacavel, tarefaCacar } from './animais.js';
 import { chovendo } from './chuva.js';
-import { cabanaDaFamilia, sairDaCabana, tarefaNaPorta } from './cabana.js';
-import { textoFlutuante, luzDivina } from './efeitos.js';
+import { cabanaDaFamilia, entrarNaCabana, sairDaCabana, tarefaNaPorta } from './cabana.js';
+import { TOM, luzDivina, textoFlutuante } from './efeitos.js';
 import { lugarLivrePerto, podeFicar, podePlantarEm } from './espaco.js';
 import { estruturaDoTipo } from './estruturas.js';
-import { cabeNoEstoque, gastarRecursos, temRecursos } from './inventario.js';
+import { cabeNoEstoque } from './inventario.js';
 import { tentarViagemDePesca } from './jangada.js';
 import { monteLivreParaColetar, tarefaColetar } from './montes.js';
 import { mundo } from './mundo.js';
-import { PEDIDOS } from './pedidos.js';
 import { algumaPausa, pausado } from './pausas.js';
-import { executar, iniciarTarefa, rendimentoDe } from './tarefas.js';
+import { executar, iniciarTarefa, rendimentoDe, rotuloDaTarefa } from './tarefas.js';
 import { cuidarDoCampo } from './trigo.js';
-import { atualizarInventario, fecharPainel } from './ui.js';
+import { atualizarInventario } from './ui.js';
 
 // ===================== Família =====================
 // Para namorar (e ter filhos) o casal precisa da cabana pronta
@@ -32,11 +40,8 @@ export function namorar() {
   iniciarTarefa(jogador, tarefaNaPorta('namorar', cabanaDaFamilia()));
 }
 
-export function pedirEsposa(id) {
-  const p = PEDIDOS[id];
-  const totem = estruturaDoTipo('totem');
-  if (!totem || !p.disponivel() || !temRecursos(p.custo)) return;
-  gastarRecursos(p.custo);
+// Pedido do Totem da Vida (ver pedidos.js): a esposa aparece perto do totem
+export function chegadaDaEsposa(totem) {
   const pos = lugarLivrePerto(totem.x, totem.y, 38);
   mundo.esposa = novoAgente('esposa', pos.x, pos.y, {
     nome: NOME_MAE,
@@ -49,22 +54,20 @@ export function pedirEsposa(id) {
   });
   mundo.agentes.push(mundo.esposa);
   luzDivina(pos.x, pos.y);
-  textoFlutuante(totem.x, totem.y - 90, 'Os deuses atenderam!', '#fff3b0');
-  atualizarInventario();
-  fecharPainel();
+  textoFlutuante(totem.x, totem.y - 90, 'Os deuses atenderam!', TOM.deuses);
 }
 
 function virarAdulto(f) {
   Object.assign(f, { tipo: 'adulto', raio: 10, velocidade: 160, plantarProximo: false });
   cancelar(f);
   f.espera = 1;
-  textoFlutuante(f.x, f.y - 35, f.nome + ' virou adulto!', '#b8d8ff');
+  textoFlutuante(f.x, f.y - 35, f.nome + ' virou adulto!', TOM.adulto);
 }
 function virarAdolescente(f) {
   Object.assign(f, { tipo: 'adolescente', raio: 9, velocidade: 140, plantarProximo: false });
   cancelar(f);
   f.espera = 1;
-  textoFlutuante(f.x, f.y - 35, f.nome + ' virou adolescente!', '#b8f0e0');
+  textoFlutuante(f.x, f.y - 35, f.nome + ' virou adolescente!', TOM.adolescente);
 }
 function nascerCrianca(mae) {
   mundo.contadorFilhos++;
@@ -77,7 +80,7 @@ function nascerCrianca(mae) {
     espera: 1,
   });
   mundo.agentes.push(c);
-  textoFlutuante(mae.x, mae.y - 40, `${c.nome} virou criança!`, '#c8e8ff');
+  textoFlutuante(mae.x, mae.y - 40, `${c.nome} virou criança!`, TOM.nascimento);
 }
 
 // Contagem para o HUD: adultos, adolescentes, crianças e bebê
@@ -92,22 +95,6 @@ export function resumoFilhos() {
 }
 
 // O que cada um está fazendo agora (para a árvore genealógica)
-const ATIVIDADES = {
-  serrar: 'Cortando árvore',
-  plantar: 'Plantando',
-  cacar: 'Caçando',
-  coletar: 'Coletando',
-  ajudar: 'Ajudando na obra',
-  embarcar: 'Indo à jangada',
-  plantarTrigo: 'Plantando trigo',
-  colher: 'Colhendo trigo',
-  namorar: 'Namorando',
-  construir: 'Construindo',
-  evoluir: 'Evoluindo obra',
-  aterrar: 'Aterrando',
-  cozinhar: 'Cozinhando',
-  abrigarNaCabana: 'Fugindo da chuva',
-};
 export function atividadeDe(a) {
   if (a.dentro) return a === mundo.esposa && a.cuidado > 0 ? 'Cuidando do bebê' : 'Na cabana';
   if (a.embarcado) return a.embarcado.pesca > 0 ? 'Pescando' : 'Navegando';
@@ -116,12 +103,7 @@ export function atividadeDe(a) {
     if (mundo.jogador.tarefa?.tipo === 'namorar') return 'Namorando';
   }
   if (a !== mundo.jogador && chovendo() && !a.tarefa) return 'Esperando a chuva passar';
-  if (a.tarefa) {
-    const t = a.tarefa;
-    if (t.tipo === 'pedirComida') return t.prato === 'churrasco' ? 'Pedindo churrasco' : 'Pedindo peixada';
-    if (t.tipo === 'coletar') return t.monte.tipo === 'barro' ? 'Coletando barro' : 'Coletando pedra';
-    return ATIVIDADES[t.tipo] || 'Trabalhando';
-  }
+  if (a.tarefa) return rotuloDaTarefa(a.tarefa) ?? 'Trabalhando';
   return a.destino && !a.semTrabalho ? 'Andando' : 'Descansando';
 }
 
@@ -166,7 +148,7 @@ function tentarPlantar(a) {
   if (mundo.inventario.sementes <= RESERVA_SEMENTES) return false;
   const p = acharLugarPlantio(a);
   if (!p) return false;
-  iniciarTarefa(a, { tipo: 'plantar', x: p.x, y: p.y, raio: 18 });
+  iniciarTarefa(a, tarefaPlantar(p));
   return true;
 }
 function presaMaisProxima(a) {
@@ -200,7 +182,7 @@ function escolherTarefa(a) {
   // Adolescente e adulto caçam (a criança só planta)
   if ((a.tipo === 'adolescente' || a.tipo === 'adulto') && !pausado('carne')) {
     const presa = presaMaisProxima(a);
-    const caca = presa && { tipo: 'cacar', alvo: presa, x: presa.x, y: presa.y, raio: presa.raio };
+    const caca = presa && tarefaCacar(presa);
     if (caca && cabeNoEstoque(rendimentoDe(caca))) {
       iniciarTarefa(a, caca);
       return;
@@ -213,7 +195,7 @@ function escolherTarefa(a) {
       if (tentarPlantar(a)) return;
     }
     const t = !pausado('madeira') && arvoreMaisProxima(a);
-    const serrar = t && { tipo: 'serrar', x: t.x, y: t.y, raio: t.raio, arvore: t };
+    const serrar = t && tarefaSerrar(t);
     if (serrar && cabeNoEstoque(rendimentoDe(serrar))) {
       iniciarTarefa(a, serrar);
       return;
@@ -242,7 +224,7 @@ function cicloDaEsposa(a, dt) {
       a.gravidez = 0;
       a.cuidado = TEMPO_CUIDAR_BEBE;
       cancelar(a);
-      textoFlutuante(a.x, a.y - 40, 'Nasceu um bebê! 👶', '#c8e8ff');
+      textoFlutuante(a.x, a.y - 40, 'Nasceu um bebê! 👶', TOM.nascimento);
       // Cada nascimento empurra os irmãos: adolescente vira adulto, criança vira adolescente
       const adols = agentes.filter(f => f.tipo === 'adolescente');
       const cris = agentes.filter(f => f.tipo === 'crianca');
@@ -275,7 +257,7 @@ function cicloDaEsposa(a, dt) {
     a.descanso -= dt;
     if (a.descanso <= 0) {
       a.descanso = 0;
-      textoFlutuante(a.x, a.y - 40, 'Pronta para outro filho 💕', '#ffc0dd');
+      textoFlutuante(a.x, a.y - 40, 'Pronta para outro filho 💕', TOM.amor);
     }
   }
   // O marido chamou para namorar: vai até a porta da cabana e espera por ele
@@ -319,3 +301,53 @@ export function atualizarFamiliar(a, dt) {
   }
   executar(a, dt);
 }
+
+// ===================== Tarefas na cabana =====================
+// O casal namora lá dentro, a esposa cuida do bebê e a família se abriga da chuva.
+// Quem chega na porta entra (a.dentro) e some do mapa até a tarefa acabar.
+function entrarAoChegar(a, t) {
+  if (!a.dentro) entrarNaCabana(a, t.cabana);
+  return true;
+}
+// Os dois saem da cabana e ela já sai grávida
+function concluirNamoro(a) {
+  const { esposa } = mundo;
+  sairDaCabana(a, -8);
+  cancelar(esposa);
+  sairDaCabana(esposa, 8);
+  esposa.gravidez = TEMPO_GRAVIDEZ;
+  textoFlutuante(esposa.x, esposa.y - 40, `${esposa.nome} está grávida! 🤰`, TOM.amor);
+}
+
+export const TAREFAS_DA_FAMILIA = {
+  namorar: {
+    rotulo: 'Namorando',
+    duracao: () => TEMPO_NAMORAR,
+    valida: a => podeNamorar() || !!a.dentro, // depois de entrar, segue até o fim
+    // só entram quando a esposa também chegou na porta
+    podeAvancar(a, t) {
+      if (a.dentro) return true;
+      const { esposa } = mundo;
+      if (esposa?.acao?.tarefa.tipo !== 'esperarNaCabana') return false;
+      entrarNaCabana(a, t.cabana);
+      entrarNaCabana(esposa, t.cabana);
+      return true;
+    },
+    concluir: concluirNamoro,
+  },
+  esperarNaCabana: {
+    duracao: () => Infinity, // até o namoro acabar
+    valida: () => mundo.jogador.tarefa?.tipo === 'namorar',
+  },
+  cuidarNaCabana: {
+    duracao: () => Infinity, // até o bebê virar criança
+    valida: () => !!mundo.esposa && mundo.esposa.cuidado > 0,
+    podeAvancar: entrarAoChegar,
+  },
+  abrigarNaCabana: {
+    rotulo: 'Fugindo da chuva',
+    duracao: () => Infinity, // até a chuva parar
+    valida: () => chovendo(),
+    podeAvancar: entrarAoChegar,
+  },
+};

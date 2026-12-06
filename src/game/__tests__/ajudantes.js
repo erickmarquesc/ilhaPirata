@@ -1,6 +1,7 @@
 import { expect } from 'vitest';
+import { criarGerador } from '../aleatorio.js';
 import { ILHA, MUNDO, NOME_MAE } from '../config.js';
-import { construirEm } from '../acoes.js';
+import { construirEm } from '../obras.js';
 import { novoAgente } from '../agentes.js';
 import { CONSTRUCOES } from '../construcoes.js';
 import { lugarLivrePerto, podeConstruirEm } from '../espaco.js';
@@ -9,17 +10,17 @@ import { namorar } from '../familia.js';
 import { cozinhar, podeCozinhar } from '../fogueira.js';
 import { raioIlha } from '../ilha.js';
 import { capacidadeDoEstoque, totalNoEstoque } from '../inventario.js';
-import { clicar, passo, teclaPressionada } from '../jogo.js';
+import { clicar, criarMundo, passo, teclaPressionada } from '../jogo.js';
 import { mundo } from '../mundo.js';
 import { oferecerEspeto, podeOferecer } from '../oferenda.js';
-import { PEDIDOS } from '../pedidos.js';
+import { PEDIDOS, realizarPedido } from '../pedidos.js';
 import { fecharConquista } from '../ui.js';
 
 // ===================== Ajudantes dos testes =====================
 // Quadro das simulações: 60 por segundo
 export const DT = 1 / 60;
 
-// Construção pronta no mapa, no mesmo formato que a obra cria (ver CONCLUIR.construir em tarefas.js)
+// Construção pronta no mapa, no mesmo formato que a obra cria (ver novaEstrutura em obras.js)
 export function colocarConstrucao(tipo, x, y, nivel = 1) {
   const c = CONSTRUCOES[tipo];
   const est = { tipo, x, y, raio: c.raio, nivel };
@@ -60,7 +61,7 @@ function construirPeloJogo(id, aleatorio) {
 }
 function pedir(id, custo) {
   Object.assign(mundo.inventario, custo);
-  PEDIDOS[id].realizar(id);
+  realizarPedido(id);
 }
 // Filho já crescido, como nascerCrianca + virarAdolescente/virarAdulto (familia.js)
 const FASES = { crianca: { raio: 7, velocidade: 100 }, adolescente: { raio: 9, velocidade: 140 }, adulto: { raio: 10, velocidade: 160 } };
@@ -95,7 +96,7 @@ export function jogadorAleatorio(aleatorio) {
       if (PEDIDOS.chuva.disponivel()) {
         mundo.inventario.madeira = Math.max(mundo.inventario.madeira, 20);
         mundo.inventario.sementes = Math.max(mundo.inventario.sementes, 2);
-        if (totalNoEstoque() <= capacidadeDoEstoque()) PEDIDOS.chuva.realizar('chuva');
+        if (totalNoEstoque() <= capacidadeDoEstoque()) realizarPedido('chuva');
       }
     }
     if (t < proxima) return;
@@ -115,4 +116,49 @@ export function jogadorAleatorio(aleatorio) {
       clicar({ x: ILHA.x + Math.cos(ang) * d, y: ILHA.y + Math.sin(ang) * d });
     }
   };
+}
+
+// ===== Retrato do mundo =====
+// Resumo comparável do estado (posições arredondadas). Usado no teste de determinismo
+// e no teste de caracterização (retrato.test.js), que não pode mudar numa refatoração.
+const r = v => Math.round(v * 100) / 100;
+const lugar = o => [r(o.x), r(o.y)];
+
+export function retrato() {
+  return {
+    inventario: { ...mundo.inventario },
+    contagens: {
+      agentes: mundo.agentes.length,
+      animais: mundo.animais.length,
+      arvores: mundo.arvores.length,
+      estruturas: mundo.estruturas.length,
+      cardumes: mundo.cardumes.length,
+      montes: mundo.montes.length,
+      expansoes: mundo.expansoes.length,
+    },
+    agentes: mundo.agentes.map(a => [a.nome ?? a.tipo, a.tipo, ...lugar(a), a.tarefa?.tipo ?? null, !!a.acao, !!a.dentro, !!a.embarcado]),
+    animais: mundo.animais.map(an => [an.especie, an.sexo, ...lugar(an)]),
+    estruturas: mundo.estruturas.map(s => [s.tipo, s.nivel, ...lugar(s)]),
+    montes: mundo.montes.map(m => [m.tipo, m.restante]),
+    cardumes: mundo.cardumes.map(lugar),
+    arvores: mundo.arvores.map(t => [t.tipo, ...lugar(t), r(t.idade)]),
+    comida: { servido: mundo.comida.servido, pedidos: mundo.comida.pedidos.map(p => [p.quem.nome, p.prato]) },
+    chuva: r(mundo.chuva),
+    favor: r(mundo.favor),
+    filhos: mundo.contadorFilhos,
+  };
+}
+
+// Ilha povoada com o jogador aleatório por "duracao" segundos; devolve o retrato no fim
+export function partida(semente, duracao) {
+  const aleatorio = criarGerador(semente); // jogadas do teste, separadas dos sorteios do jogo
+  criarMundo(semente);
+  povoarIlha(aleatorio);
+  const jogada = jogadorAleatorio(aleatorio);
+  for (let i = 0; i < duracao / DT; i++) {
+    jogada(i * DT);
+    if (mundo.ui.conquista) fecharConquista();
+    passo(DT);
+  }
+  return retrato();
 }

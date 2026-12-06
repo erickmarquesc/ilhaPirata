@@ -1,7 +1,28 @@
 import { mundo } from './mundo.js';
 
 // ===================== Efeitos visuais =====================
-export function textoFlutuante(x, y, msg, cor = '#ffe27a') {
+// Cores dos textos flutuantes, pelo sentido do aviso. Na engine não se escreve
+// cor em hexadecimal: use (ou acrescente) um nome aqui (ver docs/padroes.md §5).
+export const TOM = {
+  padrao: '#ffe27a', // ganhos e obras concluídas
+  erro: '#ffb0a0', // não deu, faltou ou se perdeu
+  alerta: '#ffd0a0', // fome, algo acabou, produção pausada
+  alegria: '#ffe9b0', // coisas boas da família e do mundo
+  bom: '#c8f0b0', // plantas, retomadas e montes que voltaram
+  deuses: '#fff3b0',
+  chuva: '#cfe8ff',
+  mar: '#c8e8ff',
+  nascimento: '#c8e8ff',
+  adolescente: '#b8f0e0',
+  adulto: '#b8d8ff',
+  amor: '#ffc0dd',
+  trigo: '#f5e6a0',
+  broto: '#9ff0e0',
+  derrubada: '#e0c090',
+  monte: '#f0d8c0',
+};
+
+export function textoFlutuante(x, y, msg, cor = TOM.padrao) {
   mundo.textos.push({ x, y, msg, cor, vida: 1.6 });
 }
 export function luzDivina(x, y) {

@@ -1,8 +1,7 @@
 import { CUSTO_EXPANSAO } from './config.js';
 import { CONSTRUCOES } from './construcoes.js';
-import { podePagarObra } from './dev.js';
 import { requisitosOk } from './estruturas.js';
-import { temRecursos } from './inventario.js';
+import { podePagarObra, temRecursos } from './inventario.js';
 import { mundo, notificar } from './mundo.js';
 
 // ===================== Estado da interface =====================

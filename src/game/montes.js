@@ -1,6 +1,6 @@
-import { ILHA, MONTES, QTD_POR_MONTE, TEMPO_RECARGA_MONTE } from './config.js';
+import { ILHA, MONTES, QTD_POR_MONTE, TEMPO_COLETAR, TEMPO_RECARGA_MONTE } from './config.js';
 import { entre, sortear } from './aleatorio.js';
-import { textoFlutuante } from './efeitos.js';
+import { TOM, textoFlutuante } from './efeitos.js';
 import { dentroDaIlha } from './ilha.js';
 import { ganhar } from './inventario.js';
 import { mundo } from './mundo.js';
@@ -87,10 +87,10 @@ export function coletarUma(monte, a) {
   const { recurso, acabou } = MONTES[monte.tipo];
   monte.restante -= 1;
   ganhar(recurso, 1);
-  textoFlutuante(monte.x, monte.y - 20, '+1 ' + (recurso === 'tijolo' ? '🧱' : '🪨'), '#f0d8c0');
+  textoFlutuante(monte.x, monte.y - 20, '+1 ' + (recurso === 'tijolo' ? '🧱' : '🪨'), TOM.monte);
   if (monte.restante <= 0) {
     monte.recarga = TEMPO_RECARGA_MONTE;
-    textoFlutuante(monte.x, monte.y - 40, acabou, '#ffe9b0');
+    textoFlutuante(monte.x, monte.y - 40, acabou, TOM.alegria);
     return null;
   }
   const preferido = monteLivrePreferido(a);
@@ -117,7 +117,18 @@ export function atualizarMontes(dt) {
     if (m.recarga <= 0) {
       m.recarga = 0;
       m.restante = QTD_POR_MONTE;
-      textoFlutuante(m.x, m.y - 40, MONTES[m.tipo].voltou, '#c8f0b0');
+      textoFlutuante(m.x, m.y - 40, MONTES[m.tipo].voltou, TOM.bom);
     }
   }
 }
+
+// ===================== Tarefa: coletar =====================
+export const TAREFAS_DOS_MONTES = {
+  coletar: {
+    rotulo: t => (t.monte.tipo === 'barro' ? 'Coletando barro' : 'Coletando pedra'),
+    duracao: () => TEMPO_COLETAR,
+    rendimento: () => 1,
+    valida: (a, t) => t.monte.restante > 0,
+    concluir: (a, t) => coletarUma(t.monte, a),
+  },
+};

@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { ICONES, TAXA_TROCA } from '../../game/config.js';
-import { temRecursos } from '../../game/inventario.js';
 import { LOTES_TROCA, RECURSOS_TROCA, podeTrocar, recebidoNaTroca, trocarComDeuses } from '../../game/oferenda.js';
-import { PEDIDOS } from '../../game/pedidos.js';
+import { PEDIDOS, podeRealizarPedido, realizarPedido } from '../../game/pedidos.js';
 import { fecharPainel } from '../../game/ui.js';
 import { useMundo } from '../../hooks/useMundo.js';
 import ListaCusto, { NOMES } from '../ui/ListaCusto.jsx';
@@ -59,12 +58,12 @@ function Secao({ titulo, children }) {
 function CartaPedido({ id, pedido: p }) {
   useMundo();
   const disponivel = p.disponivel();
-  const pode = disponivel && temRecursos(p.custo);
+  const pode = podeRealizarPedido(id);
   return (
     <button
       type="button"
       disabled={!pode}
-      onClick={() => p.realizar(id)}
+      onClick={() => realizarPedido(id)}
       className={[
         'carta-madeira relative flex flex-1 cursor-pointer flex-col items-center rounded-lg border-2 px-1.5 pt-1.5 pb-1.5 text-center text-[#f3dcae]',
         'transition duration-200 enabled:hover:-translate-y-0.5 disabled:cursor-not-allowed',

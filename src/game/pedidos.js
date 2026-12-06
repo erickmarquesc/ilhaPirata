@@ -1,9 +1,22 @@
-import { especiesIncompletas, pedirAnimal } from './animais.js';
-import { chovendo, pedirChuva } from './chuva.js';
-import { pedirEsposa } from './familia.js';
+import { enviarAnimal, especiesIncompletas } from './animais.js';
+import { brotarArvoresDaChuva } from './arvores.js';
+import { chovendo, comecarChuva } from './chuva.js';
+import { TOM, luzDivina, textoFlutuante } from './efeitos.js';
+import { estruturaDoTipo } from './estruturas.js';
+import { chegadaDaEsposa } from './familia.js';
+import { gastarRecursos, temRecursos } from './inventario.js';
 import { mundo } from './mundo.js';
+import { atualizarInventario, fecharPainel } from './ui.js';
 
-// Pedidos que podem ser feitos aos deuses no Totem da Vida
+// ===================== Pedidos do Totem da Vida =====================
+// realizarPedido confere e cobra; cada pedido só faz o efeito (realizar recebe o totem).
+function mandarChuva(totem) {
+  comecarChuva();
+  brotarArvoresDaChuva();
+  luzDivina(totem.x, totem.y);
+  textoFlutuante(totem.x, totem.y - 90, 'Os deuses mandaram chuva! 🌧️', TOM.chuva);
+}
+
 export const PEDIDOS = {
   esposa: {
     nome: 'Uma esposa',
@@ -11,7 +24,7 @@ export const PEDIDOS = {
     custo: { madeira: 40, sementes: 4 },
     disponivel: () => !mundo.esposa,
     motivo: 'Você já tem uma esposa',
-    realizar: pedirEsposa,
+    realizar: chegadaDaEsposa,
   },
   animal: {
     nome: 'Um animal',
@@ -19,7 +32,7 @@ export const PEDIDOS = {
     custo: { madeira: 30, sementes: 2 },
     disponivel: () => especiesIncompletas().length > 0,
     motivo: 'Todos os casais já estão completos',
-    realizar: pedirAnimal,
+    realizar: enviarAnimal,
   },
   chuva: {
     nome: 'Chuva',
@@ -27,6 +40,20 @@ export const PEDIDOS = {
     custo: { madeira: 20, sementes: 2 },
     disponivel: () => !chovendo(),
     motivo: 'Já está chovendo',
-    realizar: pedirChuva,
+    realizar: mandarChuva,
   },
 };
+
+export function podeRealizarPedido(id) {
+  const p = PEDIDOS[id];
+  return !!estruturaDoTipo('totem') && p.disponivel() && temRecursos(p.custo);
+}
+
+export function realizarPedido(id) {
+  if (!podeRealizarPedido(id)) return;
+  const p = PEDIDOS[id];
+  gastarRecursos(p.custo);
+  p.realizar(estruturaDoTipo('totem'));
+  atualizarInventario();
+  fecharPainel();
+}

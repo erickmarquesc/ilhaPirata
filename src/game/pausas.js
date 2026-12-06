@@ -1,4 +1,4 @@
-import { textoFlutuante } from './efeitos.js';
+import { TOM, textoFlutuante } from './efeitos.js';
 import { mundo, notificar } from './mundo.js';
 
 // ===================== Pausar a produção da família =====================
@@ -28,6 +28,6 @@ export function alternarPausa(recurso) {
   const { jogador } = mundo;
   const feminino = !p.nome.startsWith('Corte');
   const estado = mundo.pausas[recurso] ? (feminino ? 'pausada' : 'pausado') : feminino ? 'retomada' : 'retomado';
-  textoFlutuante(jogador.x, jogador.y - 50, `${p.nome} ${estado} ${p.icone}`, mundo.pausas[recurso] ? '#ffd0a0' : '#c8f0b0');
+  textoFlutuante(jogador.x, jogador.y - 50, `${p.nome} ${estado} ${p.icone}`, mundo.pausas[recurso] ? TOM.alerta : TOM.bom);
   notificar();
 }

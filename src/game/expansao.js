@@ -1,5 +1,5 @@
-import { ALCANCE_EXPANSAO, CUSTO_EXPANSAO, ILHA, LARGURA_EXPANSAO, MUNDO } from './config.js';
-import { textoFlutuante } from './efeitos.js';
+import { ALCANCE_EXPANSAO, CUSTO_EXPANSAO, ILHA, LARGURA_EXPANSAO, MUNDO, TEMPO_ATERRAR } from './config.js';
+import { TOM, textoFlutuante } from './efeitos.js';
 import { cardumeNoLugar } from './cardumes.js';
 import { dentroDaIlha, pontoTerraPerto, raioIlha } from './ilha.js';
 import { gastarRecursos, temRecursos } from './inventario.js';
@@ -34,14 +34,14 @@ export function tarefaAterrar(p) {
   return { tipo: 'aterrar', ponto: { x: p.x, y: p.y }, x: pos.x, y: pos.y, raio: 6 };
 }
 
-export function concluirAterro(t) {
+function concluirAterro(t) {
   const nova = expansaoPara(t.ponto);
   if (!temRecursos(CUSTO_EXPANSAO)) {
-    textoFlutuante(t.x, t.y - 20, 'Recursos insuficientes', '#ffb0a0');
+    textoFlutuante(t.x, t.y - 20, 'Recursos insuficientes', TOM.erro);
     return;
   }
   if (!nova) {
-    textoFlutuante(t.x, t.y - 20, 'Não dá para aterrar aqui', '#ffb0a0');
+    textoFlutuante(t.x, t.y - 20, 'Não dá para aterrar aqui', TOM.erro);
     return;
   }
   gastarRecursos(CUSTO_EXPANSAO);
@@ -49,5 +49,9 @@ export function concluirAterro(t) {
   // as faixas do mar avançaram junto com a costa: cardumes que ficaram fora da faixa deles somem
   // (outros aparecem com o tempo)
   mundo.cardumes = mundo.cardumes.filter(cardumeNoLugar);
-  textoFlutuante(t.ponto.x, t.ponto.y - 10, 'Terra nova! 🏝️', '#f5e6a0');
+  textoFlutuante(t.ponto.x, t.ponto.y - 10, 'Terra nova! 🏝️', TOM.trigo);
 }
+
+export const TAREFAS_DA_EXPANSAO = {
+  aterrar: { rotulo: 'Aterrando', duracao: () => TEMPO_ATERRAR, concluir: (a, t) => concluirAterro(t) },
+};

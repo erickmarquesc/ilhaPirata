@@ -7,7 +7,7 @@ import { PEDACOS_POR_PRATO } from '../../game/config.js';
 import { PRATOS } from '../../game/fogueira.js';
 import { filhosParaNivel, filhosQuePodemAjudar, nivelAlvoDaObra } from '../../game/estruturas.js';
 import { mundo } from '../../game/mundo.js';
-import { ajudantesTrabalhando, precisaAjuda } from '../../game/tarefas.js';
+import { ajudantesTrabalhando, precisaAjuda } from '../../game/obras.js';
 import { escalaDoMonte } from './Montes.jsx';
 
 // Desenha num canvas 2D por cima da cena: rótulos, barras de progresso e textos flutuantes.
