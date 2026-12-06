@@ -5,8 +5,7 @@ import { useMundo } from '../hooks/useMundo.js';
 import { FamiliaDoJogo } from './ArvoreFamilia.jsx';
 import CartasConstrucao from './CartasConstrucao.jsx';
 import Inventario from './Inventario.jsx';
-import Custo from './ui/Custo.jsx';
-import Flamula from './ui/Flamula.jsx';
+import { Custo, Flamula } from './ui/index.js';
 
 // Coluna à esquerda: recursos em cima, família no meio, construções embaixo.
 //

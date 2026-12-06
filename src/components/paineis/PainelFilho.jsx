@@ -2,7 +2,7 @@ import { FASES } from '../../game/config.js';
 import { estruturaDoTipo } from '../../game/estruturas.js';
 import { PAUSAVEIS } from '../../game/pausas.js';
 import { useMundo } from '../../hooks/useMundo.js';
-import Painel from '../ui/Painel.jsx';
+import { Painel } from '../ui/index.js';
 
 export default function PainelFilho({ alvo: filho }) {
   const { pausas } = useMundo();

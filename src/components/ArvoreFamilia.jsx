@@ -4,7 +4,7 @@ import { atividadeDe } from '../game/familia.js';
 import { recursoPreferido } from '../game/montes.js';
 import { abrirPainel } from '../game/ui.js';
 import { useMundo } from '../hooks/useMundo.js';
-import Moldura from './ui/Moldura.jsx';
+import { Moldura } from './ui/index.js';
 
 // Árvore genealógica numa moldura de madeira e ouro (como Recursos e Construções):
 // o casal em cima e os filhos pendurados numa corda dourada, em ordem de nascimento.

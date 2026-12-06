@@ -6,8 +6,7 @@ import { podePagarObra } from '../game/inventario.js';
 import { alternarCartas, definirModo } from '../game/ui.js';
 import { useMundo } from '../hooks/useMundo.js';
 import { useMiniatura } from './cena/Miniaturas.jsx';
-import ListaCusto from './ui/ListaCusto.jsx';
-import Moldura from './ui/Moldura.jsx';
+import { ListaCusto, Moldura } from './ui/index.js';
 
 // Cartas de construção numa moldura de madeira e ouro (canto inferior esquerdo).
 // Ordem da carta: ilustração (o próprio modelo 3D), nome, status e a lista de custos.

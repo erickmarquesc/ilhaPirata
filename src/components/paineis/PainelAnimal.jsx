@@ -2,8 +2,7 @@ import { TEMPO_CRESCER_ANIMAL, TEMPO_CRIA_ANIMAL } from '../../game/config.js';
 import { animalAdulto, cacar, cacavel, casal, iconeAnimal, nomeAnimal, qtdEspecie } from '../../game/animais.js';
 import { abrigoDe, carneDe, limiteEspecie } from '../../game/estruturas.js';
 import { useMundo } from '../../hooks/useMundo.js';
-import Botao from '../ui/Botao.jsx';
-import Painel from '../ui/Painel.jsx';
+import { Botao, Painel } from '../ui/index.js';
 
 function InfoReprodutor({ animal }) {
   const c = casal(animal.especie);

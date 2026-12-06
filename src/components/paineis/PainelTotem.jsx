@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { ICONES, TAXA_TROCA } from '../../game/config.js';
+import { ICONES, NOMES_RECURSOS, TAXA_TROCA } from '../../game/config.js';
 import { LOTES_TROCA, RECURSOS_TROCA, podeTrocar, recebidoNaTroca, trocarComDeuses } from '../../game/oferenda.js';
 import { PEDIDOS, podeRealizarPedido, realizarPedido } from '../../game/pedidos.js';
 import { fecharPainel } from '../../game/ui.js';
 import { useMundo } from '../../hooks/useMundo.js';
-import ListaCusto, { NOMES } from '../ui/ListaCusto.jsx';
-import Moldura from '../ui/Moldura.jsx';
+import { ListaCusto, Moldura } from '../ui/index.js';
 
 // Totem da Vida numa moldura de madeira e ouro (como a Família e as Construções):
 // os pedidos aos deuses em cartas e a troca de um recurso por outro em medalhões.
@@ -129,7 +128,7 @@ function EscolhaRecurso({ rotulo, valor, onEscolher }) {
               key={r}
               type="button"
               aria-pressed={escolhido}
-              title={NOMES[r]}
+              title={NOMES_RECURSOS[r]}
               onClick={() => onEscolher(r)}
               className={[
                 'medalhao flex w-[34px] cursor-pointer flex-col items-center rounded-lg pt-0.5 text-white transition',

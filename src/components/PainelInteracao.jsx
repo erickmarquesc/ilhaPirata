@@ -9,7 +9,7 @@ import PainelFilho from './paineis/PainelFilho.jsx';
 import PainelJangada from './paineis/PainelJangada.jsx';
 import PainelMonte from './paineis/PainelMonte.jsx';
 import PainelTotem from './paineis/PainelTotem.jsx';
-import Painel from './ui/Painel.jsx';
+import { Painel } from './ui/index.js';
 
 // Qual conteúdo mostrar para cada tipo de painel (mundo.ui.painel.tipo)
 const PAINEIS = {

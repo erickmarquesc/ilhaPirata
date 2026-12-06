@@ -3,7 +3,7 @@ import { useMundo } from '../hooks/useMundo.js';
 import { usePiscar } from '../hooks/usePiscar.js';
 import { capacidadeDoEstoque, totalNoEstoque } from '../game/inventario.js';
 import { PAUSAVEIS, alternarPausa } from '../game/pausas.js';
-import Moldura from './ui/Moldura.jsx';
+import { Moldura } from './ui/index.js';
 
 // Recursos em medalhões dentro de uma moldura de madeira e ouro.
 // O rodapé (ferramentas) fica pendurado embaixo da moldura, como flâmulas.

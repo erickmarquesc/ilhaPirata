@@ -1,7 +1,7 @@
 import { SEMENTES_TRIGO_POR_COLHEITA, TRIGO_POR_COLHEITA } from '../../game/config.js';
 import { contarCanteiros } from '../../game/trigo.js';
 import { useMundo } from '../../hooks/useMundo.js';
-import Painel from '../ui/Painel.jsx';
+import { Painel } from '../ui/index.js';
 
 export default function PainelCampo({ alvo: campo }) {
   const { inventario } = useMundo();
