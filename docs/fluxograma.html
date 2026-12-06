@@ -153,7 +153,7 @@
   <div class="fluxo">
     <div class="no azul"><b>🧒 Filhos crescem</b><small>sobem de fase a cada irmão que nasce</small></div>
     <div class="seta">→</div>
-    <div class="no verde"><b>🤖 Trabalho automático</b><small>cortar, plantar, caçar, coletar barro/pedra, cuidar do trigo, pescar</small></div>
+    <div class="no verde"><b>🤖 Trabalho automático</b><small>cortar, plantar, caçar, coletar barro/pedra, cuidar do trigo, pescar, minerar obsidiana</small></div>
     <div class="seta">→</div>
     <div class="no"><b>📦 Recursos</b><small>limitados pelo estoque (350 + 150 por nível do moinho)</small></div>
     <div class="seta">→</div>
@@ -177,6 +177,7 @@
       <tr><td>🌾 Sementes de trigo</td><td><b>1</b> ao construir o campo · <b>2</b> por canteiro colhido.</td><td>Plantar trigo (1 por canteiro)</td></tr>
       <tr><td>🧱 Tijolo</td><td>Monte de barro: <b>1</b> por coleta (2 s), só filho adulto.</td><td>Cabana 2–5 · moinho 2–5 · jangada 2–5 · abrigos nível 5</td></tr>
       <tr><td>🪨 Pedra</td><td>Monte de pedra: <b>1</b> por coleta (2 s), só filho adulto.</td><td>Cabana 3–5 · moinho · jangada 2–5 · abrigos 2–5</td></tr>
+      <tr><td>🌑 Obsidiana</td><td>Monte de obsidiana, só na Ilha do Fogo: <b>1</b> por coleta (2 s). Dois filhos adultos vão de jangada (nível 2+) e coletam até 15 cada; o Jones também pode levar um filho até lá.</td><td>Jangada 4–5 (+40, +80) · moinho 4–5 (+30, +60) · abrigos nível 5 (+20) · ⛏️ ferramentas no totem (100)</td></tr>
     </tbody>
   </table>
   </div>
@@ -264,7 +265,7 @@
 
   <!-- ===================================================== -->
   <h3>⏸ Pausar a produção da família</h3>
-  <p class="nota">Tocar no medalhão de 🍖 carne, 🐟 peixe, 🪵 madeira, 🪨 pedra, 🧱 tijolo ou 🌾 trigo pausa a produção automática da família daquele recurso (o medalhão fica apagado com ⏸ e “Pausado”); tocar de novo retoma. Carne: ninguém caça. Peixe: não saem viagens de jangada, e a viagem em andamento volta. Madeira: ninguém corta árvores, mas a família continua plantando. Pedra / tijolo: o monte é ignorado (o filho vai para o outro, se estiver livre). Trigo: as crianças não colhem nem plantam. Quem está trabalhando termina a unidade atual. Quem fica sem nada para fazer aparece como “Descansando”. Jones continua podendo produzir tudo, e obras, cabana e pedidos de comida não mudam.</p>
+  <p class="nota">Tocar no medalhão de 🍖 carne, 🐟 peixe, 🪵 madeira, 🪨 pedra, 🧱 tijolo ou 🌾 trigo pausa a produção automática da família daquele recurso (o medalhão fica apagado com ⏸ e “Pausado”); tocar de novo retoma. Carne: ninguém caça. Peixe: não saem viagens de jangada, e a viagem em andamento volta. Madeira: ninguém corta árvores, mas a família continua plantando. Pedra / tijolo: o monte é ignorado (o filho vai para o outro, se estiver livre). 🌑 Obsidiana: ninguém sai em expedição de mineração, e a que está no vulcão volta. Trigo: as crianças não colhem nem plantam. Quem está trabalhando termina a unidade atual. Quem fica sem nada para fazer aparece como “Descansando”. Jones continua podendo produzir tudo, e obras, cabana e pedidos de comida não mudam.</p>
 
   <h2 id="personagens">4. Personagens</h2>
   <div class="grade">
@@ -320,7 +321,7 @@
       <div class="meta">Velocidade 160 · ajuda em todas as obras · tripulação da jangada</div>
       <ol>
         <li><b>Obrigação:</b> coletar num monte livre (1 filho por monte). O 1º adulto prefere 🪨 pedra, o 2º prefere 🧱 barro; do 3º em diante, o monte livre mais perto</li>
-        <li>Com outro adulto livre: viagem de pesca na jangada</li>
+        <li>Com outro adulto livre: viagem de pesca ou de mineração na jangada (alternam, a primeira é pesca)</li>
         <li>Caça o animal adulto mais perto</li>
         <li>Depois de cortar, planta · corta árvores</li>
         <li>Passeia</li>
@@ -387,7 +388,7 @@
   <p>Nível máximo de todas = nível máximo do Totem da Vida (<b>5</b>). Para evoluir qualquer outra ao nível N, o totem precisa estar no nível N.</p>
 
   <h3>🗿 Totem da Vida</h3>
-  <p class="nota">Obra de 8 s em todos os níveis. Pedidos: 💍 esposa (40 🪵 + 4 🌱) · 🐾 animal (30 🪵 + 2 🌱) · 🌧️ chuva (20 🪵 + 2 🌱: chove por 60 s e mudas de árvore e trigo crescem 3× mais rápido; não dá para pedir de novo enquanto chove). Na chuva ninguém da família trabalha: todos param e vão para a cabana (sem cabana, esperam parados), a jangada dos filhos volta, ninguém ajuda em obras nem pede comida. Só o Jones continua. Ao começar a chover brotam <b>5 mudas de árvore da chuva</b> em lugares sorteados da grama: tronco claro e copa redonda turquesa; levam o dobro do tempo para crescer (120 s) e para serrar (10 s) e dão o dobro: 40 🪵 + 4 🌱. Também é onde se faz a 🔄 troca com os deuses (ver Fogueira).</p>
+  <p class="nota">Obra de 8 s em todos os níveis. Pedidos: 💍 esposa (40 🪵 + 4 🌱) · 🐾 animal (30 🪵 + 2 🌱) · ⛏️ ferramentas (100 🌑, uma vez só: serrar e coletar ficam 25% mais rápidos) · 🌧️ chuva (20 🪵 + 2 🌱: chove por 60 s e mudas de árvore e trigo crescem 3× mais rápido; não dá para pedir de novo enquanto chove). Na chuva ninguém da família trabalha: todos param e vão para a cabana (sem cabana, esperam parados), a jangada dos filhos volta, ninguém ajuda em obras nem pede comida. Só o Jones continua. Ao começar a chover brotam <b>5 mudas de árvore da chuva</b> em lugares sorteados da grama: tronco claro e copa redonda turquesa; levam o dobro do tempo para crescer (120 s) e para serrar (10 s) e dão o dobro: 40 🪵 + 4 🌱. Também é onde se faz a 🔄 troca com os deuses (ver Fogueira).</p>
   <div class="rolagem"><table>
     <thead><tr><th>Nível</th><th>Custo</th><th>Filhos</th><th>Visual</th></tr></thead>
     <tbody>
@@ -421,7 +422,7 @@
       <tr><td>2</td><td>190 🪵 · 20 🍖 · 5 🪨</td><td class="n">40 s</td><td>—</td><td class="n">15</td></tr>
       <tr><td>3</td><td>210 🪵 · 20 🍖 · 15 🪨</td><td class="n">60 s</td><td>—</td><td class="n">20</td></tr>
       <tr><td>4</td><td>250 🪵 · 30 🍖 · 25 🪨</td><td class="n">80 s</td><td>1 ajudando</td><td class="n">30</td></tr>
-      <tr><td>5</td><td>300 🪵 · 80 🍖 · 40 🪨 · 25 🧱</td><td class="n">100 s</td><td>2 ajudando</td><td class="n">50</td></tr>
+      <tr><td>5</td><td>300 🪵 · 80 🍖 · 40 🪨 · 25 🧱 · 20 🌑</td><td class="n">100 s</td><td>2 ajudando</td><td class="n">50</td></tr>
     </tbody>
   </table></div>
 
@@ -433,8 +434,8 @@
       <tr><td>1</td><td>200 🪵 · 40 🪨</td><td class="n">30 s</td><td>3 adultos</td><td class="n">500</td></tr>
       <tr><td>2</td><td>250 🪵 · 60 🪨 · 40 🧱</td><td class="n">45 s</td><td>3 adultos</td><td class="n">650</td></tr>
       <tr><td>3</td><td>300 🪵 · 90 🪨 · 70 🧱</td><td class="n">60 s</td><td>3 adultos</td><td class="n">800</td></tr>
-      <tr><td>4</td><td>350 🪵 · 120 🪨 · 100 🧱 · 30 🌾</td><td class="n">75 s</td><td>3 adultos</td><td class="n">950</td></tr>
-      <tr><td>5</td><td>400 🪵 · 150 🪨 · 130 🧱 · 60 🌾</td><td class="n">90 s</td><td>3 adultos</td><td class="n">1.100</td></tr>
+      <tr><td>4</td><td>350 🪵 · 120 🪨 · 100 🧱 · 30 🌾 · 30 🌑</td><td class="n">75 s</td><td>3 adultos</td><td class="n">950</td></tr>
+      <tr><td>5</td><td>400 🪵 · 150 🪨 · 130 🧱 · 60 🌾 · 60 🌑</td><td class="n">90 s</td><td>3 adultos</td><td class="n">1.100</td></tr>
     </tbody>
   </table></div>
 
@@ -477,8 +478,8 @@
       <tr><td>1</td><td>Jangada de troncos</td><td>600 🪵</td><td class="n">60 s</td><td>1 ajudando</td></tr>
       <tr><td>2</td><td>Jangada reforçada</td><td>400 🪵 · 40 🪨 · 40 🧱 · 30 🐟</td><td class="n">75 s</td><td>1 ajudando</td></tr>
       <tr><td>3</td><td>Bote</td><td>450 🪵 · 80 🪨 · 60 🧱 · 40 🍖</td><td class="n">90 s</td><td>1 ajudando</td></tr>
-      <tr><td>4</td><td>Chalupa</td><td>500 🪵 · 100 🪨 · 100 🧱 · 40 🌾</td><td class="n">105 s</td><td>2 ajudando</td></tr>
-      <tr><td>5</td><td>Barco pirata</td><td>600 🪵 · 120 🪨 · 150 🧱 · 60 🌾 · 50 🐟</td><td class="n">120 s</td><td>2 ajudando</td></tr>
+      <tr><td>4</td><td>Chalupa</td><td>500 🪵 · 100 🪨 · 100 🧱 · 40 🌾 · 40 🌑</td><td class="n">105 s</td><td>2 ajudando</td></tr>
+      <tr><td>5</td><td>Barco pirata</td><td>600 🪵 · 120 🪨 · 150 🧱 · 60 🌾 · 50 🐟 · 80 🌑</td><td class="n">120 s</td><td>2 ajudando</td></tr>
     </tbody>
   </table></div>
 
@@ -554,6 +555,26 @@
     <div class="no"><b>+2 🐟</b><small>cardume perde 1 de 5</small></div>
   </div>
   <p class="nota">Até 4 cardumes no mar e até 2 cardumes grandes no mar profundo (raio 3× maior, 15 pescas, +4 🐟 a cada 2 s; só jangada nível 4+). Um novo surge a cada 20 s (primeiro os do mar, depois os do profundo). Os cardumes nunca entram no raso: ficam a pelo menos 5 do fim do raso e do começo do mar profundo; os grandes ficam inteiros no profundo. Ao aterrar a ilha, os cardumes que ficarem fora da faixa deles somem. Viagem dos filhos: 3 pescas e voltam; esperam 30 s antes da próxima. Com a jangada abaixo do nível 4, os filhos ignoram os cardumes do profundo.</p>
+  <h3>Ilha do Fogo: obsidiana e o vulcão</h3>
+  <div class="fluxo">
+    <div class="no azul"><b>2 filhos adultos</b><small>jangada nível 2+</small></div>
+    <div class="seta" data-t="pela abertura das pedras">→</div>
+    <div class="no"><b>Desembarcam no Fogo</b><small>a jangada espera na praia</small></div>
+    <div class="seta" data-t="2 s cada">→</div>
+    <div class="no"><b>+1 🌑</b><small>até 15 cada</small></div>
+    <div class="seta">→</div>
+    <div class="no azul"><b>Voltam para casa</b><small>descansam 30 s</small></div>
+  </div>
+  <div class="fluxo">
+    <div class="no"><b>Calmo</b><small>4 a 6 min (sorteado)</small></div>
+    <div class="seta">→</div>
+    <div class="no vermelho"><b>💨 Fumegando</b><small>20 s de aviso</small></div>
+    <div class="seta">→</div>
+    <div class="no vermelho"><b>🌋 Erupção</b><small>30 s, ninguém na ilha</small></div>
+    <div class="seta" data-t="fim">→</div>
+    <div class="no verde"><b>Monte de obsidiana cheio</b><small>200</small></div>
+  </div>
+  <p class="nota">O monte de obsidiana (200) fica ao pé do vulcão e <b>não recarrega sozinho</b>: só a erupção traz obsidiana nova. Dois filhos coletam nele ao mesmo tempo. Pescar ou minerar: quando as duas viagens dão, os filhos <b>alternam</b>, e a primeira é sempre pesca; se a da vez não dá (vulcão acordado, monte vazio, obsidiana pausada, sem cardume, estoque cheio), fazem a outra. A expedição volta quando cada um coletou 15, o monte acabou, o estoque encheu, a obsidiana foi pausada, começou a chover ou o vulcão começou a fumegar. Na erupção o Jones e o filho que estiverem no Fogo correm para a jangada, e ninguém desembarca lá até ela acabar. Sem dano: ninguém se machuca e nada se perde. O cone do vulcão bloqueia a passagem.</p>
   <h3>Trigo</h3>
   <p>Campo com 16 canteiros. Plantar gasta 1 semente de trigo (1,5 s), amadurece em 45 s, colher (2 s) rende 5 🌾 + 2 sementes. Com o campo pronto, as crianças cuidam só dele.</p>
 

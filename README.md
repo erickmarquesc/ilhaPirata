@@ -35,8 +35,11 @@ src/
 │   ├── agentes.js        # base dos personagens: posição, destino, tarefa e ação
 │   ├── familia.js        # esposa, filhos e a IA da família
 │   ├── cabana.js         # dentro da cabana: namorar e cuidar do bebê
-│   ├── montes.js         # montes de barro e pedra (500 unidades, recarga em 60 s)
+│   ├── montes.js         # montes de barro e pedra (500 unidades, recarga em 60 s) e de obsidiana (só a erupção recarrega)
 │   ├── jangada.js        # embarque, pesca, empurrar para a água, rumo do barco (rumoVisual) e limite do mar profundo
+│   ├── viagens.js        # viagens dos filhos adultos na jangada: pesca e mineração de obsidiana (alternam)
+│   ├── vulcao.js         # relógio do vulcão da Ilha do Fogo (calmo → fumegando → erupção)
+│   ├── erupcao.js        # o que a erupção faz: tira o Jones do Fogo e enche o monte de obsidiana
 │   ├── cardumes.js       # cardumes do mar e cardumes grandes do mar profundo
 │   ├── arvores.js        # pinheiros e árvores da chuva (2× tempo e 2× recursos)
 │   ├── animais.js, trigo.js
