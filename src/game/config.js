@@ -1,6 +1,6 @@
 // ===================== Configuração =====================
-export const MUNDO = { w: 1600, h: 1600 };
-export const ILHA = { x: 800, y: 800, raio: 330 };
+export const MUNDO = { w: 3600, h: 3600 };
+export const ILHA = { x: 1800, y: 1800, raio: 330 }; // a ilha principal, no centro do mapa
 // Contorno da costa: ondas somadas ao raio (freq. em voltas, amp. em fração do raio)
 export const ONDAS_ILHA = [
   { freq: 3, amp: 0.08, fase: 0.7 },
@@ -157,6 +157,22 @@ export const DICAS = {
   navegandoPirata:
     'Navegando: toque no mar para ir até lá. Espaço dispara os canhões. Pare em cima de um cardume para pescar. Perto da praia, E desembarca.',
 };
+
+// Arquipélago (plano 12): ilhas em volta da principal, só de barco.
+// O ângulo de cada uma é sorteado com a semente; a distância (do centro da principal) é fixa,
+// para que a progressão seja sempre a mesma. A Concha fica do lado oposto ao Fogo, ± oposta.
+//   arvores: quantas nascem | margem: distância mínima da costa | centro: livre em volta do meio
+//   cardumes: os cardumes do mar também nascem em volta dela (só nas que se alcançam sem o mar profundo)
+export const ILHAS = {
+  fogo: { distancia: 700, raio: 85, arvores: 3, margem: 28, centro: 30, cardumes: true },
+  concha: { distancia: 1300, raio: 110, arvores: 6, margem: 30, centro: 20, oposta: Math.PI / 3 },
+};
+// Anel de pedras grandes no raso em volta da Ilha do Fogo, com uma só abertura (virada para a
+// principal, com um desvio sorteado). Barra a jangada e o aterro.
+//   fora: distância da costa média ao anel | largura: meia abertura (rad) | desvio: até quanto a abertura gira
+export const PEDRAS_DO_FOGO = { fora: 70, espessura: 12, largura: 0.42, desvio: 0.5 };
+// Nomes que aparecem no jogo (os ids do código continuam descritivos)
+export const NOMES_ILHAS = { fogo: 'Ilha do Fogo', concha: 'Ilha da Concha' };
 
 // Nomes da família
 export const NOME_PAI = 'Jones';

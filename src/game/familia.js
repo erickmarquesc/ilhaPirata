@@ -117,7 +117,7 @@ function arvoreMaisProxima(a) {
   let melhor = null,
     dist = Infinity;
   for (const t of mundo.arvores) {
-    if (!adulta(t) || ocupadaPorOutro(a, t)) continue;
+    if (t.ilha !== a.ilha || !adulta(t) || ocupadaPorOutro(a, t)) continue;
     const d = Math.hypot(t.x - a.x, t.y - a.y);
     if (d < dist) {
       dist = d;
@@ -157,7 +157,7 @@ function presaMaisProxima(a) {
   let melhor = null,
     dist = Infinity;
   for (const an of mundo.animais) {
-    if (!cacavel(an)) continue;
+    if (an.ilha !== a.ilha || !cacavel(an)) continue;
     if (mundo.agentes.some(o => o !== a && o.tarefa && o.tarefa.alvo === an)) continue;
     const d = Math.hypot(an.x - a.x, an.y - a.y);
     if (d < dist) {

@@ -1,33 +1,52 @@
-import { ALCANCE_EXPANSAO, CUSTO_EXPANSAO, LARGURA_EXPANSAO, MUNDO, TEMPO_ATERRAR } from './config.js';
+import { ALCANCE_EXPANSAO, ANEL_AREIA, CUSTO_EXPANSAO, LARGURA_EXPANSAO, MUNDO, TEMPO_ATERRAR } from './config.js';
 import { TOM, textoFlutuante } from './efeitos.js';
 import { cardumeNoLugar } from './cardumes.js';
-import { dentroDaIlha, ilhaPrincipal, pontoTerraPerto, raioIlha } from './ilha.js';
+import { dentroDaIlha, dentroDasPedras, ilhaPrincipal, pontoNaCosta, pontoTerraPerto, raioIlha } from './ilha.js';
 import { gastarRecursos, temRecursos } from './inventario.js';
 import { mundo } from './mundo.js';
 
 // ===================== Expansão da ilha =====================
-// Tocar no mar perto da costa aterra um pedaço de terra ali.
-// Devolve a expansão que seria feita no ponto p, ou null se não der.
-// Só a ilha principal recebe aterros.
-export function expansaoPara(p) {
+// Tocar no mar perto da costa aterra um pedaço de terra ali. Só a ilha principal recebe aterros.
+const FORA_DO_ALCANCE = 'Toque no mar, perto da praia';
+const NAS_PEDRAS = 'Pedras grandes demais para aterrar aqui';
+
+// A costa nova (só o trecho que a lombada muda) encosta no anel de pedras de alguma ilha?
+function bateNasPedras(ilha, nova) {
+  const abertura = nova.larg * 3;
+  for (let i = 0; i <= 24; i++) {
+    const p = pontoNaCosta(ilha, nova.ang - abertura + (2 * abertura * i) / 24, 0, [nova]);
+    if (dentroDasPedras(p.x, p.y, ANEL_AREIA)) return true;
+  }
+  return false;
+}
+// A expansão que seria feita no ponto p ({ nova }), ou por que não dá ({ motivo })
+function aterroEm(p) {
   const ilha = ilhaPrincipal();
   const dx = p.x - ilha.x,
     dy = p.y - ilha.y;
   const ang = Math.atan2(dy, dx),
     dist = Math.hypot(dx, dy);
   const costa = raioIlha(ang);
-  if (dist <= costa || dist - costa > ALCANCE_EXPANSAO) return null; // já é terra ou longe demais
+  if (dist <= costa || dist - costa > ALCANCE_EXPANSAO) return { motivo: FORA_DO_ALCANCE }; // já é terra ou longe demais
   const nova = { ang, alt: dist - costa + 30, larg: LARGURA_EXPANSAO };
   // a costa nova não pode sair do mapa
   const r = raioIlha(ang, [nova]);
   const px = ilha.x + Math.cos(ang) * r,
     py = ilha.y + Math.sin(ang) * r;
-  if (px < 30 || py < 30 || px > MUNDO.w - 30 || py > MUNDO.h - 30) return null;
+  if (px < 30 || py < 30 || px > MUNDO.w - 30 || py > MUNDO.h - 30) return { motivo: FORA_DO_ALCANCE };
+  // nem encostar nas pedras do vulcão (lá só se chega de jangada)
+  if (bateNasPedras(ilha, nova)) return { motivo: NAS_PEDRAS };
   // não pode enterrar a jangada que está no mar
   for (const s of mundo.estruturas) {
-    if (!s.area && !dentroDaIlha(s.x, s.y) && dentroDaIlha(s.x, s.y, -s.raio, [nova])) return null;
+    if (!s.area && !dentroDaIlha(s.x, s.y) && dentroDaIlha(s.x, s.y, -s.raio, [nova])) return { motivo: FORA_DO_ALCANCE };
   }
-  return nova;
+  return { nova };
+}
+export function expansaoPara(p) {
+  return aterroEm(p).nova ?? null;
+}
+export function motivoNaoAterrar(p) {
+  return aterroEm(p).motivo ?? null;
 }
 
 // Onde o jogador fica trabalhando: na praia, de frente para o ponto
@@ -43,7 +62,7 @@ function concluirAterro(t) {
     return;
   }
   if (!nova) {
-    textoFlutuante(t.x, t.y - 20, 'Não dá para aterrar aqui', TOM.erro);
+    textoFlutuante(t.x, t.y - 20, motivoNaoAterrar(t.ponto) === NAS_PEDRAS ? NAS_PEDRAS : 'Não dá para aterrar aqui', TOM.erro);
     return;
   }
   gastarRecursos(CUSTO_EXPANSAO);

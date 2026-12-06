@@ -1,6 +1,6 @@
 import { CONSTRUCOES } from './construcoes.js';
 import { DISTANCIA_MIN_ARVORES, DISTANCIA_MIN_CONSTRUCAO, DISTANCIA_MIN_PLANTIO, FATOR_MIOLO, FATOR_PE } from './config.js';
-import { anguloDe, dentroDaIlha, dentroDe, ilhaPrincipal, naGrama, pontoNaCosta } from './ilha.js';
+import { anguloDe, dentroDaIlha, dentroDe, ilhaEm, ilhaPrincipal, naGrama, pontoNaCosta } from './ilha.js';
 import { mundo } from './mundo.js';
 
 // ===================== Regras de espaço =====================
@@ -45,7 +45,13 @@ export function saidaDaBorda(x, y, raio) {
 // Devolve por que não dá para plantar no ponto, ou null se pode.
 // O jogador e a família não impedem: quem estiver em cima da muda sai andando.
 const RAIO_MUDA = 10;
+// Fora da principal (nas ilhas do arquipélago) não se planta nem se constrói
+export function emOutraIlha(p) {
+  const ilha = ilhaEm(p.x, p.y);
+  return !!ilha && ilha !== ilhaPrincipal();
+}
 export function motivoNaoPlantar(p) {
+  if (emOutraIlha(p)) return 'Só dá para plantar na ilha principal';
   if (!naGrama(p.x, p.y)) return 'Só dá para plantar na grama';
   if (mundo.arvores.some(t => Math.hypot(t.x - p.x, t.y - p.y) < DISTANCIA_MIN_ARVORES)) return 'Muito perto de outra árvore';
   const muda = { x: p.x, y: p.y, r: RAIO_MUDA };

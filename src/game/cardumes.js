@@ -4,13 +4,14 @@ import {
   FIM_DO_MAR,
   FIM_DO_RASO,
   FOLGA_CARDUME_RASO,
+  ILHAS,
   MUNDO,
   PESCA_NO_MAR,
   PESCA_NO_PROFUNDO,
   TEMPO_NOVO_CARDUME,
 } from './config.js';
 import { entre, sortear } from './aleatorio.js';
-import { dentroDaIlha, ilhaPrincipal, raioIlha } from './ilha.js';
+import { dentroDe, nasPedras, raioDe } from './ilha.js';
 import { mundo } from './mundo.js';
 
 // ===================== Cardumes =====================
@@ -22,19 +23,21 @@ export function pescaDe(c) {
 
 // O cardume inteiro (peixes e o anel, que pulsa até 4% maior) fica na faixa dele, a pelo menos
 // FOLGA_CARDUME_RASO das bordas (raso e mar profundo; o do profundo, só da borda do mar), e dentro do mapa.
+// Vale para o mar de todas as ilhas, e nenhum cardume fica em cima das pedras.
 // Testa o centro e 24 pontos da borda, porque a costa é ondulada.
+const algumaIlha = (x, y, margem) => mundo.ilhas.some(i => dentroDe(i, x, y, margem));
 export function cabeNaFaixa(x, y, raio, profundo) {
   const r = raio * 1.05;
   if (x < r || y < r || x > MUNDO.w - r || y > MUNDO.h - r) return false;
   const dentro = -((profundo ? FIM_DO_MAR : FIM_DO_RASO) + FOLGA_CARDUME_RASO); // não pode encostar daqui para dentro
   const fora = profundo ? null : -(FIM_DO_MAR - FOLGA_CARDUME_RASO); // nem passar daqui para fora
-  if (dentroDaIlha(x, y, dentro - r)) return false;
+  if (algumaIlha(x, y, dentro - r) || nasPedras(x, y, r)) return false;
   for (let i = 0; i < 24; i++) {
     const a = (i / 24) * Math.PI * 2,
       bx = x + Math.cos(a) * r,
       by = y + Math.sin(a) * r;
-    if (dentroDaIlha(bx, by, dentro)) return false;
-    if (fora !== null && !dentroDaIlha(bx, by, fora)) return false;
+    if (algumaIlha(bx, by, dentro)) return false;
+    if (fora !== null && !algumaIlha(bx, by, fora)) return false;
   }
   return true;
 }
@@ -42,14 +45,25 @@ export function cardumeNoLugar(c) {
   return cabeNaFaixa(c.x, c.y, c.raio, c.profundo);
 }
 
+// Os cardumes do mar nascem em volta da principal e das ilhas que se alcançam sem passar pelo
+// mar profundo (ILHAS[id].cardumes), mais nas maiores
+function ilhaDoCardume() {
+  const ilhas = mundo.ilhas.filter(i => i.tipo === 'principal' || ILHAS[i.tipo]?.cardumes);
+  let sorteio = sortear() * ilhas.reduce((soma, i) => soma + i.raio, 0);
+  for (const i of ilhas) {
+    sorteio -= i.raio;
+    if (sorteio < 0) return i;
+  }
+  return ilhas[0];
+}
 function lugarNoMar(raio) {
+  const ilha = ilhaDoCardume();
   const ang = sortear() * Math.PI * 2;
   const folga = FOLGA_CARDUME_RASO + raio * 1.05;
-  const min = raioIlha(ang) + FIM_DO_RASO + folga,
-    max = raioIlha(ang) + FIM_DO_MAR - folga;
+  const min = raioDe(ilha, ang) + FIM_DO_RASO + folga,
+    max = raioDe(ilha, ang) + FIM_DO_MAR - folga;
   const d = entre(min, max);
-  const { x, y } = ilhaPrincipal();
-  return { x: x + Math.cos(ang) * d, y: y + Math.sin(ang) * d };
+  return { x: ilha.x + Math.cos(ang) * d, y: ilha.y + Math.sin(ang) * d };
 }
 // O mar profundo vai até a borda do mapa: sorteia qualquer ponto e confere
 function lugarNoProfundo(raio) {

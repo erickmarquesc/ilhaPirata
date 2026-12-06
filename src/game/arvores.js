@@ -18,8 +18,9 @@ import { mundo } from './mundo.js';
 
 // ===================== Árvores =====================
 // tipo: 'pinheiro' (comum) ou 'chuva' (nasce quando chove; vale FATOR_ARVORE_CHUVA vezes mais)
-export function novaArvore(x, y, adulta, tipo = 'pinheiro') {
-  const t = { x, y, tipo, raio: entre(14, 20), idade: 0 };
+// ilha: id da ilha onde nasce (plantar e a chuva só acontecem na principal)
+export function novaArvore(x, y, adulta, tipo = 'pinheiro', ilha = ilhaPrincipal().id) {
+  const t = { x, y, tipo, ilha, raio: entre(14, 20), idade: 0 };
   if (adulta) t.idade = tempoCrescer(t);
   return t;
 }
@@ -43,20 +44,24 @@ export function crescimento(t) {
   return Math.min(t.idade / tempoCrescer(t), 1);
 }
 
-// Planta árvores sorteadas na ilha até o mundo ter "qtd" árvores
-export function gerarArvores(qtd, ilha = ilhaPrincipal()) {
+// Pinheiros adultos sorteados na ilha. margem: distância mínima da costa; centro: raio livre em
+// volta do meio da ilha; afastamento: entre duas árvores (na principal, mais espaçadas)
+const MARGENS_PRINCIPAL = { margem: 70, centro: 60, afastamento: 70 };
+export function gerarArvores(qtd, ilha = ilhaPrincipal(), { margem, centro, afastamento } = MARGENS_PRINCIPAL) {
   const { arvores } = mundo;
-  let tentativas = 0;
-  while (arvores.length < qtd && tentativas < 2000) {
+  let plantadas = 0,
+    tentativas = 0;
+  while (plantadas < qtd && tentativas < 2000) {
     tentativas++;
     const a = sortear() * Math.PI * 2,
       d = sortear() * ilha.raio * 0.75;
     const x = ilha.x + Math.cos(a) * d,
       y = ilha.y + Math.sin(a) * d;
-    if (!dentroDe(ilha, x, y, 70)) continue;
-    if (Math.hypot(x - ilha.x, y - ilha.y) < 60) continue;
-    if (arvores.some(t => Math.hypot(t.x - x, t.y - y) < 70)) continue;
-    arvores.push(novaArvore(x, y, true));
+    if (!dentroDe(ilha, x, y, margem)) continue;
+    if (Math.hypot(x - ilha.x, y - ilha.y) < centro) continue;
+    if (arvores.some(t => Math.hypot(t.x - x, t.y - y) < afastamento)) continue;
+    arvores.push(novaArvore(x, y, true, 'pinheiro', ilha.id));
+    plantadas++;
   }
 }
 

@@ -1,5 +1,14 @@
 import { dispararCanhoes } from '../../game/canhoes.js';
-import { adultosLivres, desembarcar, irEmbarcar, jangadaLivre, jangadaNaAgua, podeDesembarcar, prepararJangada } from '../../game/jangada.js';
+import {
+  adultosLivres,
+  desembarcar,
+  ilhaDaJangada,
+  irEmbarcar,
+  jangadaLivre,
+  jangadaNaAgua,
+  podeDesembarcar,
+  prepararJangada,
+} from '../../game/jangada.js';
 import { useMundo } from '../../hooks/useMundo.js';
 import { Botao, Painel } from '../ui/index.js';
 
@@ -52,7 +61,8 @@ function Conteudo({ jangada }) {
   if (jangada.reservadaPor === 'filhos') {
     return <Painel.Texto>Os filhos adultos estão usando a jangada para pescar.</Painel.Texto>;
   }
-  const temFilho = adultosLivres().length > 0;
+  if (jogador.ilha !== ilhaDaJangada(jangada).id) return <Painel.Texto>A jangada está em outra ilha.</Painel.Texto>;
+  const temFilho = adultosLivres(jangada).length > 0;
   return (
     <>
       <Painel.Texto>
