@@ -1,6 +1,6 @@
 # Plano 14 — Componentes compostos padronizados e barrel da `ui/`
 
-> **Status:** em andamento, no branch `componentes-compostos`. As regras que saem daqui ficam em [docs/padroes.md §6](../padroes.md#6-interface-componentes-compostos-e-a-pasta-ui).
+> **Status:** implementado em 2026-12-06, no branch `componentes-compostos`. O retrato do mundo não mudou em nenhum commit. As regras que saem daqui ficam em [docs/padroes.md §6](../padroes.md#6-interface-componentes-compostos-e-a-pasta-ui).
 
 ## Problema
 
@@ -108,3 +108,30 @@ Cada commit: `npm run lint`, `npm run format:check`, `npm test` (retrato igual) 
 - `npm run lint`: 0 erros. Um import direto de `../ui/Botao.jsx` fora da `ui/` dá erro, e um import do `./index.js` dentro da `ui/` também.
 - O retrato não muda. Os 440 testes passam.
 - O jogo abre no `npm run dev`. Painéis, Totem (pedidos, troca, fechar), cartas de construção, inventário (pausar produção, piscar) e árvore da família funcionam e têm a mesma aparência, salvo o brilho do `Lote` (decisão 5).
+
+## Como ficou
+
+| | Antes | Depois |
+|---|---|---|
+| Padrão escrito | uma linha no README | [padroes.md §6](../padroes.md#6-interface-componentes-compostos-e-a-pasta-ui): molde, 8 regras, barrel |
+| Imports da `ui/` fora da pasta | 23 linhas, uma por peça | 15 linhas, uma por arquivo, todas pelo `ui/index.js` (o ESLint barra o caminho direto) |
+| Compounds com Context que dá erro claro fora do pai | 0 de 4 | 5 de 5 (`Painel`, `Carta`, `Inventario`, `ArvoreFamilia`, `CartasConstrucao`) |
+| Encaixe por tipo (`filho.type === ...`) | 1 (`Inventario`) | 0 |
+| Flag no conteúdo para escolher a caixa | `PainelTotem.moldura` + `if` no `PainelInteracao` | `<Painel variante>` + tabelas `VARIANTES`/`POSICOES` |
+| Carta de madeira escrita à mão | 3 (construção, pedido, lote) | 1 (`ui/Carta`) + `Membro` da árvore, que fica (decisão 4) |
+| Medalhão "botão ou não" escrito à mão | 2 | 1 (`ui/Medalhao`) |
+| Avisos do ESLint | 25 | 24 (sumiu o do `NOMES`) |
+| Testes | 440 | 440, retrato igual |
+
+Commits:
+1. `b250844` Este plano e o §6 do padroes.md.
+2. `f87e2d5` Barrel da `ui/`, `NOMES_RECURSOS` no `config.js` e as duas regras `no-restricted-imports` (conferidas com um arquivo de teste errado de propósito em cada lado).
+3. `d726a98` Context começando em `null` com `usePai('Parte')` em todos, e `Inventario.Corpo`. O `Inventario` também deixou de chamar `useMundo()` duas vezes.
+4. `a176a28` `Painel` com variante `moldura` (`Titulo` → placa, `Fechar` → ✕, `Corpo` novo). A `Moldura` passou a repassar as props extras para a `<section>`.
+5. `3dd8169` `ui/Carta` (estados `apagada`, `pronta`, `disponivel`, `ativa`; partes `Fita` e `Nome`) e `ui/Medalhao` (parte `Icone`). A carta de construção virou `CartaDeConstrucao` por dentro, para não chocar com a `Carta` da `ui/`; a API de fora continua `CartasConstrucao.Carta`.
+
+Observações:
+- **O jogo foi aberto no navegador** (Chrome headless, `main` e branch lado a lado, com o mesmo roteiro): HUD vazio, HUD com recursos (cartas disponíveis com a fita), Totem aberto, clique no ✕ do Totem (fecha), clique no medalhão da Madeira (pausa a produção, com selo e aviso) e um painel na caixa escura (Monte) com o × funcionando. Nenhum erro no console. A aparência é a mesma; o brilho do `Lote` só aparece com a troca disponível.
+- **Achado, já existente no `main`:** no Totem, a terceira carta de pedido sai pela direita do painel (a fileira de cartas não cabe em 300px). Fica para um plano próprio de layout do Totem.
+- O `npm test` às vezes termina com "1 error" de `Timeout calling onTaskUpdate` do Vitest, mesmo com os 440 testes passando. Acontece também no `main`: é o worker do Vitest sem folga na máquina (WSL), não um teste.
+- Ficam para depois: os 24 avisos `react-refresh` e a moedinha de nível e os selos dourados (três tamanhos parecidos), que podem virar uma peça `Selo` se aparecerem num quarto lugar.

@@ -52,10 +52,11 @@ src/
 │   └── expansao.js       # aterrar o mar para aumentar a ilha
 ├── hooks/                # useMundo (store → React), useTeclado, usePiscar
 └── components/
-    ├── ui/               # Painel, Botao (compound components), Custo, ListaCusto,
-    │                     # Moldura (moldura de madeira), Flamula (botão bandeirinha)
+    ├── ui/               # peças reutilizáveis, importadas pelo barrel ui/index.js (docs/padroes.md §6):
+    │                     # Painel (escura/moldura), Moldura, Botao, Carta, Medalhao (compounds),
+    │                     # Custo, ListaCusto, Flamula (botão bandeirinha)
     ├── Hud.jsx           # <Hud> + .Topo / .Meio / .Base, HudPadrao (layout da esquerda)
-    ├── Inventario.jsx    # recursos em fichas: <Inventario> + .Grade / .Item / .Rodape
+    ├── Inventario.jsx    # recursos em medalhões: <Inventario> + .Corpo / .Grade / .Item / .Estoque / .Rodape
     ├── ArvoreFamilia.jsx # árvore genealógica: .Casal / .Coracao / .Filhos / .Membro
     ├── CartasConstrucao.jsx # cartas de construção que brilham quando dá para construir/evoluir
     ├── PainelInteracao.jsx  # escolhe o painel pelo tipo
