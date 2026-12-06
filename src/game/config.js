@@ -221,7 +221,37 @@ export const NOMES_FILHOS = ['Jack', 'Will', 'Salazar', 'Murtogg', 'Gibbs', 'Bar
 export function nomeDoFilho(n) {
   const nome = NOMES_FILHOS[(n - 1) % NOMES_FILHOS.length];
   const volta = Math.floor((n - 1) / NOMES_FILHOS.length);
-  return volta ? `${nome} ${'I'.repeat(volta + 1)}` : nome;
+  return volta ? `${nome} ${romano(volta + 1)}` : nome;
+}
+// Netos (plano 12, decisão 5): o nome do pai com "Neto" e, do segundo em diante, um número.
+// O 1º filho do Will é "Will Neto", o 2º "Will Neto II"; o pai com número fica com ele ("Jack II Neto").
+export function nomeDoNeto(nomeDoPai, n) {
+  return n > 1 ? `${nomeDoPai} Neto ${romano(n)}` : `${nomeDoPai} Neto`;
+}
+const ROMANOS = [
+  [1000, 'M'],
+  [900, 'CM'],
+  [500, 'D'],
+  [400, 'CD'],
+  [100, 'C'],
+  [90, 'XC'],
+  [50, 'L'],
+  [40, 'XL'],
+  [10, 'X'],
+  [9, 'IX'],
+  [5, 'V'],
+  [4, 'IV'],
+  [1, 'I'],
+];
+export function romano(n) {
+  let texto = '';
+  for (const [valor, letras] of ROMANOS) {
+    while (n >= valor) {
+      texto += letras;
+      n -= valor;
+    }
+  }
+  return texto;
 }
 
 export const FASES = {

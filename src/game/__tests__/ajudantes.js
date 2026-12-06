@@ -70,7 +70,15 @@ function novoFilho(tipo) {
   const totem = estruturaDoTipo('totem');
   const pos = lugarLivrePerto(totem.x, totem.y, 50);
   mundo.agentes.push(
-    novoAgente(tipo, pos.x, pos.y, { ...FASES[tipo], nome: 'Filho ' + mundo.contadorFilhos, ordem: mundo.contadorFilhos, espera: 1 }),
+    novoAgente(tipo, pos.x, pos.y, {
+      ...FASES[tipo],
+      nome: 'Filho ' + mundo.contadorFilhos,
+      ordem: mundo.contadorFilhos,
+      mae: mundo.esposa,
+      pai: mundo.jogador,
+      geracao: 1,
+      espera: 1,
+    }),
   );
 }
 export function povoarIlha(aleatorio) {

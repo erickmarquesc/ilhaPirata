@@ -26,7 +26,7 @@ export default function PainelEsposa() {
       <Painel.Texto>Filhos: {filhos}</Painel.Texto>
       {!cabanaDaFamilia() && <Painel.Texto>🛖 Construam a cabana para terem o primeiro filho.</Painel.Texto>}
       <Painel.Acoes>
-        <Botao cor="amor" disabled={!podeNamorar() || namorando || !!jogador.embarcado} onClick={namorar}>
+        <Botao cor="amor" disabled={!podeNamorar() || namorando || !!jogador.embarcado} onClick={() => namorar()}>
           💕 Namorar
           {!cabanaDaFamilia() && <Botao.Detalhe>Precisa da cabana</Botao.Detalhe>}
         </Botao>
