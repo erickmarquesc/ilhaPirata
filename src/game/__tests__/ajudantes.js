@@ -1,12 +1,13 @@
 import { expect } from 'vitest';
 import { criarGerador } from '../aleatorio.js';
-import { ILHA, MUNDO, NOME_MAE } from '../config.js';
+import { ILHA, MUNDO, NOME_MAE, RECUO_GRAMA } from '../config.js';
 import { construirEm } from '../obras.js';
 import { aterrarAteLigar } from '../expansao.js';
 import { novoAgente } from '../agentes.js';
 import { prepararJangada, tirarJangadaDoRumo } from '../jangada.js';
 import { CONSTRUCOES } from '../construcoes.js';
-import { lugarLivrePerto, podeConstruirEm } from '../espaco.js';
+import { especieDoLugar, lugarLivrePerto, podeConstruirEm } from '../espaco.js';
+import { motivoParaPlantar } from '../arvores.js';
 import { estruturaDoTipo } from '../estruturas.js';
 import { namorar } from '../familia.js';
 import { cozinhar, podeCozinhar } from '../fogueira.js';
@@ -17,7 +18,7 @@ import { PEDIDOS_DA_MOCA, entregarPedido, responderPedidoDeCasamento } from '../
 import { mundo } from '../mundo.js';
 import { oferecerEspeto, podeOferecer } from '../oferenda.js';
 import { PEDIDOS, realizarPedido } from '../pedidos.js';
-import { fecharConquista } from '../ui.js';
+import { definirModo, fecharConquista } from '../ui.js';
 
 // ===================== Ajudantes dos testes =====================
 // Quadro das simulações: 60 por segundo
@@ -139,6 +140,26 @@ export function jogadorAleatorio(aleatorio) {
       const ang = aleatorio() * Math.PI * 2,
         d = aleatorio() * raioIlha(ang);
       clicar({ x: ILHA.x + Math.cos(ang) * d, y: ILHA.y + Math.sin(ang) * d });
+    }
+  };
+}
+
+// O Jones planta um coqueiro na areia da principal de tempos em tempos, pela entrada do jogo
+// (o modo plantar e um toque), enquanto tiver cocos. Separado do jogadorAleatorio, que é o do
+// retrato e não pode mudar.
+const TENTATIVAS_NA_AREIA = 20;
+export function plantadorDeCoqueiros(aleatorio, intervalo) {
+  let proxima = intervalo;
+  return t => {
+    if (t < proxima || mundo.inventario.coco <= 0 || mundo.jogador.embarcado) return;
+    proxima = t + intervalo;
+    for (let i = 0; i < TENTATIVAS_NA_AREIA; i++) {
+      const p = pontoNaCosta(ilhaPrincipal(), aleatorio() * Math.PI * 2, RECUO_GRAMA / 2);
+      if (especieDoLugar(p) !== 'coqueiro' || motivoParaPlantar(p, 'coqueiro')) continue;
+      definirModo('plantar');
+      clicar(p);
+      definirModo(null);
+      return;
     }
   };
 }
