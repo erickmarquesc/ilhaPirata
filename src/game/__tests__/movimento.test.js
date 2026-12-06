@@ -5,8 +5,8 @@ import { novaArvore } from '../arvores.js';
 import { dentroDaIlha, raioIlha } from '../ilha.js';
 import { mover } from '../movimento.js';
 import { limparMundo, mundo } from '../mundo.js';
+import { rodarAte } from './ajudantes.js';
 
-const DT = 1 / 60;
 const { x: cx, y: cy } = ILHA;
 
 function arvore(x, y, raio = 20) {
@@ -24,12 +24,11 @@ function cercarDeArvores(x, y) {
 }
 // Anda em direção ao destino por até "segundos"; chama "cadaQuadro" depois de cada passo
 function andarAte(a, destino, segundos, cadaQuadro = () => {}) {
-  for (let t = 0; t < segundos; t += DT) {
-    if (Math.hypot(destino.x - a.x, destino.y - a.y) < 5) return true;
-    mover(a, destino.x - a.x, destino.y - a.y, DT);
-    cadaQuadro(t + DT);
-  }
-  return Math.hypot(destino.x - a.x, destino.y - a.y) < 5;
+  const andar = (dt, t) => {
+    mover(a, destino.x - a.x, destino.y - a.y, dt);
+    cadaQuadro(t + dt);
+  };
+  return rodarAte(() => Math.hypot(destino.x - a.x, destino.y - a.y) < 5, segundos, { quadro: andar });
 }
 
 beforeEach(() => limparMundo());

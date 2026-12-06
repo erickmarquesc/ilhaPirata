@@ -22,6 +22,23 @@ import { fecharConquista } from '../ui.js';
 // ===================== Ajudantes dos testes =====================
 // Quadro das simulações: 60 por segundo
 export const DT = 1 / 60;
+// Folga, em segundos, somada a um tempo da config num limite de rodarAte (TEMPO_X + FOLGA)
+export const FOLGA = 2;
+
+// Roda o jogo até a condição valer ou o limite (em segundos) acabar, e devolve se ela valeu.
+// A condição é conferida antes de cada quadro: se já vale, nada roda. Um aviso de conquista
+// aberto pausa o jogo, então é fechado. Opções: dt (o passo; maior quando a regra não depende
+// da precisão do movimento) e quadro(dt, t) (o que roda a cada passo; padrão: o mundo inteiro).
+export function rodarAte(condicao, limite, { dt = DT, quadro = passo } = {}) {
+  for (let t = 0; t < limite; t += dt) {
+    if (condicao()) return true;
+    if (mundo.ui.conquista) fecharConquista();
+    quadro(dt, t);
+  }
+  return condicao();
+}
+// O tempo passa, sem condição de saída
+export const rodarPor = (segundos, opcoes) => rodarAte(() => false, segundos, opcoes);
 
 // Construção pronta no mapa, no mesmo formato que a obra cria (ver novaEstrutura em obras.js)
 export function colocarConstrucao(tipo, x, y, nivel = 1) {
@@ -54,10 +71,7 @@ function construirPeloJogo(id, aleatorio) {
   }
   if (!p) throw new Error(`sem lugar para ${id}`);
   construirEm(id, p);
-  for (let t = 0; t < 30 && !estruturaDoTipo(id); t += DT) {
-    if (mundo.ui.conquista) fecharConquista();
-    passo(DT);
-  }
+  rodarAte(() => estruturaDoTipo(id), 30);
   if (mundo.ui.conquista) fecharConquista();
   mundo.dev = false;
   if (!estruturaDoTipo(id)) throw new Error(`${id} não ficou pronta`);
@@ -171,10 +185,11 @@ export function aterrarAteAConcha() {
     mundo.inventario.madeira = CUSTO_EXPANSAO.madeira;
     const antes = mundo.expansoes.length;
     // se ele trombar e largar a tarefa (ver andar em tarefas.js), recebe a ordem de novo
-    for (let t = 0; t < 60 && mundo.expansoes.length === antes; t += DT) {
+    const reordenar = dt => {
       if (!mundo.jogador.tarefa) iniciarTarefa(mundo.jogador, tarefaAterrar(p));
-      passo(DT);
-    }
+      passo(dt);
+    };
+    rodarAte(() => mundo.expansoes.length > antes, 60, { quadro: reordenar });
     expect(mundo.expansoes.length).toBe(antes + 1);
     aterros++;
   }
