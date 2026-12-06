@@ -1,6 +1,6 @@
-# Plano 12 — Arquipélago: ilha do vulcão (ferro) e ilha da moça (noras e netos)
+# Plano 12 — Arquipélago: Ilha do Fogo (obsidiana) e Ilha da Concha (a Coral, a nora e os netos)
 
-> **Status:** proposta, aguardando aprovação. Revisado em 2026-12-06 (e de novo depois do plano 14: sem a dependência de um hook que não existe) para a estrutura do [plano 13](13-engine-em-camadas.md) (camadas, registro de tarefas, `TOM`, retrato). O conteúdo do jogo não mudou; mudou o **como**. Ver "O que mudou nesta revisão". São 4 fases, cada uma vira um PR e pode ser testada no jogo sozinha. As decisões em aberto estão no fim.
+> **Status:** proposta, com todas as decisões tomadas (2026-12-06), aguardando aprovação para começar a fase 1a. Revisado em 2026-12-06 (e de novo depois do plano 14: sem a dependência de um hook que não existe) para a estrutura do [plano 13](13-engine-em-camadas.md) (camadas, registro de tarefas, `TOM`, retrato). O conteúdo do jogo não mudou; mudou o **como**. Ver "O que mudou nesta revisão". São 4 fases, cada uma vira um PR e pode ser testada no jogo sozinha. As decisões estão no fim.
 
 ## Ideia
 
@@ -8,11 +8,11 @@ Em volta da ilha principal surgem ilhas menores, que só se alcançam de barco. 
 
 | Ilha | O que tem | Como chegar |
 |---|---|---|
-| **Ilha do Vulcão** | Monte de ferro (recurso novo **ferro**) e erupções | Jangada nível 2+, pelo mar (sem passar pelo mar profundo) |
-| **Ilha da Moça** | Uma moça que vive sozinha. Ela pode casar com um filho adulto, e o casal tem os **netos** do Jones | Jangada nível 4+ (atravessa o mar profundo) |
+| **Ilha do Fogo** (o vulcão) | Monte de obsidiana (recurso novo **obsidiana**) e erupções | Jangada nível 2+, pelo mar (sem passar pelo mar profundo) |
+| **Ilha da Concha** (a moça) | A **Coral**, uma moça que vive sozinha. Ela pode casar com um filho adulto, e o casal tem os **netos** do Jones | Primeira visita com a jangada nível 4+ (atravessa o mar profundo). Depois, uma ponte de terra feita com aterros liga a ilha dela à principal |
 | Ilhotas de exploração (opcional, fase 4) | Baú de tesouro e coisas que só se ganham uma vez | Varia |
 
-A progressão fica assim: o ferro do vulcão entra no custo da jangada 4 e 5. A jangada 4 atravessa o mar profundo e chega à moça. A moça traz a segunda geração.
+A progressão fica assim: a obsidiana do vulcão entra no custo da jangada 4 e 5. A jangada 4 atravessa o mar profundo e chega à moça. Ela só aceita fazer parte da família se a terra chegar até ela, então o jogador aterra uma ponte até a ilha dela. Com as ilhas ligadas, ela escolhe um filho, faz os pedidos e, com a permissão do pai, casa e traz a segunda geração.
 
 Do print só pegamos a ideia de ilhas pequenas e temáticas em volta da principal. Os modelos e nomes são nossos, no low-poly que o jogo já usa.
 
@@ -25,7 +25,7 @@ Do print só pegamos a ideia de ilhas pequenas e temáticas em volta da principa
 | A expedição de mineração ia para dentro de `jangada.js` | A IA das viagens sai da jangada para um módulo próprio, `viagens.js`: a jangada fica só com o barco (tripulação, navegar, pescar). Senão `jangada.js` teria de importar o vulcão e os montes, e o vulcão importa a jangada: ciclo, que agora derruba o CI |
 | O vulcão era um módulo só | Dividido como a chuva: `vulcao.js` só com o estado e as consultas (`emErupcao()`, camada 3) e o resto no domínio. Assim a jangada, a família e as viagens podem perguntar "está em erupção?" sem ciclo |
 | Fase 1 numa tacada | Fase 1 em duas: **1a** muda as funções para receber a ilha, **sem mudar o jogo** (o retrato prova); **1b** cresce o mapa e cria as ilhas (o retrato muda, de propósito) |
-| Cores dos avisos em hexadecimal | Nomes novos em `TOM` ([efeitos.js](../../src/game/efeitos.js)): `lava`, `ferro`, `moca` |
+| Cores dos avisos em hexadecimal | Nomes novos em `TOM` ([efeitos.js](../../src/game/efeitos.js)): `lava`, `obsidiana`, `moca` |
 | Namoro do casal novo "igual ao do Jones" | As tarefas `namorar`/`esperarNaCabana` ([familia.js](../../src/game/familia.js)) hoje têm o Jones e a Syrena fixos (`mundo.jogador`, `mundo.esposa`). Na fase 3 elas passam a levar o par na própria tarefa (`t.par`) |
 | — | A fase 3 traz um tipo de agente novo (`nora`). É a hora de trocar os `a.tipo === 'esposa' \|\| ...` da IA por uma tabela de fases do personagem (pendência anotada no plano 13) |
 | — | A geometria das várias ilhas é criada e descartada pela própria fase 1b (ver Cena). Uma versão anterior mandava fazer antes um plano 14 de "hooks da cena", mas o plano 14 virou [componentes compostos](14-componentes-compostos.md) e esse hook nunca foi feito |
@@ -63,8 +63,10 @@ Refatoração pura. **O retrato do mundo ([retrato.test.js](../../src/game/__tes
 
 | Ilha | Distância do centro | Raio |
 |---|---|---|
-| Vulcão | ~700 | ~85 |
-| Moça | ~1300, do lado oposto ao vulcão (±60°) | ~110 |
+| Fogo (vulcão) | ~700 | ~85 |
+| Concha (moça) | ~1300, do lado oposto ao vulcão (±60°) | ~110 |
+
+- **Pedras em volta do vulcão** (decisão 9): um anel de pedras grandes no raso em volta da ilha do vulcão, com **uma só abertura** virada para a ilha principal, onde fica a praia de desembarque. As pedras bloqueiam a jangada (`podeNavegar` as trata como terra) e o aterro: `expansaoPara` recusa uma costa nova que encoste no anel, com aviso em `TOM.erro` ("Pedras grandes demais para aterrar aqui"). Assim o vulcão só se alcança de jangada, e `rumoPara` mira na abertura. A posição da abertura sai da semente, junto com a ilha. Ficam em `mundo.ilhas` como parte da ilha do vulcão (`pedras: { raio, abertura, largura }`), e na cena são rochas low-poly instanciadas.
 
 - **Mar profundo = longe de toda terra.** `noMarProfundo(x, y)` passa a ser verdade quando o ponto está a mais de `FIM_DO_MAR` de **todas** as ilhas. Com isso o anel de mar do vulcão encosta no da principal e forma um corredor que a jangada baixa consegue navegar. A moça fica isolada pelo mar profundo. A regra continua sendo uma só e o portão da progressão aparece sozinho.
 
@@ -82,25 +84,26 @@ Refatoração pura. **O retrato do mundo ([retrato.test.js](../../src/game/__tes
 
 ### 4. Testes
 - **O retrato muda, de propósito** (mapa maior, ilhas novas, sorteios a mais). O PR mostra o diff do snapshot e explica (ver [padroes.md §8](../padroes.md#8-testes)). O `retrato()` passa a incluir `mundo.ilhas` e `a.ilha`.
-- `ilhas.test.js` (novo): a mesma semente gera as mesmas ilhas; as ilhas não se sobrepõem; existe um caminho por mar (sem mar profundo) entre a principal e o vulcão; até a moça, não.
+- `ilhas.test.js` (novo): a mesma semente gera as mesmas ilhas; as ilhas não se sobrepõem; existe um caminho por mar (sem mar profundo) entre a principal e o vulcão, e ele passa pela abertura das pedras; até a moça, não; nenhum aterro encosta nas pedras do vulcão.
 - `movimento.test.js` e `passagem.test.js`: continuam passando, e ganham um caso de agente na ilha do vulcão.
 
 **Pronto quando:** dá para navegar de jangada até as duas ilhas novas (a da moça só com nível 4), desembarcar, andar nelas e voltar. As ilhas ainda estão vazias, só com árvores.
 
 ---
 
-## Fase 2 — Ilha do Vulcão e o ferro
+## Fase 2 — Ilha do Fogo e a obsidiana
 
-### Recurso novo: ferro ⛓️
-- `inventario`, `ICONES`, `PAUSAVEIS` ([pausas.js](../../src/game/pausas.js)) e o medalhão do inventário ganham `ferro`. Ele entra no limite do estoque como os outros recursos. Se a troca no Totem aceitar ferro, ele entra em `RECURSOS_TROCA` ([oferenda.js](../../src/game/oferenda.js)).
-- **Monte de ferro**: um `MONTES.ferro` novo que reaproveita todo o [montes.js](../../src/game/montes.js), inclusive a tarefa `coletar` que já existe (1 filho por monte, 1 unidade por vez). Ele fica **só na ilha do vulcão**, ao pé do vulcão. São 200 unidades, e ele **não recarrega sozinho**: quem recarrega é a erupção (abaixo). O `atualizarMontes` ganha uma opção por tipo (`recarrega: false`).
+### Recurso novo: obsidiana 🌑
+A obsidiana é o vidro preto que a lava deixa ao esfriar: por isso ela só existe ao pé do vulcão e é a erupção que traz mais. O ícone 🌑 é provisório (o 🪨 já é a pedra).
+- `inventario`, `ICONES`, `PAUSAVEIS` ([pausas.js](../../src/game/pausas.js)) e o medalhão do inventário ganham `obsidiana`. Ela entra no limite do estoque como os outros recursos. Se a troca no Totem aceitar obsidiana, ela entra em `RECURSOS_TROCA` ([oferenda.js](../../src/game/oferenda.js)).
+- **Monte de obsidiana**: um `MONTES.obsidiana` novo que reaproveita todo o [montes.js](../../src/game/montes.js), inclusive a tarefa `coletar` que já existe (1 filho por monte, 1 unidade por vez). Ele fica **só na ilha do vulcão**, ao pé do vulcão. São 200 unidades, e ele **não recarrega sozinho**: quem recarrega é a erupção (abaixo). O `atualizarMontes` ganha uma opção por tipo (`recarrega: false`).
 
 ### Módulos novos e onde ficam
 
 | Módulo | Camada | O que tem |
 |---|---|---|
 | `vulcao.js` | 3 (consulta) | Estado da erupção em `mundo.vulcao`, `emErupcao()`, `fumegando()`, `atualizarVulcao(dt)` (o relógio). Importa só a base e os efeitos; quem recarrega o monte é o `erupcao.js` |
-| `erupcao.js` | 5 (domínio) | O que acontece na erupção: tira todo mundo da ilha e recarrega o monte de ferro |
+| `erupcao.js` | 5 (domínio) | O que acontece na erupção: tira todo mundo da ilha e recarrega o monte de obsidiana |
 | `viagens.js` | 5 (domínio) | IA das viagens dos filhos adultos: **pesca** (sai de `jangada.js`: `tentarViagemDePesca` e `viagemDosFilhos`) e **mineração**. Importa `jangada`, `montes`, `vulcao`, `cardumes`. A jangada não importa as viagens: o `jogo.js` chama `atualizarViagens(dt)` no loop |
 
 `viagens.js` é uma mudança de lugar, sem mudança de regra: o primeiro commit da fase 2 move a pesca para lá e o retrato não pode mudar.
@@ -110,41 +113,43 @@ Funciona como a viagem de pesca, com fases a mais:
 
 `ir até o vulcão → desembarcar os dois → coletar (até 15 cada, estoque cheio ou erupção) → embarcar → voltar → descansar`
 
-- Precisa de: jangada nível 2+, dois adultos livres, monte de ferro com minério, ferro não pausado e o vulcão sem erupção.
+- Precisa de: jangada nível 2+, dois adultos livres, monte de obsidiana com minério, obsidiana não pausada e o vulcão sem erupção.
 - Na ilha, cada filho usa a tarefa `coletar` que já existe; o "até 15" e o "voltar para a jangada" ficam em `viagens.js`. Se precisar de uma tarefa nova (por exemplo `voltarAJangada`), ela é definida em `viagens.js` e registrada em `jogo.js`, com `rotulo` para a árvore genealógica.
 - Enquanto eles estão na ilha, a jangada fica parada na praia do vulcão e o Jones não pode usá-la.
-- A preferência entre pescar e minerar: ver decisão 3.
+- **Pescar ou minerar** (decisão 3): quando as duas viagens são possíveis, os filhos **alternam**. A jangada guarda a última viagem (`est.ultimaViagem: 'pesca' | 'mineracao'`), e a primeira é **sempre pesca**. Se a viagem da vez não pode acontecer (erupção, monte vazio, obsidiana pausada, sem cardume, estoque cheio, chuva), eles fazem a outra, e ela conta como a última. As pausas continuam sendo o controle do jogador: com a obsidiana pausada, só pescam. Fica tudo em `viagens.js`, numa função só que escolhe a viagem.
 - O Jones também pode levar um filho de jangada até o vulcão, desembarcar e mandá-lo coletar no painel do monte.
 
 ### Erupção
 - A cada 4–6 min (sorteado com `entre`, de [aleatorio.js](../../src/game/aleatorio.js)), o vulcão **fumega por 20 s** (aviso em `TOM.lava` e fumaça crescendo) e depois **entra em erupção por 30 s**.
 - Durante a erupção ninguém fica na ilha: quem está lá corre para a jangada, e a expedição volta.
-- Ao fim de cada erupção, o monte de ferro **volta cheio**. "A lava trouxe minério novo."
+- Ao fim de cada erupção, o monte de obsidiana **volta cheio**. "A lava deixou obsidiana nova."
 - Só visual e engine, sem dano. Ninguém morre e nada se perde.
 
-### Para que serve o ferro
+### Para que serve a obsidiana
 | Onde | Mudança |
 |---|---|
-| Jangada nível 4 e 5 | +40 e +80 de ferro. A jangada 4 é a que atravessa o mar profundo até a moça |
-| Moinho nível 4 e 5 | +30 e +60 de ferro |
-| Abrigos nível 5 | +20 de ferro |
-| (opcional) **Ferramentas de ferro** no totem | 100 ferro: serrar e coletar ficam 25% mais rápidos (na `duracao` das tarefas `serrar` e `coletar`, um lugar só cada) |
+| Jangada nível 4 e 5 | +40 e +80 de obsidiana. A jangada 4 é a que atravessa o mar profundo até a moça |
+| Moinho nível 4 e 5 | +30 e +60 de obsidiana |
+| Abrigos nível 5 | +20 de obsidiana |
+| **Ferramentas de obsidiana** no totem (decisão 6) | 100 obsidiana, uma vez só: serrar e coletar ficam 25% mais rápidos, inclusive a coleta da própria obsidiana. É mais uma linha na tabela `PEDIDOS` ([pedidos.js](../../src/game/pedidos.js)), com `disponivel: () => !mundo.ferramentas`, e o efeito fica na `duracao` das tarefas `serrar` ([arvores.js](../../src/game/arvores.js)) e `coletar` ([montes.js](../../src/game/montes.js)), um lugar só cada |
 
-A jangada 2 e 3 **não** pedem ferro. Assim não há trava: o ferro só passa a ser preciso depois que a jangada já chega ao vulcão.
+A jangada 2 e 3 **não** pedem obsidiana. Assim não há trava: a obsidiana só passa a ser precisa depois que a jangada já chega ao vulcão.
 
 ### Visual
 - Modelo `Vulcao.jsx` (low-poly): cone de pedra escura, cratera com brilho laranja, rios de lava em emissivo, fumaça em partículas simples (como `Disparos.jsx`) e rochas pretas na praia.
-- `Montes.jsx`: monte de ferro em pedra escura com veios avermelhados.
+- `Montes.jsx`: monte de obsidiana: blocos pretos e vidrados, com brilho e arestas cortantes.
 
 ### Testes
-- A expedição completa num mundo com semente: ir, coletar, voltar, e o ferro entra no inventário.
+- A expedição completa num mundo com semente: ir, coletar, voltar, e a obsidiana entra no inventário.
 - A erupção tira todo mundo da ilha e recarrega o monte.
-- Com o ferro pausado, ninguém sai em expedição.
-- O retrato muda nos commits que trazem conteúdo (ferro, vulcão), não no que move a pesca para `viagens.js`.
+- Com a obsidiana pausada, ninguém sai em expedição.
+- Ferramentas: o pedido cobra 100 obsidiana, some do Totem depois de feito, e serrar e coletar (madeira, pedra e obsidiana) ficam 25% mais rápidos.
+- A primeira viagem é pesca, depois alternam (pesca, mineração, pesca...). Com o vulcão em erupção na vez da mineração, eles pescam, e a próxima volta a ser mineração.
+- O retrato muda nos commits que trazem conteúdo (obsidiana, vulcão), não no que move a pesca para `viagens.js`.
 
 ---
 
-## Fase 3 — Ilha da Moça: noras e netos
+## Fase 3 — Ilha da Concha: a Coral, a nora e os netos
 
 ### Antes do conteúdo: tabela de fases do personagem
 Hoje a IA decide quem faz o quê com `a.tipo === 'esposa' || a.tipo === 'adolescente' || a.tipo === 'adulto'` espalhado em [familia.js](../../src/game/familia.js), [arvores.js](../../src/game/arvores.js) e [estruturas.js](../../src/game/estruturas.js). Com a `nora`, cada uma dessas linhas teria de mudar. O primeiro commit da fase 3 troca isso por uma tabela (valores só de exemplo):
@@ -162,11 +167,22 @@ Sem mudar regra: o retrato não muda nesse commit.
 
 ### A moça
 - `moca.js` (novo, domínio): a moça, a confiança e os pedidos dela. As tarefas dela (passear, `entregarPedido`...) ficam ali e são registradas em `jogo.js`.
-- Ela vive sozinha na ilha dela, perto de uma choupana (modelo novo e simples) e de uma fogueirinha, e passeia por ali.
-- Quando o Jones (ou um filho) desembarca lá pela primeira vez, ela aparece com um painel: "Quem é você?".
-- **Confiança**: ela faz até 3 pedidos, um por visita ou em sequência, que dependem do que a família já produz. Por exemplo: 30 🐟, 40 🍖 e 20 ⛓️ (uma faca nova). Cada pedido entregue enche a barra de confiança. Os pedidos seguem o formato de [pedidos.js](../../src/game/pedidos.js): uma tabela com `custo`, `disponivel` e `realizar`, e uma função só que confere e cobra.
-- Com a confiança cheia, o painel dela mostra os **filhos adultos solteiros**. O jogador escolhe um, que precisa estar a bordo ou na ilha, e ela aceita vir embora.
-- Ela embarca e vai para a principal. Para isso a tripulação passa a caber 3 a partir da jangada nível 4.
+- Ela vive sozinha na ilha dela, perto de uma choupana (modelo novo e simples) e de uma fogueirinha, e passeia por ali. A choupana é uma estrutura de verdade em `mundo.estruturas` (`tipo: 'choupana'`, nível 0), criada com a ilha, porque depois ela vira a casa do casal.
+- Ela não sai da ilha dela e não embarca na jangada.
+
+O caminho até o casamento (decisões 7, 8 e 10):
+
+`primeira visita de jangada 4 → ponte de terra → ela escolhe um filho → 3 pedidos → o pai aceita ou recusa`
+
+1. **Primeira visita.** Quando o Jones (ou um filho) desembarca lá pela primeira vez, ela aparece com um painel: "Quem é você?". Ela conta que vive sozinha e que só vai embora se a terra chegar até a ilha dela: "Sua ilha é longe demais. Traga a terra até aqui." Antes disso, o painel dela só repete o pedido da ponte.
+2. **Ponte de terra.** O jogador aterra, com a expansão que já existe ([expansao.js](../../src/game/expansao.js)), uma fileira de aterros da principal até a ilha dela. Cada aterro avança até ~120 e eles se somam no mesmo ângulo, formando uma península. Com as costas a ~800 uma da outra, são uns 7 a 8 aterros (~400 de madeira, a ajustar). Quando a costa da principal encosta na da moça, as duas **viram uma terra só** (decisão 10): dá para andar a pé até lá, as árvores dela entram na coleta, e plantar e construir passam a valer lá também. Aviso em `TOM.moca`: "A ilha da moça agora faz parte da sua!".
+3. **Ela escolhe o filho.** Com as ilhas ligadas, ela escolhe sozinha um dos filhos adultos solteiros. O critério (o mais velho, ao acaso com a semente...) se acerta na implementação, mas ela nunca escolhe um filho que o pai já recusou.
+4. **3 pedidos para aquele filho.** Ela faz 3 pedidos, um de cada vez, que dependem do que a família já produz. Por exemplo: 30 🐟, 40 🍖 e 20 🌑 (uma faca de obsidiana). O painel dela mostra para qual filho são os pedidos, e cada pedido entregue enche a barra de confiança. Os pedidos seguem o formato de [pedidos.js](../../src/game/pedidos.js): uma tabela com `custo`, `disponivel` e `realizar`, e uma função só que confere e cobra.
+5. **A permissão do pai.** Com os 3 pedidos entregues, abre um painel para o Jones: "A moça quer casar com o fulano. Você permite?".
+   - **Aceita:** casam, e ela vira `nora` (ver "O casal novo").
+   - **Recusa:** a confiança zera, ela escolhe **outro** filho e refaz os 3 pedidos para ele. Isso se repete até o pai aceitar.
+   - Se o pai recusar todos os filhos adultos solteiros, ela espera o próximo filho virar adulto ("Vou esperar alguém para mim").
+- O estado fica em `mundo.moca`: `{ fase: 'esperandoPonte' | 'escolhendo' | 'pedidos' | 'aguardandoPai' | 'casada', filho, pedido, recusados: [] }`. Uma tabela de fases, sem `if` espalhado.
 
 ### Interface da moça
 - `paineis/PainelMoca.jsx` (novo) entra na tabela `PAINEIS` de [PainelInteracao.jsx](../../src/components/PainelInteracao.jsx).
@@ -175,27 +191,36 @@ Sem mudar regra: o retrato não muda nesse commit.
 
 ### O casal novo
 - `nora` é um tipo de agente novo. O filho ganha `a.conjuge` e a nora `a.conjuge`.
-- **Casa do casal** (construção nova, uma por casal): igual à cabana, porém menor. O casal precisa dela para namorar. A cabana ([cabana.js](../../src/game/cabana.js)) já recebe a casa em `tarefaNaPorta(tipo, cabana)` e `entrarNaCabana(a, cabana)`; o que muda é quem escolhe a casa (hoje `cabanaDaFamilia()`).
+- **O casal mora na choupana da moça** (decisão 2), na ilha dela, que já está ligada à principal. Não há construção nova no menu.
+- **Reformar a choupana.** Do jeito que está, a choupana não serve de casa: o casal só namora depois da reforma. Depois do casamento, o painel da choupana mostra "Reformar a choupana", que é uma obra como a evolução de qualquer construção ([obras.js](../../src/game/obras.js)): nível 0 → 1, com custo, tempo e o noivo ajudando. Valores iniciais, para ajustar no jogo: `{ madeira: 250, obsidiana: 20 }`, 45 s, 1 filho (o marido). A choupana só tem esse nível: ela fica de fora da regra de que o nível máximo de toda construção segue o Totem, e isso é anotado na tabela dela em [construcoes.js](../../src/game/construcoes.js). Ao fim, aviso em `TOM.amor`: "A choupana virou um lar!", e o modelo troca para a choupana reformada.
+- A choupana reformada é a casa do casal. A cabana ([cabana.js](../../src/game/cabana.js)) já recebe a casa em `tarefaNaPorta(tipo, cabana)` e `entrarNaCabana(a, cabana)`; o que muda é quem escolhe a casa (hoje `cabanaDaFamilia()`): uma função `casaDoCasal(a)` devolve a cabana para o Jones e a Syrena e a choupana para o filho e a nora.
+- Os netos nascem e moram lá, mas trabalham na ilha toda, como os outros filhos.
 - **Namoro com o par na tarefa.** As definições de `namorar` e `esperarNaCabana` ([familia.js](../../src/game/familia.js)) hoje usam `mundo.jogador` e `mundo.esposa`. Passam a usar `t.par` (quem namora com quem) e `t.cabana`. O Jones e a Syrena viram só mais um par.
 - A nora trabalha como a esposa: corta árvore e planta. Ela também tem gravidez, cuidado e descanso.
 - O namoro é chamado pelo jogador, no painel do filho casado: "Chamar para namorar". É o mesmo controle que o Jones tem com a Syrena, e com ele o jogador decide quando a família cresce.
 
 ### Netos
-- A gravidez, o cuidado e o descanso hoje estão em `cicloDaEsposa`. Isso passa a ser um **ciclo de mãe** genérico (`cicloDaMae(mae)`), usado pela Syrena e pelas noras. A tarefa `cuidarNaCabana` passa a validar pela própria mãe (`a.cuidado > 0`), não por `mundo.esposa`.
+- A gravidez, o cuidado e o descanso hoje estão em `cicloDaEsposa`. Isso passa a ser um **ciclo de mãe** genérico (`cicloDaMae(mae)`), usado pela Syrena e pela nora. A tarefa `cuidarNaCabana` passa a validar pela própria mãe (`a.cuidado > 0`), não por `mundo.esposa`.
 - Cada filho guarda `mae` e `pai`. **Hoje, quando nasce um bebê, crescem todos os adolescentes e crianças do mundo** (`agentes.filter(...)`). Passa a ser só **os irmãos daquela mãe**. Sem essa mudança, um neto nascendo faria os filhos do Jones crescerem.
 - Os netos seguem as mesmas fases (criança → adolescente → adulto) e as mesmas tarefas. Neto adulto coleta, pesca e minera como qualquer adulto.
-- Nomes: lista própria (ver decisão 5).
+- **Nomes** (decisão 5): o neto leva o nome do pai, com "Neto" e um número romano a partir do segundo: o primeiro filho do Will é **Will Neto**, o segundo **Will Neto II**, depois **Will Neto III**, e assim por diante. Se o pai já tem número ("Jack II", quando a lista dos filhos recomeça), ele fica no nome: "Jack II Neto", "Jack II Neto II". Fica numa função `nomeDoNeto(pai, n)` em [config.js](../../src/game/config.js), ao lado de `nomeDoFilho`. As duas passam a usar uma função de número romano de verdade: hoje `nomeDoFilho` faz `'I'.repeat(...)`, que daria "IIII" em vez de "IV". Os netos são sempre meninos, como os filhos.
 - `ArvoreFamilia.jsx`: mostra a geração 2. Cada filho casado vira um sub-casal com coração e os filhos dele.
 - `resumoFilhos` e o HUD separam filhos e netos.
 - Avisos novos com `TOM.amor`, `TOM.nascimento` e `TOM.moca`.
 
-### Uma moça só, ou várias?
-Com uma só, só um filho casa e a família cresce devagar. Recomendo que, depois que a moça vai embora, **outra apareça na ilha depois de alguns minutos**, cada uma com nome e pedidos diferentes, e o máximo de noras seja o número de filhos adultos. Ver decisão 1.
+### Uma moça só
+Há **uma moça só no jogo inteiro** (decisão 1). Só um filho casa, e a segunda geração vem toda desse casal. Depois que ela casa, o casal mora na choupana dela, reformada, e a ilha continua ligada à principal. Os outros filhos adultos seguem solteiros.
+
+Mesmo com uma nora só, a fase 3 mantém as generalizações (tabela de fases, namoro com `t.par`, `cicloDaMae`): elas tiram o Jones e a Syrena fixos do código, que é o que a fase precisa para ter um segundo casal.
 
 ### Testes
 - `cicloDaMae`: o nascimento de um neto **não** faz crescer os filhos do Jones (este é o teste que mais importa).
-- Confiança → casamento → casa → namoro → neto, numa simulação com semente.
-- A simulação longa (`simulacao.test.js`) com noras e netos não trava e não deixa agente preso.
+- Ponte de terra → ilhas viram uma só → escolha do filho → 3 pedidos → permissão → casamento → reforma da choupana → namoro → neto, numa simulação com semente.
+- Sem a reforma, o casal não namora.
+- Nomes: o 1º, o 2º e o 4º neto do Will são "Will Neto", "Will Neto II" e "Will Neto IV".
+- O pai recusa: a confiança zera, ela escolhe outro filho (nunca um recusado) e os pedidos recomeçam.
+- Antes da ponte, nenhum pedido aparece. Agentes andam a pé até a ilha dela depois da ligação (`movimento.test.js`).
+- A simulação longa (`simulacao.test.js`) com a nora e os netos não trava e não deixa agente preso.
 - Os commits de refatoração (tabela de fases, namoro com `t.par`, `cicloDaMae` só para a Syrena) não mudam o retrato; os de conteúdo mudam, explicados no PR.
 
 ---
@@ -216,8 +241,8 @@ Fica para depois das fases 1–3. Ela só reaproveita o que essas fases criam.
 |---|---|
 | 1a | [ilha.js](../../src/game/ilha.js), [espaco.js](../../src/game/espaco.js), [movimento.js](../../src/game/movimento.js), [mundo.js](../../src/game/mundo.js), [agentes.js](../../src/game/agentes.js), [animais.js](../../src/game/animais.js) e quem usa `ILHA` direto (arvores, cardumes, expansao, jangada, jogo, montes, obras) |
 | 1b | [config.js](../../src/game/config.js), [ilha.js](../../src/game/ilha.js), [jangada.js](../../src/game/jangada.js), [familia.js](../../src/game/familia.js), [montes.js](../../src/game/montes.js), [cardumes.js](../../src/game/cardumes.js), [jogo.js](../../src/game/jogo.js), [Terreno.jsx](../../src/components/cena/Terreno.jsx), [Camera.jsx](../../src/components/cena/Camera.jsx), [coords.js](../../src/components/cena/coords.js), testes e snapshot do retrato |
-| 2 | `vulcao.js`, `erupcao.js` e `viagens.js` (novos), [jangada.js](../../src/game/jangada.js) (perde a IA da pesca), [montes.js](../../src/game/montes.js), [construcoes.js](../../src/game/construcoes.js), [inventario.js](../../src/game/inventario.js), [pausas.js](../../src/game/pausas.js), [efeitos.js](../../src/game/efeitos.js) (`TOM`), [jogo.js](../../src/game/jogo.js) (loop e registro), `modelos/Vulcao.jsx` (novo), [Montes.jsx](../../src/components/cena/modelos/Montes.jsx) |
-| 3 | `moca.js` (novo), [familia.js](../../src/game/familia.js), [cabana.js](../../src/game/cabana.js), [construcoes.js](../../src/game/construcoes.js), [ui.js](../../src/game/ui.js), [jogo.js](../../src/game/jogo.js) (`INTERACOES` e registro), [ArvoreFamilia.jsx](../../src/components/ArvoreFamilia.jsx), [PainelInteracao.jsx](../../src/components/PainelInteracao.jsx), `paineis/PainelMoca.jsx` (novo), [PainelFilho.jsx](../../src/components/paineis/PainelFilho.jsx), modelos da nora e da choupana |
+| 2 | `vulcao.js`, `erupcao.js` e `viagens.js` (novos), [jangada.js](../../src/game/jangada.js) (perde a IA da pesca), [pedidos.js](../../src/game/pedidos.js) e [arvores.js](../../src/game/arvores.js) (ferramentas), [montes.js](../../src/game/montes.js), [construcoes.js](../../src/game/construcoes.js), [inventario.js](../../src/game/inventario.js), [pausas.js](../../src/game/pausas.js), [efeitos.js](../../src/game/efeitos.js) (`TOM`), [jogo.js](../../src/game/jogo.js) (loop e registro), `modelos/Vulcao.jsx` (novo), [Montes.jsx](../../src/components/cena/modelos/Montes.jsx) |
+| 3 | `moca.js` (novo), [expansao.js](../../src/game/expansao.js) e [ilha.js](../../src/game/ilha.js) (a ligação das ilhas), [familia.js](../../src/game/familia.js), [cabana.js](../../src/game/cabana.js), [construcoes.js](../../src/game/construcoes.js), [ui.js](../../src/game/ui.js), [jogo.js](../../src/game/jogo.js) (`INTERACOES` e registro), [ArvoreFamilia.jsx](../../src/components/ArvoreFamilia.jsx), [PainelInteracao.jsx](../../src/components/PainelInteracao.jsx), `paineis/PainelMoca.jsx` (novo), [PainelFilho.jsx](../../src/components/paineis/PainelFilho.jsx), [obras.js](../../src/game/obras.js) (a reforma), modelos da nora e da choupana (simples e reformada) |
 | todas | [docs/fluxograma.html](../fluxograma.html), README (estrutura) e [docs/padroes.md](../padroes.md) se uma camada ganhar módulo |
 
 O motor de tarefas ([tarefas.js](../../src/game/tarefas.js)) **não aparece** em nenhuma fase: se precisar mudar, é sinal de que algo está no lugar errado.
@@ -226,12 +251,22 @@ O motor de tarefas ([tarefas.js](../../src/game/tarefas.js)) **não aparece** em
 - **A fase 1 é a maior e a mais arriscada**: ela mexe em colisão, rotas e terreno. Por isso ela vem sozinha e sem conteúdo, dividida em 1a (o retrato prova que nada mudou) e 1b, com os testes de passagem e movimento como rede de proteção.
 - **Ciclos novos**: o vulcão, as viagens e a moça conversam com muita coisa. A divisão consulta (camada 3) × domínio (camada 5) da tabela da fase 2 existe para isso; o lint barra o que escapar.
 - **Desempenho**: o mapa fica com 5× a área. O mar tem que continuar sendo um plano só. As ilhas fora da tela já ficam baratas, porque são poucas malhas.
+- **A ligação das ilhas**: hoje a ilha é um contorno só, medido a partir do centro (`raioIlha`). A ilha da moça é outro círculo, e a ponte é uma lombada desse contorno. Quando elas se tocam, colisão, rotas e terreno têm de tratar as duas como uma terra só, e o lado de trás da ilha da moça fica "atrás" da ponte, visto do centro. A fase 1a/1b precisa deixar isso possível (por exemplo, `dentroDe` aceitando uma lista de ilhas ligadas); vale um teste de rota só para isso.
 - **População**: os netos aumentam o número de agentes. A IA percorre `mundo.agentes` em várias buscas (O(n²)). Até uns 40 agentes não deve pesar, mas vale medir na fase 3.
 
+## Decisões tomadas
+
+- **1.** **Quantas moças? Uma só no jogo inteiro** (2026-12-06). Ela faz 3 pedidos para ganhar confiança e casa com um filho. Não aparece outra depois. Motivo: o jogo é peça de portfólio, feito com o conceito de *AI first*. Um evento único e bem acabado mostra mais que um sistema de moças repetidas, e mantém o escopo da fase 3 menor (sem lista de moças, sem pedidos que escalam, menos agentes). As alternativas descartadas foram uma moça de cada vez e várias moças ao mesmo tempo na ilha.
+- **2.** **Onde o casal mora: na choupana da moça, depois de uma reforma** (2026-12-06). Com a ilha dela ligada à principal (decisão 10), morar lá deixou de ser uma segunda colônia. A choupana vira a casa do casal depois da obra "Reformar a choupana" (madeira e obsidiana, com o noivo ajudando). A ponte leva até a casa deles, a ilha tem uso depois do casamento e o menu de construção não ganha prédio novo. Descartados: uma "Casa do casal" nova na principal e o casal revezando a cabana do Jones (as tarefas de namoro disputariam a mesma cabana).
+- **3.** **Mineração ou pesca: alternar, começando pela pesca** (2026-12-06). Quando as duas viagens são possíveis, os filhos alternam, e a primeira é sempre pesca. Se a da vez não pode acontecer, fazem a outra. As pausas de peixe e obsidiana dão o controle ao jogador. Descartados: ir pelo que está em falta (a obsidiana estaria quase sempre baixa e a regra viraria "sempre minerar") e escolher no painel da jangada (repete o que as pausas já fazem).
+- **4.** **Nomes: Ilha do Fogo, Ilha da Concha, Coral e obsidiana** (2026-12-06). A ilha do vulcão é a **Ilha do Fogo**, a ilha da moça é a **Ilha da Concha**, a moça se chama **Coral** e o recurso novo é a **obsidiana** (o vidro preto que a lava deixa ao esfriar, o que explica por que a erupção traz mais). Os nomes aparecem só no texto do jogo e ficam em [config.js](../../src/game/config.js) (`NOME_MOCA`, `NOMES_ILHAS`), junto de `NOME_MAE`. Os identificadores do código continuam descritivos (`vulcao.js`, `moca.js`, `mundo.moca`, `tipo: 'moca'`, `TOM.moca`), para que um nome trocado depois não vire refatoração. O ícone da obsidiana (🌑) é provisório.
+- **5.** **Nomes dos netos: o nome do pai com "Neto"** (2026-12-06). O primeiro filho do Will é Will Neto, o segundo Will Neto II, o terceiro Will Neto III, e segue. Os netos são sempre meninos. Descartados: uma lista própria com nomes do mar e uma mistura (o primeiro neto homenageando o avô).
+- **6.** **Ferramentas de obsidiana: entram na fase 2** (2026-12-06). Um pedido único no Totem, por 100 de obsidiana, deixa serrar e coletar 25% mais rápidos, inclusive a coleta da obsidiana. Assim a obsidiana tem uso logo depois da jangada 2, e não só no fim do jogo. Descartado: deixar as ferramentas para um plano futuro.
+- **7.** **Como se chega à moça: de jangada na primeira visita, depois uma ponte de terra** (2026-12-06). A jangada 4 leva até ela, que pede que a terra chegue à ilha dela. A ponte é feita com aterros, e só com as ilhas ligadas ela aceita fazer parte da família e fazer os pedidos. Assim a jangada 4 e a obsidiana continuam com função, e o aterro ganha um objetivo. Descartado: ninguém chegar de barco e ela só aparecer quando a terra encostar.
+- **8.** **Quem escolhe o filho: ela, com a permissão do pai** (2026-12-06). Ela escolhe um filho adulto solteiro e faz os 3 pedidos para ele. No fim o Jones aceita ou recusa. Se recusar, ela escolhe outro filho e refaz os 3 pedidos, até o pai aceitar.
+- **9.** **O vulcão não pode ser ligado por terra: pedras em volta** (2026-12-06). Um anel de pedras grandes cerca a ilha do vulcão, com uma abertura só para a jangada chegar à praia. As pedras barram o aterro, então lá só se chega de jangada e a expedição de mineração continua tendo sentido.
+- **10.** **Depois da ponte, a ilha da moça vira parte da principal** (2026-12-06). Dá para andar a pé, coletar, plantar e construir lá. O custo técnico está nos riscos.
+
 ## Decisões em aberto
-1. **Quantas moças?** Recomendo uma de cada vez, com outra aparecendo alguns minutos depois que a anterior casa. A alternativa é uma moça só no jogo inteiro.
-2. **Onde o casal mora?** Recomendo uma "Casa do casal" na ilha principal. A alternativa é o casal morar na ilha da moça, criando uma segunda colônia, o que é bem mais complexo.
-3. **Mineração ou pesca?** O que os filhos adultos priorizam quando os dois são possíveis? Recomendo alternar a cada viagem.
-4. **Nome da ilha, da moça e do recurso.** "Ilha do Vulcão" / "Ilha da Moça" / "ferro" são nomes provisórios.
-5. **Nomes dos netos.** Uma lista própria, ou "Jack Jr."-style ligado ao pai?
-6. **Ferramentas de ferro** no totem: entram na fase 2 ou ficam de fora?
+
+Nenhuma. Todas as decisões foram tomadas em 2026-12-06.
