@@ -1,11 +1,10 @@
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { animalAdulto } from '../../game/animais.js';
-import { ILHA } from '../../game/config.js';
+import { animalAdulto, rumoDoAnimal } from '../../game/animais.js';
 import { mundo } from '../../game/mundo.js';
 import { aoTocarEntidade } from './clique.js';
-import { alturaDoChao } from './coords.js';
+import { alturaDoChao, posicionarNaCena } from './coords.js';
 import { material } from './materiais.jsx';
 
 // ===================== Animais simplificados (longe da câmera) =====================
@@ -58,8 +57,8 @@ export default function AnimaisSimples({ detalhados }) {
         r = an.raio;
       const andando = (an.vel || 0) > 2 ? 1 : 0;
       const pulo = Math.abs(Math.sin(t * 10 + n)) * 0.05 * r * andando;
-      pai.position.set(an.x - ILHA.x, alturaDoChao(an.x, an.y) + pulo, an.y - ILHA.y);
-      pai.rotation.set(0, -(an.rumo ?? (an.dir > 0 ? 0 : Math.PI)), 0);
+      posicionarNaCena(pai, an.x, an.y, alturaDoChao(an.x, an.y) + pulo);
+      pai.rotation.set(0, -rumoDoAnimal(an), 0);
       pai.scale.setScalar(r);
       const [cCorpo, cCabeca, cPernas] = cores(an);
       const filhote = !animalAdulto(an) ? 1.25 : 1;

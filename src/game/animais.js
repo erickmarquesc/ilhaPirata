@@ -35,6 +35,10 @@ export function nomeAnimal(an) {
 export function iconeAnimal(an) {
   return ESPECIES[an.especie].icone[an.sexo];
 }
+// Para onde o animal está virado (rad): o rumo em que anda ou, parado sem rumo, o lado para onde olha
+export function rumoDoAnimal(an) {
+  return an.rumo ?? (an.dir > 0 ? 0 : Math.PI);
+}
 export function animalAdulto(an) {
   return an.idade >= TEMPO_CRESCER_ANIMAL;
 }

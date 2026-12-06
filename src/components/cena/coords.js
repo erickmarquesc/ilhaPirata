@@ -9,6 +9,11 @@ export { RECUO_GRAMA };
 export function paraCena(x, y, h = 0) {
   return [x - ILHA.x, h, y - ILHA.y];
 }
+// Põe um objeto 3D no ponto (x, y) do mundo, na altura h (chamada a cada quadro, no useFrame)
+export function posicionarNaCena(obj, x, y, h = 0) {
+  obj.position.set(x - ILHA.x, h, y - ILHA.y);
+  return obj;
+}
 export function doMundo(X, Z) {
   return { x: X + ILHA.x, y: Z + ILHA.y };
 }
