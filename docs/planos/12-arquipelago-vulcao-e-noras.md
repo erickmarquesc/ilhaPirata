@@ -98,6 +98,18 @@ Refatoração pura. **O retrato do mundo ([retrato.test.js](../../src/game/__tes
 
 **Pronto quando:** dá para navegar de jangada até as duas ilhas novas (a da moça só com nível 4), desembarcar, andar nelas e voltar. As ilhas ainda estão vazias, só com árvores.
 
+**Como ficou (2026-12-06):** pronta. O retrato mudou, como previsto.
+- **Mapa e ilhas.** `MUNDO` 3600 × 3600, principal em `{ 1800, 1800 }`. `gerarIlhas()` ([ilha.js](../../src/game/ilha.js)) sorteia o ângulo do Fogo e o da Concha (oposta ± 60°) e as fases das ondas de cada costa. Os valores ficam em `ILHAS`, `PEDRAS_DO_FOGO` e `NOMES_ILHAS` no [config.js](../../src/game/config.js). `criarMundo` chama `criarArquipelago()` depois de tudo da principal, planta as árvores das ilhas novas (3 no Fogo, 6 na Concha) e tira os cardumes que ficaram em cima delas.
+- **Pedras.** Anel com raio igual ao da ilha + 70, espessura 12 e abertura de ± 0,42 rad (uns 130 de vão; a jangada tem raio 22), virada para a principal com desvio de até ± 0,5 rad. `nasPedras` barra a jangada em `podeNavegar`; `dentroDasPedras` barra o aterro (`motivoNaoAterrar`: "Pedras grandes demais para aterrar aqui").
+- **Mar.** `noMarProfundo` olha todas as ilhas; `podeNavegar` também, e as pedras. `ilhaMaisPerto` dá o "porto" da jangada (`ilhaDaJangada`): quem desembarca desce nela e troca `a.ilha`. `adultosLivres(est)` só chama adultos dessa ilha, e o Jones só embarca se estiver nela (o painel avisa "A jangada está em outra ilha").
+- **`rumoPara`** (agora exportado) contorna a ilha de costa mais perto e, para entrar ou sair do anel, mira primeiro a frente da abertura e depois o vão. A pesca dos filhos sempre volta para a principal.
+- **Família.** Árvores (`t.ilha`), animais e montes (`m.ilha`) só entram nas buscas de quem está na mesma ilha. Tocar numa árvore de outra ilha avisa "Vá de jangada até lá".
+- **Só na principal.** Plantar ("Só dá para plantar na ilha principal"), construir ("Só dá para construir na ilha principal") e aterrar.
+- **Cardumes.** `cabeNaFaixa` vale para o mar de todas as ilhas e evita as pedras. **Diferente do plano:** os cardumes do mar nascem em volta da principal e do Fogo (`ILHAS.fogo.cardumes`), sorteados pelo tamanho da ilha, e não em volta da Concha: lá só se chega pelo mar profundo, e a pesca dos filhos com a jangada baixa ficaria presa tentando ir até eles.
+- **Cena.** **Diferente do plano:** o mar não virou um shader. Cada ilha desenha as próprias faixas (`TerrenoDaIlha` no [Terreno.jsx](../../src/components/cena/Terreno.jsx)), em alturas diferentes (profundo < transição < mar < raso < espuma); onde os mares de duas ilhas se cruzam, aparece o mais raso, que é a união certa. São 6 malhas por ilha, descartadas com `dispose` quando a ilha muda. O anel de pedras é um `Instancias` só. `alturaDoChao` serve para qualquer ilha. Não foi preciso um hook `useGeometria`: só o Terreno usa isso.
+- **Componentes que subtraem `ILHA.x`/`ILHA.y`** continuam certos (a `ILHA` mudou junto) e não foram trocados por `paraCena` nesta fase.
+- **Testes.** [ilhas.test.js](../../src/game/__tests__/ilhas.test.js), com 5 sementes: mesma semente e mesmas ilhas; sem sobreposição e dentro do mapa; árvores; cardumes fora das ilhas e das pedras; caminho pelo mar até o Fogo (e nenhum com o anel fechado); até a Concha só pelo mar profundo; aterro barrado pelas pedras; o Jones vai de jangada ao Fogo, desembarca e anda lá. O caso de "agente no Fogo" ficou nesse arquivo, e não no `movimento.test.js`. A simulação longa confere cada agente na ilha dele. O retrato inclui `mundo.ilhas` e `a.ilha`.
+
 ---
 
 ## Fase 2 — Ilha do Fogo e a obsidiana
