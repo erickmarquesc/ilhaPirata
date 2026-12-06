@@ -8,7 +8,7 @@ import { atualizarChuva } from './chuva.js';
 import { atualizarCardumes, cardumeNoLugar, novoCardume } from './cardumes.js';
 import { TOM, atualizarEfeitos, textoFlutuante } from './efeitos.js';
 import { atualizarErupcao } from './erupcao.js';
-import { atualizarExploracao } from './exploracao.js';
+import { TAREFAS_DA_EXPLORACAO, atualizarExploracao, criarBau } from './exploracao.js';
 import { emOutraIlha, especieDoLugar, podeConstruirEm } from './espaco.js';
 import { estruturaEm } from './estruturas.js';
 import { gerarIlhas, ilhaPorId, ilhaPrincipal } from './ilha.js';
@@ -50,6 +50,7 @@ registrarTarefas(
   TAREFAS_DA_EXPANSAO,
   TAREFAS_DAS_OBRAS,
   TAREFAS_DA_FAMILIA,
+  TAREFAS_DA_EXPLORACAO,
 );
 
 // ===================== Início =====================
@@ -73,6 +74,7 @@ function criarArquipelago() {
   gerarIlhas();
   gerarMonteDeObsidiana(ilhaDoVulcao()); // antes das árvores, que desviam dele
   criarMoca(ilhaPorId('concha')); // a choupana também vem antes das árvores
+  criarBau(ilhaPorId('tesouro'));
   for (const [id, { arvores, margem, centro, afastamento = DISTANCIA_MIN_ARVORES, tipoArvore }] of Object.entries(ILHAS))
     gerarArvores(arvores, ilhaPorId(id), { margem, centro, afastamento }, tipoArvore);
   mundo.cardumes = mundo.cardumes.filter(cardumeNoLugar); // os que ficaram em cima das ilhas novas somem (outros aparecem)
@@ -200,7 +202,7 @@ const MODOS = {
 };
 
 // O que o toque em cada coisa do mundo faz, em ordem de prioridade (quem está na frente primeiro)
-const PAINEL_DA_CONSTRUCAO = { totem: 'totem', jangada: 'jangada', fogueira: 'fogueira' }; // as outras: 'estrutura'
+const PAINEL_DA_CONSTRUCAO = { totem: 'totem', jangada: 'jangada', fogueira: 'fogueira', bau: 'bau' }; // as outras: 'estrutura'
 function tocarConstrucao(s, p) {
   if (s.tipo === 'campoTrigo')
     clicarCampo(s, p); // no campo, o toque é no canteiro

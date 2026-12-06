@@ -121,7 +121,7 @@ function desenhar(ctx, proj) {
   // Construções: nível e avisos da jangada
   for (const s of estruturas) {
     const base = proj(s.x, 0, s.area ? s.y + s.raio : s.y);
-    if (base) rotulo(ctx, base.x, base.y + 18, 'Nv ' + s.nivel, '#ffe9b0');
+    if (base && !CONSTRUCOES[s.tipo].semNivel) rotulo(ctx, base.x, base.y + 18, 'Nv ' + s.nivel, '#ffe9b0');
     if (s.tipo === 'fogueira' && mundo.comida.servido) {
       // prato no espeto: quantos pedaços ainda restam
       const { prato, pedacos } = mundo.comida.servido;

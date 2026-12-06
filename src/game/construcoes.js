@@ -117,6 +117,22 @@ export const CONSTRUCOES = {
     descricao: 'A casinha da moça na Ilha da Concha.',
     uso: [],
   },
+  // O baú da Ilhota do Tesouro (plano 12, fase 4): nível 0 fechado, 1 aberto (vazio, de lembrança)
+  bau: {
+    nome: 'Baú do tesouro',
+    icone: '💰',
+    niveis: [{ custo: {}, tempo: 0 }],
+    custo: {},
+    tempo: 0,
+    raio: 14,
+    largura: 30,
+    altura: 18,
+    semCarta: true,
+    semNivel: true, // sem o rótulo "Nv" na cena
+    nivelMaximo: 1,
+    descricao: 'Um baú velho, meio enterrado na areia da Ilhota do Tesouro.',
+    uso: [],
+  },
   jangada: {
     nome: 'Jangada',
     icone: '🛶',

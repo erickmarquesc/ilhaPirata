@@ -34,7 +34,7 @@ export function alternarCartas(abrir = !mundo.ui.cartasAbertas) {
   notificar();
 }
 
-// tipo: 'totem' | 'esposa' | 'nora' | 'moca' | 'filho' | 'animal' | 'monte' | 'campo' | 'jangada' | 'fogueira' | 'estrutura'
+// tipo: 'totem' | 'esposa' | 'nora' | 'moca' | 'filho' | 'animal' | 'monte' | 'campo' | 'jangada' | 'fogueira' | 'bau' | 'estrutura'
 export function abrirPainel(tipo, alvo = null) {
   mundo.ui.painel = { tipo, alvo };
   notificar();

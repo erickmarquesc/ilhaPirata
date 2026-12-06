@@ -228,6 +228,8 @@ export const RECIFE = { fora: 70, espessura: 10, passaCom: 3 };
 // Coqueiro (fase 4): nasce na Ilha das Sementes e se planta na areia, com um coco.
 //   crescer/serrar: segundos | madeira e cocos: o que dá cortado | achado: cocos caídos na praia
 //   (primeira visita à ilha) | reserva: a família não replanta se isso deixar menos cocos que isso
+// Baú da Ilhota do Tesouro (fase 4): só o Jones abre, uma vez só. tempo: segundos abrindo
+export const TESOURO = { tempo: 4, recompensa: { madeira: 150, pedra: 40, tijolo: 40, obsidiana: 20 } };
 export const COQUEIRO = { crescer: 80, serrar: 4, madeira: 10, cocos: 3, achado: 6, reserva: 2 };
 // Nomes que aparecem no jogo (os ids do código continuam descritivos)
 export const NOMES_ILHAS = { fogo: 'Ilha do Fogo', concha: 'Ilha da Concha', sementes: 'Ilha das Sementes', tesouro: 'Ilhota do Tesouro' };

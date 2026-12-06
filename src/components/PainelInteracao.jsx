@@ -1,6 +1,7 @@
 import { fecharPainel, painelValido } from '../game/ui.js';
 import { useMundo } from '../hooks/useMundo.js';
 import PainelAnimal from './paineis/PainelAnimal.jsx';
+import PainelBau from './paineis/PainelBau.jsx';
 import PainelCampo from './paineis/PainelCampo.jsx';
 import PainelEsposa from './paineis/PainelEsposa.jsx';
 import PainelEstrutura from './paineis/PainelEstrutura.jsx';
@@ -24,6 +25,7 @@ const PAINEIS = {
   campo: PainelCampo,
   jangada: PainelJangada,
   fogueira: PainelFogueira,
+  bau: PainelBau,
   estrutura: PainelEstrutura,
 };
 

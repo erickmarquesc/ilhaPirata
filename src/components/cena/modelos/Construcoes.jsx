@@ -1,4 +1,5 @@
 import { Cabana } from './Cabana.jsx';
+import { Bau } from './Bau.jsx';
 import { Choupana } from './Choupana.jsx';
 import { Cercado, MODELOS_CERCADO } from './Cercados.jsx';
 import { Fogueira } from './Fogueira.jsx';
@@ -24,6 +25,7 @@ export const MODELOS = {
   totem: Totem,
   cabana: Cabana,
   choupana: Choupana,
+  bau: Bau,
   jangada: Jangada,
   moinho: Moinho,
   fogueira: Fogueira,
