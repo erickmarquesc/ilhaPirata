@@ -18,6 +18,12 @@ import { Moldura } from './ui/index.js';
 //   </ArvoreFamilia.Filhos>
 // </ArvoreFamilia>
 const ArvoreContext = createContext(null);
+
+function useArvore(parte) {
+  const contexto = useContext(ArvoreContext);
+  if (!contexto) throw new Error(`<ArvoreFamilia.${parte}> precisa ficar dentro de <ArvoreFamilia>`);
+  return contexto;
+}
 // Ligações em "corda" dourada, no tom das cantoneiras da moldura
 const CORDA = 'bg-[#d9a441] shadow-[0_1px_0_#3b2210]';
 
@@ -87,7 +93,7 @@ function Filhos({ children }) {
 // está fazendo. "alvo" é o que abre o painel ao tocar; "pendente" desenha tracejado;
 // "selo" é um emblema pequeno no canto do retrato.
 function Membro({ icone, nome, detalhe, aro = '#d9a441', fase, selo, alvo, aoTocar, pendente = false }) {
-  const { selecionado } = useContext(ArvoreContext);
+  const { selecionado } = useArvore('Membro');
   const ativo = alvo && selecionado === alvo;
   const conteudo = (
     <>

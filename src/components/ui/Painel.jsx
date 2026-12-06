@@ -10,7 +10,13 @@ import { createContext, useContext } from 'react';
 //   <Painel.Texto>...</Painel.Texto>
 //   <Painel.Acoes>...</Painel.Acoes>
 // </Painel>
-const PainelContext = createContext({ onFechar: null, destaque: false });
+const PainelContext = createContext(null);
+
+function usePainel(parte) {
+  const contexto = useContext(PainelContext);
+  if (!contexto) throw new Error(`<Painel.${parte}> precisa ficar dentro de <Painel>`);
+  return contexto;
+}
 
 function Painel({ children, onFechar = null, destaque = false, className = '', ...props }) {
   return (
@@ -27,12 +33,12 @@ function Cabecalho({ children }) {
 }
 
 function Titulo({ children }) {
-  const { destaque } = useContext(PainelContext);
+  const { destaque } = usePainel('Titulo');
   return <h2 className={`m-0 font-semibold ${destaque ? 'text-base' : 'text-[13px] opacity-80'}`}>{children}</h2>;
 }
 
 function Fechar() {
-  const { onFechar } = useContext(PainelContext);
+  const { onFechar } = usePainel('Fechar');
   if (!onFechar) return null;
   return (
     <button

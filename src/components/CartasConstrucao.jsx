@@ -20,6 +20,12 @@ import { ListaCusto, Moldura } from './ui/index.js';
 // Sem filhos, mostra todas as construções.
 const CartasContext = createContext(null);
 
+function useCartas(parte) {
+  const contexto = useContext(CartasContext);
+  if (!contexto) throw new Error(`<CartasConstrucao.${parte}> precisa ficar dentro de <CartasConstrucao>`);
+  return contexto;
+}
+
 function CartasConstrucao({ children }) {
   const { ui } = useMundo();
   const abertas = ui.cartasAbertas;
@@ -80,7 +86,7 @@ function Ilustracao({ id, nivel, icone }) {
 }
 
 function Carta({ id }) {
-  const { modo } = useContext(CartasContext);
+  const { modo } = useCartas('Carta');
   const e = estadoDaCarta(id, modo);
   const ativa = e.obra || e.selecionada;
 
