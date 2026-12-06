@@ -383,7 +383,7 @@ Achadas na avaliação de 2026-12-06, depois das cinco fases. Cada uma vira um p
 
 | # | Pendência | O que se sabe |
 |---|---|---|
-| 1 | **Testes lentos e CI instável** | O CI do `main` falhou no merge do PR #17 (fase 4) com `Timeout calling "onTaskUpdate"`, mesmo com os 794 testes passando; o mesmo código tinha passado no PR. Numa máquina mais lenta, 15 testes estouram o tempo (5 s e 60 s): vulcão, moça, exploração, determinismo e as simulações com a ponte. Nenhum falha por resultado errado. Falta descobrir se o lento é o jogo (risco de população) ou só os testes. |
+| 1 | ~~Testes lentos e CI instável~~ | Resolvido no [plano 16](16-testes-rapidos-e-cobertura.md): o lento eram a geometria das ilhas (um terço do tempo em `raioDe`/`dentroDoContorno`) e testes que simulavam demais, não a população. Antes: o CI do `main` falhou no merge do PR #17 (fase 4) com `Timeout calling "onTaskUpdate"`, mesmo com os 794 testes passando; o mesmo código tinha passado no PR. Numa máquina mais lenta, 15 testes estouram o tempo (5 s e 60 s): vulcão, moça, exploração, determinismo e as simulações com a ponte. Nenhum falha por resultado errado. Falta descobrir se o lento é o jogo (risco de população) ou só os testes. |
 | 2 | **O HUD não separa filhos e netos** | A fase 3 atualizou `resumoFilhos` ([familia.js](../../src/game/familia.js)), mas nenhum componente a usa desde a reforma do HUD (antes deste plano). O campo `bebe` dela só olha a Syrena, e não o bebê da nora. |
 | 3 | ~~Componentes que subtraem `ILHA.x`/`ILHA.y`~~ | Resolvido no [plano 15](15-posicao-na-cena.md). |
 | 4 | **Modelos da fase 4 no navegador** | O coqueiro, o baú, o recife e o "?" só passaram pelo build. |
