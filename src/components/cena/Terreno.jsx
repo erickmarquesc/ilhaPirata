@@ -126,18 +126,29 @@ function TerrenoDaIlha({ ilha, versao }) {
 }
 
 // Anel de pedras grandes em volta da ilha (Ilha do Fogo), com a abertura sem pedras.
+// O recife da Ilhota do Tesouro é um anel fechado de corais baixos, quase à flor d'água.
 // No referencial do centro da ilha.
 const PASSO_PEDRAS = 13; // distância entre as pedras ao longo do anel
+const CORES_CORAL = ['#e9785f', '#f2a65a', '#d4608a', '#f0c4a0'];
 const AnelDePedras = memo(function AnelDePedras({ ilha }) {
   const itens = useMemo(() => {
     const p = ilha.pedras;
-    const qtd = Math.round((2 * Math.PI * p.raio) / PASSO_PEDRAS);
+    const qtd = Math.round((2 * Math.PI * p.raio) / (p.recife ? PASSO_PEDRAS * 0.7 : PASSO_PEDRAS));
     const lista = [];
     for (let i = 0; i < qtd; i++) {
       const ang = (i / qtd) * Math.PI * 2;
-      if (Math.abs(Math.atan2(Math.sin(ang - p.abertura), Math.cos(ang - p.abertura))) <= p.largura) continue;
+      if (p.largura && Math.abs(Math.atan2(Math.sin(ang - p.abertura), Math.cos(ang - p.abertura))) <= p.largura) continue;
       const tam = p.espessura * (0.8 + aleatorio(i + 7) * 0.6),
         r = p.raio + (aleatorio(i + 31) - 0.5) * p.espessura * 0.6;
+      if (p.recife) {
+        lista.push({
+          p: [Math.cos(ang) * r, -tam * 0.15, Math.sin(ang) * r],
+          s: [tam * 0.8, tam * (0.4 + aleatorio(i + 63) * 0.4), tam * 0.8],
+          r: [0, i * 1.7, 0],
+          cor: CORES_CORAL[i % CORES_CORAL.length],
+        });
+        continue;
+      }
       lista.push({
         p: [Math.cos(ang) * r, tam * 0.3, Math.sin(ang) * r],
         s: [tam, tam * (0.8 + aleatorio(i + 63) * 0.5), tam],

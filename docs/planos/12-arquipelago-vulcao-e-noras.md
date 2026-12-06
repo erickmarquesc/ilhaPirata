@@ -278,7 +278,7 @@ Duas ilhotas sem gente, cada uma com algo que se ganha **uma vez só** (decisão
 ### As ilhotas no mapa
 - Entram em `ILHAS` ([config.js](../../src/game/config.js)) e em `gerarIlhas` ([ilha.js](../../src/game/ilha.js)), **depois** do Fogo e da Concha, para que os ângulos das duas não mudem. Elas ficam de lado, a mais ou menos 90° do Fogo, uma de cada lado, longe da Concha e do caminho da ponte de terra.
 - **Sementes**: `{ distancia: 640, raio: 60 }`, no mar raso. Chega-se com a jangada 1 (decisão 14).
-- **Tesouro**: `{ distancia: 780, raio: 48 }`, também no mar raso, mas cercada por um **recife de coral**: um anel sem abertura que barra a jangada de troncos (níveis 1 e 2) e deixa passar o bote de tábuas (nível 3+). Aviso em `TOM.erro`: "Recife! Só o bote de tábuas (nível 3) passa". O recife é o anel de pedras do Fogo com um campo novo: `pedras.passaCom` (nível mínimo; sem ele, ninguém passa fora da abertura). O recife também barra o aterro, como as pedras.
+- **Tesouro**: `{ distancia: 700, raio: 48 }`, também no mar raso, mas cercada por um **recife de coral**: um anel sem abertura que barra a jangada de troncos (níveis 1 e 2) e deixa passar o bote de tábuas (nível 3+). Aviso em `TOM.erro`: "Recife! Só o bote de tábuas (nível 3) passa". O recife é o anel de pedras do Fogo com um campo novo: `pedras.passaCom` (nível mínimo; sem ele, ninguém passa fora da abertura). O recife também barra o aterro, como as pedras.
 - Nenhuma das duas é `ligavel` nem tem cardumes. Nada se planta nem se constrói nelas (já é a regra de `emOutraIlha`).
 - Os nomes ficam em `NOMES_ILHAS` (`sementes: 'Ilha das Sementes'`, `tesouro: 'Ilhota do Tesouro'`); os ids do código são `sementes` e `tesouro`.
 

@@ -1,10 +1,10 @@
-import { NIVEL_MAR_PROFUNDO, TEMPO_EMPURRAR, VELOCIDADE_JANGADA } from './config.js';
+import { NIVEL_MAR_PROFUNDO, RECIFE, TEMPO_EMPURRAR, VELOCIDADE_JANGADA } from './config.js';
 import { cancelar, faz } from './agentes.js';
 import { cardumeSob, pescaDe, removerCardume } from './cardumes.js';
 import { TOM, textoFlutuante } from './efeitos.js';
 import { emObra, estruturaDoTipo } from './estruturas.js';
 import { terraLivrePerto } from './espaco.js';
-import { anguloDe, frenteDaAbertura, ilhaEm, ilhaMaisPerto, noMarProfundo, podeNavegar, pontoTerraPerto, terraDe } from './ilha.js';
+import { anguloDe, frenteDaAbertura, ilhaEm, ilhaMaisPerto, nasPedras, noMarProfundo, podeNavegar, pontoTerraPerto, terraDe } from './ilha.js';
 import { cabeNoEstoque, ganhar } from './inventario.js';
 import { mundo } from './mundo.js';
 import { iniciarTarefa } from './tarefas.js';
@@ -150,7 +150,11 @@ function barradaNoFundo(est, x, y) {
   return !podeIrAoMarProfundo(est) && noMarProfundo(x, y, est.raio) && !noMarProfundo(est.x, est.y, est.raio);
 }
 function podeIr(est, x, y) {
-  return podeNavegar(x, y, est.raio) && !barradaNoFundo(est, x, y);
+  return podeNavegar(x, y, est.raio, est.nivel) && !barradaNoFundo(est, x, y);
+}
+// Bateu num recife que uma jangada de nível maior passaria?
+function barradaNoRecife(est, x, y) {
+  return !!nasPedras(x, y, est.raio, est.nivel)?.pedras.passaCom;
 }
 
 function moverJangada(est, dx, dy, dt) {
@@ -169,16 +173,18 @@ function moverJangada(est, dx, dy, dt) {
     moveu = true;
   }
   if (!moveu && barradaNoFundo(est, est.x + mx, est.y + my)) est.barradaNoFundo = true;
+  if (!moveu && barradaNoRecife(est, est.x + mx, est.y + my)) est.barradaNoRecife = true;
   if (moveu) est.moveu = true;
   return moveu;
 }
 // Entrar ou sair de um anel de pedras só pela abertura: devolve para onde mirar antes do alvo
-// (de fora, a frente da abertura e depois o vão; de dentro, o vão e depois a frente), ou o próprio alvo
+// (de fora, a frente da abertura e depois o vão; de dentro, o vão e depois a frente), ou o próprio alvo.
+// Recife (sem abertura): ou a jangada passa por cima, ou ele só barra.
 const DENTRO_DO_VAO = 30;
 function passagemPelasPedras(est, alvo) {
   for (const ilha of mundo.ilhas) {
     const p = ilha.pedras;
-    if (!p) continue;
+    if (!p || p.recife) continue;
     const dentro = q => Math.hypot(q.x - ilha.x, q.y - ilha.y) < p.raio;
     if (dentro(est) === dentro(alvo)) continue;
     const dif = Math.abs(Math.atan2(Math.sin(anguloDe(ilha, est.x, est.y) - p.abertura), Math.cos(anguloDe(ilha, est.x, est.y) - p.abertura)));
@@ -224,8 +230,10 @@ export function navegar(dt) {
   if ((dx || dy) && !moverJangada(est, dx, dy, dt)) {
     jogador.destino = null;
     if (est.barradaNoFundo) textoFlutuante(est.x, est.y - 50, `Mar profundo! Só a jangada nível ${NIVEL_MAR_PROFUNDO} navega aqui`, TOM.erro);
+    else if (est.barradaNoRecife) textoFlutuante(est.x, est.y - 50, `Recife! Só o bote de tábuas (nível ${RECIFE.passaCom}) passa`, TOM.erro);
   }
   est.barradaNoFundo = false;
+  est.barradaNoRecife = false;
 }
 
 // ----- Atualização da jangada (a cada quadro) -----

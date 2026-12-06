@@ -206,6 +206,10 @@ export const ILHAS = {
   fogo: { distancia: 700, raio: 85, arvores: 3, margem: 28, centro: 30, cardumes: true },
   // ligavel: os aterros da principal podem chegar até ela (ver LIGACAO)
   concha: { distancia: 1300, raio: 110, arvores: 6, margem: 30, centro: 20, oposta: Math.PI / 3, ligavel: true },
+  // Ilhotas de exploração (fase 4): de lado, a ~90° do Fogo. O Tesouro vai para o lado mais
+  // longe da Concha (e do caminho da ponte de terra); as Sementes, para o outro.
+  sementes: { distancia: 640, raio: 60, arvores: 0, margem: 16, centro: 0 },
+  tesouro: { distancia: 700, raio: 48, arvores: 0, margem: 16, centro: 0 },
 };
 // Ponte de terra até uma ilha ligável: liga quando um ponto fica a "folga" para dentro das duas
 // costas (largura para passar a pé). amostras: ângulos testados na costa da principal.
@@ -215,8 +219,11 @@ export const LIGACAO = { folga: 24, amostras: 720, entrada: 0.6, passo: 70 };
 // principal, com um desvio sorteado). Barra a jangada e o aterro.
 //   fora: distância da costa média ao anel | largura: meia abertura (rad) | desvio: até quanto a abertura gira
 export const PEDRAS_DO_FOGO = { fora: 70, espessura: 12, largura: 0.42, desvio: 0.5 };
+// Recife de coral em volta da Ilhota do Tesouro: um anel sem abertura. A jangada de troncos
+// (níveis 1 e 2) não passa; do bote de tábuas (passaCom) para cima, passa por cima dele.
+export const RECIFE = { fora: 70, espessura: 10, passaCom: 3 };
 // Nomes que aparecem no jogo (os ids do código continuam descritivos)
-export const NOMES_ILHAS = { fogo: 'Ilha do Fogo', concha: 'Ilha da Concha' };
+export const NOMES_ILHAS = { fogo: 'Ilha do Fogo', concha: 'Ilha da Concha', sementes: 'Ilha das Sementes', tesouro: 'Ilhota do Tesouro' };
 
 // Nomes da família
 export const NOME_PAI = 'Jones';
