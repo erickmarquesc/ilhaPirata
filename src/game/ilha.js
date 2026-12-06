@@ -36,11 +36,43 @@ export function raioDe(ilha, angulo, extras = []) {
   for (const e of extras) r += alturaExpansao(e, angulo);
   return r;
 }
+// Limites do raio em qualquer ângulo, para responder sem calcular o contorno (plano 16): as ondas
+// variam o raio de -Σ|amp| a +Σ|amp| (em fração do raio), e cada expansão soma entre 0 e a altura dela
+const ONDULACAO = new WeakMap();
+function ondulacao(ilha) {
+  let v = ONDULACAO.get(ilha.ondas);
+  if (v === undefined) {
+    v = ilha.ondas.reduce((s, o) => s + Math.abs(o.amp), 0) * ilha.raio;
+    ONDULACAO.set(ilha.ondas, v);
+  }
+  return v;
+}
+// Quanto as expansões podem somar (alto) ou tirar (baixo) do raio, no máximo
+function alcanceDasExpansoes(ilha, extras) {
+  let alto = 0,
+    baixo = 0;
+  if (ilha !== ilhaPrincipal()) return { alto, baixo };
+  for (const lista of [mundo.expansoes, extras])
+    for (const e of lista) {
+      if (e.alt > 0) alto += e.alt;
+      else baixo += e.alt;
+    }
+  return { alto, baixo };
+}
+const ARREDONDAMENTO = 1e-6; // os limites ficam um fio para fora: o resultado é o mesmo do contorno
 // Dentro do contorno da própria ilha, sem contar as ilhas ligadas a ela
 export function dentroDoContorno(ilha, x, y, margem = 0, extras = []) {
   const dx = x - ilha.x,
     dy = y - ilha.y;
-  return Math.hypot(dx, dy) <= raioDe(ilha, Math.atan2(dy, dx), extras) - margem;
+  const d = Math.hypot(dx, dy),
+    onda = ondulacao(ilha);
+  // longe demais (além do maior raio possível): fora; perto do centro (aquém do menor): dentro
+  if (d + margem > ilha.raio + onda + ARREDONDAMENTO) {
+    if (d + margem > ilha.raio + onda + alcanceDasExpansoes(ilha, extras).alto + ARREDONDAMENTO) return false;
+  } else if (d + margem < ilha.raio - onda - ARREDONDAMENTO) {
+    if (d + margem < ilha.raio - onda + alcanceDasExpansoes(ilha, extras).baixo - ARREDONDAMENTO) return true;
+  }
+  return d <= raioDe(ilha, Math.atan2(dy, dx), extras) - margem;
 }
 // Dentro da terra da ilha: o contorno dela ou o de uma ilha ligada a ela
 export function dentroDe(ilha, x, y, margem = 0, extras = []) {

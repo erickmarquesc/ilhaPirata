@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { ILHA, ONDAS_ILHA } from '../config.js';
 import { novoAgente } from '../agentes.js';
 import { terraLivrePerto, podeFicar } from '../espaco.js';
-import { dentroDaIlha, dentroDe, ilhaDe, ilhaEm, ilhaPrincipal, pontoAreia, raioDe, raioIlha } from '../ilha.js';
+import { dentroDaIlha, dentroDe, dentroDoContorno, ilhaDe, ilhaEm, ilhaPrincipal, pontoAreia, raioDe, raioIlha } from '../ilha.js';
 import { mover } from '../movimento.js';
 import { limparMundo, mundo } from '../mundo.js';
 
@@ -42,6 +42,26 @@ describe('raioDe e dentroDe', () => {
     mundo.expansoes.push({ ang: 0, alt: 100, larg: 0.3 });
     expect(raioDe(outra, 0)).toBe(antes);
     expect(raioIlha(0)).toBeCloseTo(principalAntes + 100);
+  });
+});
+
+// Plano 16: dentroDoContorno responde pelos limites do raio antes de calcular o contorno,
+// e tem que dar exatamente o que a costa (raioDe) dá, com e sem expansões e margem
+describe('dentroDoContorno', () => {
+  it('dá o mesmo que comparar com o raio da costa, perto e longe dela', () => {
+    mundo.expansoes.push({ ang: 0.5, alt: 120, larg: 0.18 }, { ang: 0.5, alt: 110, larg: 0.18 }, { ang: 3, alt: 40, larg: 0.18 });
+    const extras = [{ ang: -1, alt: 80, larg: 0.18 }];
+    for (const ilha of mundo.ilhas)
+      for (let i = 0; i < 4000; i++) {
+        const ang = (i * 2.399963) % (Math.PI * 2),
+          d = (i % 100) * ilha.raio * 0.025,
+          margem = (i % 3) * 10,
+          ext = i % 2 ? extras : [];
+        const x = ilha.x + Math.cos(ang) * d,
+          y = ilha.y + Math.sin(ang) * d;
+        const pelaCosta = Math.hypot(x - ilha.x, y - ilha.y) <= raioDe(ilha, Math.atan2(y - ilha.y, x - ilha.x), ext) - margem;
+        expect(dentroDoContorno(ilha, x, y, margem, ext)).toBe(pelaCosta);
+      }
   });
 });
 
