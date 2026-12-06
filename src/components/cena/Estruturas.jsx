@@ -1,11 +1,10 @@
 import { memo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { ILHA } from '../../game/config.js';
 import { CONSTRUCOES } from '../../game/construcoes.js';
 import { estaNoMar } from '../../game/jangada.js';
 import { useMundo } from '../../hooks/useMundo.js';
 import { aoTocarEntidade } from './clique.js';
-import { ALTURA, alturaDoChao, idDe, paraCena } from './coords.js';
+import { ALTURA, alturaDoChao, idDe, paraCena, posicionarNaCena } from './coords.js';
 import { MODELOS } from './modelos/Construcoes.jsx';
 import * as THREE from 'three';
 
@@ -24,7 +23,7 @@ const Estrutura = memo(function Estrutura({ s }) {
     const t = clock.elapsedTime;
     const noMar = estaNoMar(s);
     const h = noMar ? ALTURA.agua + Math.sin(t * 2) * 1.2 : alturaDoChao(s.x, s.y);
-    ref.current.position.set(s.x - ILHA.x, h, s.y - ILHA.y);
+    posicionarNaCena(ref.current, s.x, s.y, h);
     if (s.tipo === 'jangada') {
       // o rumo é calculado na engine (jangada.js), a cena só aplica
       ref.current.rotation.order = 'YXZ'; // gira no rumo e depois balança de lado
@@ -37,7 +36,7 @@ const Estrutura = memo(function Estrutura({ s }) {
       const r = 34 + (s.nivel - 1) * 9 + ((t * 8) % 10);
       ondinha.current.scale.set(r, 1, r * 0.6);
       ondinha.current.rotation.y = s.rumoVisual ?? 0; // a marola acompanha o comprimento do barco
-      ondinha.current.position.set(s.x - ILHA.x, 0.5, s.y - ILHA.y);
+      posicionarNaCena(ondinha.current, s.x, s.y, 0.5);
     }
   });
   return (

@@ -5,6 +5,15 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import importPlugin from 'eslint-plugin-import';
 
+// Barrel da ui (docs/padroes.md §6, plano 14): de fora, pelo index.js; de dentro, pelo arquivo
+const BARREL_DA_UI = { group: ['**/ui/*', '!**/ui/index.js'], message: "Importe as peças da ui pelo barrel: '../ui/index.js' (docs/padroes.md §6)." };
+// A origem da cena só o coords.js conhece (docs/padroes.md §1, plano 15)
+const ORIGEM_DA_CENA = {
+  group: ['**/game/config.js'],
+  importNames: ['ILHA'],
+  message: 'Converta a posição com o coords.js (paraCena, doMundo, vetorNaCena, posicionarNaCena), sem a ILHA (docs/padroes.md §1).',
+};
+
 export default [
   { ignores: ['dist'] },
   js.configs.recommended,
@@ -29,20 +38,16 @@ export default [
       'import/no-cycle': 'error',
     },
   },
-  // Barrel da ui (docs/padroes.md §6, plano 14): de fora, pelo index.js; de dentro, pelo arquivo
   {
     files: ['src/**/*.{js,jsx}'],
     ignores: ['src/components/ui/**'],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            { group: ['**/ui/*', '!**/ui/index.js'], message: "Importe as peças da ui pelo barrel: '../ui/index.js' (docs/padroes.md §6)." },
-          ],
-        },
-      ],
-    },
+    rules: { 'no-restricted-imports': ['error', { patterns: [BARREL_DA_UI] }] },
+  },
+  // Nos componentes vale também a origem da cena (a regra de baixo substitui a de cima nesses arquivos)
+  {
+    files: ['src/components/**/*.{js,jsx}'],
+    ignores: ['src/components/ui/**', 'src/components/cena/coords.js'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [BARREL_DA_UI, ORIGEM_DA_CENA] }] },
   },
   {
     files: ['src/components/ui/**'],

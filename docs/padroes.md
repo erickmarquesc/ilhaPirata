@@ -8,6 +8,7 @@ Origem: [plano 13](planos/13-engine-em-camadas.md) (engine) e [plano 14](planos/
 - **`src/game/` é a engine**: JavaScript puro, sem React, sem `window` e sem `document`. Roda inteira no Node (é assim que os testes rodam).
 - **`src/components/` é a interface**: lê o estado com `useMundo()` e muda o jogo **só** chamando funções da engine. Nenhum componente altera `mundo` direto.
 - A ponte é uma só: `notificar()`/`assinar()` em [mundo.js](../src/game/mundo.js) e o hook [useMundo.js](../src/hooks/useMundo.js).
+- **Posição na cena: só o [coords.js](../src/components/cena/coords.js) conhece a origem** (o centro da ilha principal). Para a prop `position` do JSX, `paraCena(x, y, h)`; no `useFrame`, que roda a cada quadro, `posicionarNaCena(obj, x, y, h)` e `vetorNaCena(v, x, y, h)`, que escrevem no objeto sem criar array; da cena para o mundo, `doMundo(X, Z)`. O ESLint barra `ILHA` nos componentes (plano 15).
 
 ## 2. Estado
 

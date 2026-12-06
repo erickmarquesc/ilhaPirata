@@ -1,8 +1,8 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { ILHA } from '../../game/config.js';
 import { mundo } from '../../game/mundo.js';
+import { paraCena } from './coords.js';
 
 // ===================== Chuva =====================
 // Pingos como riscos caindo numa caixa em volta de onde a câmera olha (ver chuva.js).
@@ -41,8 +41,7 @@ export default function Chuva() {
     mat.opacity = clima.chuva * 0.55;
 
     const foco = mundo.visao ?? mundo.jogador;
-    const cx = foco.x - ILHA.x,
-      cz = foco.y - ILHA.y;
+    const [cx, , cz] = paraCena(foco.x, foco.y);
     const pos = geo.attributes.position.array;
     pingos.forEach((p, i) => {
       p.y -= p.v * dt;

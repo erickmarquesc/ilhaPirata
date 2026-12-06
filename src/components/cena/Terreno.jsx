@@ -1,6 +1,6 @@
 import { memo, useEffect, useMemo } from 'react';
 import * as THREE from 'three';
-import { ESPUMA, FIM_DO_MAR, FIM_DO_RASO, ILHA } from '../../game/config.js';
+import { ESPUMA, FIM_DO_MAR, FIM_DO_RASO } from '../../game/config.js';
 import { clicar, moverPonteiro } from '../../game/jogo.js';
 import { dentroDaIlha, ilhaPrincipal, raioIlha } from '../../game/ilha.js';
 import { useMundo } from '../../hooks/useMundo.js';
@@ -49,12 +49,12 @@ const Tufos = memo(function Tufos({ estruturas, qtdEstruturas, qtdExpansoes }) {
       arbustos = [];
     TUFOS.forEach((t, i) => {
       const r = (raioIlha(t.ang) - RECUO_GRAMA - 10) * t.dist;
-      const x = ILHA.x + Math.cos(t.ang) * r,
-        y = ILHA.y + Math.sin(t.ang) * r;
+      // em volta da principal, que é a origem da cena
+      const X = Math.cos(t.ang) * r,
+        Z = Math.sin(t.ang) * r;
+      const { x, y } = doMundo(X, Z);
       // não nasce dentro de construções
       if (estruturas.some(s => Math.abs(s.x - x) < s.raio + 6 && Math.abs(s.y - y) < s.raio + 6)) return;
-      const X = x - ILHA.x,
-        Z = y - ILHA.y;
       if (t.arbusto)
         arbustos.push({ p: [X, ALTURA.grama + t.tam * 0.5, Z], s: [t.tam * 1.4, t.tam, t.tam * 1.4], r: [0, t.giro, 0], cor: '#4f9e3a' });
       else
@@ -81,10 +81,11 @@ const Rochas = memo(function Rochas({ qtdExpansoes }) {
     () =>
       ROCHAS.flatMap((r, i) => {
         const dist = raioIlha(r.ang) + r.fora;
-        const x = ILHA.x + Math.cos(r.ang) * dist,
-          y = ILHA.y + Math.sin(r.ang) * dist;
+        const X = Math.cos(r.ang) * dist,
+          Z = Math.sin(r.ang) * dist;
+        const { x, y } = doMundo(X, Z);
         if (dentroDaIlha(x, y, -r.tam)) return [];
-        return [{ p: [x - ILHA.x, r.tam * 0.25, y - ILHA.y], s: [r.tam, r.tam * 0.7, r.tam], r: [0, r.giro, 0], cor: i % 3 ? '#e4e8ec' : '#c9d0d6' }];
+        return [{ p: [X, r.tam * 0.25, Z], s: [r.tam, r.tam * 0.7, r.tam], r: [0, r.giro, 0], cor: i % 3 ? '#e4e8ec' : '#c9d0d6' }];
       }),
     [qtdExpansoes], // eslint-disable-line react-hooks/exhaustive-deps
   );
