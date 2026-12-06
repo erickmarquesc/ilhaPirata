@@ -2,24 +2,23 @@ import { useState } from 'react';
 import { ICONES, NOMES_RECURSOS, TAXA_TROCA } from '../../game/config.js';
 import { LOTES_TROCA, RECURSOS_TROCA, podeTrocar, recebidoNaTroca, trocarComDeuses } from '../../game/oferenda.js';
 import { PEDIDOS, podeRealizarPedido, realizarPedido } from '../../game/pedidos.js';
-import { fecharPainel } from '../../game/ui.js';
 import { useMundo } from '../../hooks/useMundo.js';
-import { ListaCusto, Moldura } from '../ui/index.js';
+import { ListaCusto, Painel } from '../ui/index.js';
 
 // Totem da Vida numa moldura de madeira e ouro (como a Família e as Construções):
 // os pedidos aos deuses em cartas e a troca de um recurso por outro em medalhões.
-// Usa a própria moldura no lugar da caixa escura do painel (ver PainelInteracao).
+// Abre no Painel com a variante "moldura" (ver VARIANTES no PainelInteracao).
 const icone = r => ICONES[r].split(' ')[0];
 
 export default function PainelTotem({ alvo }) {
   const { favor } = useMundo();
   return (
-    <Moldura className="w-full">
-      <Moldura.Placa>🗿 Totem da Vida</Moldura.Placa>
-      <Moldura.Acao onClick={fecharPainel} aria-label="Fechar">
-        ✕
-      </Moldura.Acao>
-      <Moldura.Corpo>
+    <>
+      <Painel.Cabecalho>
+        <Painel.Titulo>🗿 Totem da Vida</Painel.Titulo>
+        <Painel.Fechar />
+      </Painel.Cabecalho>
+      <Painel.Corpo>
         <p className="m-0 mt-1 text-center text-[12px] leading-snug text-[#f3dcae]">
           <span className="texto-ouro text-[13px]">Nível {alvo?.nivel ?? 1}</span> · Faça uma oferenda e peça algo aos deuses.
         </p>
@@ -33,11 +32,10 @@ export default function PainelTotem({ alvo }) {
         <Secao titulo="Troca com os deuses">
           <TrocaComDeuses favor={favor} />
         </Secao>
-      </Moldura.Corpo>
-    </Moldura>
+      </Painel.Corpo>
+    </>
   );
 }
-PainelTotem.moldura = true;
 
 // Título de seção entre dois filetes de ouro
 function Secao({ titulo, children }) {
