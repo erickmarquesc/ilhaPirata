@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { MONTES, OBSIDIANA_POR_MINEIRO, TEMPO_COLETAR, VULCAO } from '../config.js';
+import { MONTES, OBSIDIANA_POR_MINEIRO, QTD_POR_MONTE, TEMPO_COLETAR, TEMPO_RECARGA_MONTE, VULCAO } from '../config.js';
 import { TAREFAS_DAS_ARVORES, tarefaSerrar, tempoSerrar } from '../arvores.js';
 import { CONSTRUCOES } from '../construcoes.js';
 import { linhaDoNivel } from '../estruturas.js';
-import { TAREFAS_DOS_MONTES, tarefaColetar } from '../montes.js';
+import { TAREFAS_DOS_MONTES, atualizarMontes, coletarUma, tarefaColetar } from '../montes.js';
 import { PEDIDOS, podeRealizarPedido, realizarPedido } from '../pedidos.js';
 import { novoAgente } from '../agentes.js';
 import { lugarLivrePerto } from '../espaco.js';
@@ -13,7 +13,7 @@ import { criarMundo, passo } from '../jogo.js';
 import { mundo } from '../mundo.js';
 import { escolherViagem } from '../viagens.js';
 import { emErupcao } from '../vulcao.js';
-import { DT, colocarConstrucao, rodarAte, rodarPor } from './ajudantes.js';
+import { DT, FOLGA, colocarConstrucao, rodarAte, rodarPor } from './ajudantes.js';
 
 // ===================== Ilha do Fogo: obsidiana, vulcão e mineração (plano 12, fase 2) =====================
 const SEMENTE = 42;
@@ -64,9 +64,16 @@ describe('Ilha do Fogo', () => {
   });
 
   it('o monte de obsidiana não recarrega sozinho', () => {
-    monteDeObsidiana().restante = 0;
-    rodarPor(120);
-    expect(monteDeObsidiana().restante).toBe(0);
+    // esvaziados pela coleta, como no jogo; o de barro mostra que o tempo bastaria para recarregar
+    const obsidiana = monteDeObsidiana(),
+      barro = mundo.montes.find(m => m.tipo === 'barro');
+    for (const m of [obsidiana, barro]) {
+      m.restante = 1;
+      coletarUma(m, mundo.jogador);
+    }
+    rodarPor(TEMPO_RECARGA_MONTE + FOLGA, { dt: 1, quadro: atualizarMontes });
+    expect(barro.restante).toBe(MONTES.barro.quantidade ?? QTD_POR_MONTE);
+    expect(obsidiana.restante).toBe(0);
   });
 });
 
