@@ -10,6 +10,7 @@ import { desembarcar, embarcar, ilhaDaJangada, podeDesembarcar } from '../jangad
 import { criarMundo } from '../jogo.js';
 import { mundo } from '../mundo.js';
 import { escolherViagem } from '../viagens.js';
+import { acordarVulcao } from '../vulcao.js';
 import { FOLGA, colocarConstrucao, filhoAdulto, jangadaEm, prontoParaViajar, rodarAte, rodarPor } from './ajudantes.js';
 
 // ===================== Ilha do Fogo: obsidiana, vulcão e mineração (plano 12, fase 2) =====================
@@ -114,6 +115,15 @@ describe('pescar ou minerar', () => {
 });
 
 describe('erupção', () => {
+  it('acordar o vulcão só vale com ele calmo, e não pula a fumaça', () => {
+    expect(acordarVulcao()).toBe(true);
+    expect(mundo.vulcao.tempo).toBe(0);
+    mundo.vulcao.fase = 'fumegando';
+    mundo.vulcao.tempo = VULCAO.fumaca;
+    expect(acordarVulcao()).toBe(false);
+    expect(mundo.vulcao.tempo).toBe(VULCAO.fumaca);
+  });
+
   it('fumega, entra em erupção e, no fim, o monte de obsidiana volta cheio', () => {
     monteDeObsidiana().restante = 3;
     Object.assign(mundo.vulcao, { fase: 'calmo', tempo: 0.01 });
