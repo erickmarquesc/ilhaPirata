@@ -1,5 +1,5 @@
 import { CUSTO_EXPANSAO } from '../game/config.js';
-import { temRecursos } from '../game/inventario.js';
+import { podePagarObra } from '../game/inventario.js';
 import { alternarExpandir, alternarPlantar, temMudas } from '../game/ui.js';
 import { useMundo } from '../hooks/useMundo.js';
 import { FamiliaDoJogo } from './ArvoreFamilia.jsx';
@@ -24,10 +24,11 @@ function Hud({ children }) {
 function Topo({ children }) {
   return <div className="pointer-events-auto shrink-0">{children}</div>;
 }
-// O meio ocupa o espaço que sobra e centraliza a árvore entre os dois menus.
+// O meio ocupa o espaço que sobra e centraliza a árvore entre os dois menus. O centro é "safe":
+// quando a árvore não cabe, ela encosta no topo e rola, em vez de cortar a placa e o Recolher.
 // Só rola na vertical (sem barra); a folga lateral deixa as cantoneiras da moldura aparecerem.
 function Meio({ children }) {
-  return <div className="sem-barra -mx-1 flex min-h-0 flex-1 flex-col justify-center overflow-x-hidden overflow-y-auto px-1">{children}</div>;
+  return <div className="sem-barra -mx-1 flex min-h-0 flex-1 flex-col justify-center-safe overflow-x-hidden overflow-y-auto px-1">{children}</div>;
 }
 function Base({ children }) {
   return <div className="shrink-0">{children}</div>;
@@ -56,7 +57,7 @@ function BotaoExpandir() {
     <Flamula
       cor="roxa"
       ativo={expandindo}
-      disabled={!temRecursos(CUSTO_EXPANSAO) || !!jogador.embarcado}
+      disabled={!podePagarObra(CUSTO_EXPANSAO) || !!jogador.embarcado}
       onClick={alternarExpandir}
       icone="🏝️"
       rotulo={expandindo ? 'Expandindo' : 'Expandir'}

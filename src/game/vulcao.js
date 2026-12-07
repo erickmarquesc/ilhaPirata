@@ -29,6 +29,13 @@ export function interditada(ilha) {
   return !!ilha?.vulcao && emErupcao();
 }
 
+// O vulcão calmo acorda no próximo quadro (atalho do modo dev, ver atalhos.js). Devolve se acordou.
+export function acordarVulcao() {
+  if (mundo.vulcao?.fase !== 'calmo') return false;
+  mundo.vulcao.tempo = 0;
+  return true;
+}
+
 // Próxima fase do relógio: [fase, duração, aviso]
 const PROXIMA = {
   calmo: () => ['fumegando', VULCAO.fumaca, 'O vulcão está fumegando! 🌋'],

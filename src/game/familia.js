@@ -1,6 +1,7 @@
 import {
   COQUEIRO,
   DISTANCIA_MIN_ARVORES,
+  FASES,
   NOME_MAE,
   RESERVA_SEMENTES,
   TEMPO_CUIDAR_BEBE,
@@ -112,22 +113,22 @@ function nascerCrianca(mae) {
   textoFlutuante(mae.x, mae.y - 40, `${c.nome} virou criança!`, TOM.nascimento);
 }
 
-// Contagem para o HUD: os filhos do Jones por fase, os netos e o bebê
+// Contagem para o HUD (a árvore recolhida): os filhos do Jones, os netos e os bebês no colo
+// das duas mães (a Syrena e a nora)
 export function resumoFilhos() {
-  const { agentes, esposa } = mundo;
-  const filhos = agentes.filter(a => (a.geracao ?? 1) === 1);
+  const naGeracao = g => mundo.agentes.filter(a => FASES[a.tipo] && (a.geracao ?? 1) === g).length;
   return {
-    adultos: filhos.filter(a => a.tipo === 'adulto').length,
-    adolescentes: filhos.filter(a => a.tipo === 'adolescente').length,
-    criancas: filhos.filter(a => a.tipo === 'crianca').length,
-    netos: agentes.filter(a => a.geracao === 2).length,
-    bebe: !!esposa && esposa.cuidado > 0,
+    filhos: naGeracao(1),
+    netos: naGeracao(2),
+    bebes: mundo.agentes.filter(a => faz(a, 'mae') && a.cuidado > 0).length,
   };
 }
 
 // O que cada um está fazendo agora (para a árvore genealógica)
+// Quem está dentro de uma casa: o lugar vem da casa (a Syrena na cabana, a nora na choupana)
+const DENTRO_DE = { cabana: 'Na cabana', choupana: 'Na choupana' };
 export function atividadeDe(a) {
-  if (a.dentro) return faz(a, 'mae') && a.cuidado > 0 ? 'Cuidando do bebê' : 'Na cabana';
+  if (a.dentro) return faz(a, 'mae') && a.cuidado > 0 ? 'Cuidando do bebê' : DENTRO_DE[a.dentro.tipo];
   if (a.embarcado) return a.embarcado.pesca > 0 ? 'Pescando' : 'Navegando';
   if (faz(a, 'mae')) {
     if (a.cuidado > 0) return 'Cuidando do bebê';

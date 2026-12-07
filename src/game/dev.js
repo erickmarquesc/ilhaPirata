@@ -5,7 +5,8 @@ import { mundo, notificar } from './mundo.js';
 // Para testes rápidos: com o modo ligado, as obras não gastam recursos, não pedem
 // filhos ajudando nem o nível do totem, e ficam prontas assim que o Jones chega.
 // O painel (components/Dev.jsx) também troca o nível das construções direto e mostra
-// os círculos de colisão (tecla K).
+// os círculos de colisão (tecla K). Os atalhos que usam regras do domínio (a ponte, o vulcão,
+// os recursos do arquipélago) ficam em atalhos.js, na camada 5.
 // No build (import.meta.env.DEV = false) nada disso existe.
 export function devAtivo() {
   return import.meta.env.DEV && mundo.dev;

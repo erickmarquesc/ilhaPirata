@@ -3,8 +3,20 @@ import { cancelar, faz } from './agentes.js';
 import { cardumeSob, pescaDe, removerCardume } from './cardumes.js';
 import { TOM, textoFlutuante } from './efeitos.js';
 import { emObra, estruturaDoTipo } from './estruturas.js';
-import { terraLivrePerto } from './espaco.js';
-import { anguloDe, frenteDaAbertura, ilhaEm, ilhaMaisPerto, nasPedras, noMarProfundo, podeNavegar, pontoTerraPerto, terraDe } from './ilha.js';
+import { podeConstruirEm, terraLivrePerto } from './espaco.js';
+import {
+  anguloDe,
+  frenteDaAbertura,
+  ilhaEm,
+  ilhaMaisPerto,
+  ilhaPrincipal,
+  nasPedras,
+  noMarProfundo,
+  podeNavegar,
+  pontoNaCosta,
+  pontoTerraPerto,
+  terraDe,
+} from './ilha.js';
 import { cabeNoEstoque, ganhar } from './inventario.js';
 import { mundo } from './mundo.js';
 import { iniciarTarefa } from './tarefas.js';
@@ -20,6 +32,32 @@ export function jangadaNaAgua(est) {
 }
 export function prepararJangada(est) {
   if (!est.tripulacao) Object.assign(est, { tripulacao: [], reservadaPor: null, viagem: null, pesca: 0, moveu: false, descansoViagem: 0 });
+}
+// ----- Atalho do modo dev: a jangada sai do rumo da ponte -----
+// Um aterro não enterra a jangada. Para a ponte de terra de uma vez (atalhos.js), a jangada vazia
+// que está na praia no rumo dado vai para a praia do outro lado da principal, com a praia e a
+// água de onde é empurrada (como em novaEstrutura, de obras.js). Quem está a bordo não muda.
+const FAIXA_DO_RUMO = 0.6; // radianos, para cada lado do rumo
+const PASSO_DA_PROCURA = 0.1;
+export function tirarJangadaDoRumo(ang) {
+  const jangada = estruturaDoTipo('jangada'),
+    principal = ilhaPrincipal();
+  if (!jangada) return;
+  prepararJangada(jangada);
+  if (jangada.tripulacao.length || jangada.viagem) return;
+  const dif = anguloDe(principal, jangada.x, jangada.y) - ang;
+  if (Math.abs(Math.atan2(Math.sin(dif), Math.cos(dif))) > FAIXA_DO_RUMO) return;
+  mundo.estruturas = mundo.estruturas.filter(s => s !== jangada);
+  for (let i = 0; i < 40; i++) {
+    const outro = ang + Math.PI + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * PASSO_DA_PROCURA;
+    const p = pontoNaCosta(principal, outro, 26);
+    if (!podeConstruirEm('jangada', p)) continue;
+    const agua = pontoNaCosta(principal, outro, -(jangada.raio + 14));
+    Object.assign(jangada, { x: p.x, y: p.y, praia: { ...p }, agua: { x: agua.x, y: agua.y }, empurrar: Math.min(jangada.empurrar ?? 1, 1) });
+    if (jangada.empurrar >= 1) Object.assign(jangada, agua);
+    break;
+  }
+  mundo.estruturas.push(jangada);
 }
 export function jangadaLivre(est) {
   prepararJangada(est);

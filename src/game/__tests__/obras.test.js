@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { CUSTO_EXPANSAO } from '../config.js';
 import { custoEvolucao } from '../estruturas.js';
 import { TAREFAS_DA_EXPANSAO, expansaoPara, motivoNaoAterrar, tarefaAterrar } from '../expansao.js';
@@ -54,6 +54,18 @@ describe('evoluir', () => {
 });
 
 describe('aterro', () => {
+  afterEach(() => {
+    mundo.dev = false; // o modo dev sobrevive a criarMundo
+  });
+
+  it('no modo dev, o aterro cria terra sem cobrar', () => {
+    mundo.dev = true;
+    const p = pontoNaCosta(ilhaPrincipal(), 0, -60);
+    concluirAterro(p);
+    expect(mundo.expansoes).toHaveLength(1);
+    expect(mundo.inventario.madeira).toBe(0);
+  });
+
   it('sem madeira, o aterro não cria terra e avisa', () => {
     const principal = ilhaPrincipal();
     const p = pontoNaCosta(principal, 0, -60);

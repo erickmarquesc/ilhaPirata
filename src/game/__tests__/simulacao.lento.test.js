@@ -6,7 +6,7 @@ import { criarMundo, passo } from '../jogo.js';
 import { mundo } from '../mundo.js';
 import { fecharConquista } from '../ui.js';
 import { namorar } from '../familia.js';
-import { DT, casarAMoca, jogadorAleatorio, povoarIlha } from './ajudantes.js';
+import { DT, casarAMoca, jogadorAleatorio, plantadorDeCoqueiros, povoarIlha } from './ajudantes.js';
 
 // ===================== Simulação headless =====================
 // 5 minutos de jogo a 60 quadros por segundo, conferindo as invariantes a cada quadro.
@@ -14,6 +14,9 @@ import { DT, casarAMoca, jogadorAleatorio, povoarIlha } from './ajudantes.js';
 // mesma semente: a falha diz a semente e o segundo, para repetir.
 const DURACAO = 5 * 60;
 const SEMENTES = [1, 42, 2026];
+// Cocos no começo da partida com a ponte, e de quanto em quanto tempo o Jones planta um coqueiro
+const COCOS = 10;
+const INTERVALO_COQUEIRO = 20;
 
 afterEach(() => {
   mundo.dev = false;
@@ -61,21 +64,30 @@ describe('simulação de 5 minutos', () => {
   // A ilha povoada sem a ponte é o cenário do retrato (retrato.lento.test.js); aqui ela vem com a ponte
   // Plano 12, fase 3: a Concha ligada pela ponte, a nora grávida e o filho casado chamando para
   // namorar de tempos em tempos (os netos nascem e crescem durante a partida)
+  // Plano 18: com cocos, o Jones planta coqueiros na areia; eles crescem, a família corta e replanta
   it.each(SEMENTES)(
-    'com a ponte, a nora e os netos, jogador aleatório (semente %i)',
+    'com a ponte, a nora, os netos e coqueiros, jogador aleatório (semente %i)',
     semente => {
       const aleatorio = criarGerador(semente); // jogadas do teste, separadas dos sorteios do jogo
       criarMundo(semente);
       povoarIlha(aleatorio);
       const marido = casarAMoca();
       marido.conjuge.gravidez = 10;
+      mundo.inventario.coco = COCOS;
+      mundo.comida.conheceCoco = true;
       expect(violacao()).toBeNull();
       const jogada = jogadorAleatorio(aleatorio);
+      const plantar = plantadorDeCoqueiros(criarGerador(semente + 1), INTERVALO_COQUEIRO);
+      let coqueirosNaPrincipal = 0;
       simular(semente, t => {
-        jogada(t);
+        // enquanto o Jones vai plantar, o jogador espera (um toque no meio cancelaria o plantio)
+        if (mundo.jogador.tarefa?.tipo !== 'plantar') jogada(t);
+        plantar(t);
         if (Math.round(t / DT) % 600 === 0) namorar(marido);
+        coqueirosNaPrincipal = Math.max(coqueirosNaPrincipal, mundo.arvores.filter(a => a.tipo === 'coqueiro' && a.ilha === 'principal').length);
       });
       expect(mundo.agentes.filter(a => a.geracao === 2).length).toBeGreaterThan(0);
+      expect(coqueirosNaPrincipal).toBeGreaterThan(0);
     },
     60000,
   );
