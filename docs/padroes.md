@@ -177,6 +177,6 @@ Como escrever um teste (plano 16):
 
 ## 9. Processo
 
-1. **Plano primeiro**: toda mudança maior começa em `docs/planos/NN-nome.md` (problema, levantamento, solução, decisões, teste). Depois de pronto, o plano ganha a seção "Como ficou".
+1. **Plano primeiro**: toda mudança maior começa em `docs/planos/NN-nome.md` (problema, levantamento, solução, decisões, teste). Depois de pronto, o plano ganha a seção "Como ficou". Todo plano tem uma linha no [índice](planos/README.md), com o status atualizado.
 2. Um branch por plano, commits pequenos que passam sozinhos, PR com merge commit.
 3. O CI (lint, formatação, testes, build) tem que passar.

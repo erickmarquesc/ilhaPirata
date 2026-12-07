@@ -94,7 +94,7 @@ src/
                           # Natureza (pinheiro, árvore da chuva), Seres (pessoa), Animais
 ```
 
-📋 **Planos:** [docs/planos/](docs/planos/) guarda o plano de cada mudança, com status no topo.
+📋 **Planos:** [docs/planos/](docs/planos/) guarda o plano de cada mudança, com status no topo. O [índice](docs/planos/README.md) lista todos, com tema e status.
 
 **Fluxo:** a engine altera `mundo` e chama `notificar()`; os componentes leem
 `mundo` via `useMundo()` (`useSyncExternalStore`). A interface é atualizada nos
