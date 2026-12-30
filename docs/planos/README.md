@@ -24,5 +24,6 @@ Os planos concluídos ficam guardados porque o código aponta para eles (coment�
 | 16 | [Testes mais enxutos, mais rápidos e onde faltam](16-testes-rapidos-e-cobertura.md) | Qualidade | Concluído |
 | 17 | [Colisão visível no modo dev](17-colisao-no-modo-dev.md) | Modo dev | Concluído (falta conferir o overlay no navegador) |
 | 18 | [As pendências do plano 12](18-pendencias-do-plano-12.md) | Mundo | Concluído |
+| 19 | [Só duas ilhas temáticas: a do Fogo e a da Concha](19-so-fogo-e-concha.md) | Mundo | Proposto |
 
 Ao criar um plano novo, acrescente uma linha nesta tabela com o status "Em andamento" e atualize quando ele terminar.
